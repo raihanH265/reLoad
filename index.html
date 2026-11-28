@@ -90,6 +90,8 @@
     .gm-thumb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     @media (min-width:801px){.lg-img{display:none}}
     .hd .r{display:flex;gap:10px;align-items:center}
+    button.chip{font-family:inherit;color:inherit;cursor:pointer}
+    .rec-code{text-align:center;font:800 20px ui-monospace,monospace;letter-spacing:1px;color:var(--h);padding:14px 6px;border:1.5px dashed var(--p);border-radius:14px;user-select:all;overflow-wrap:anywhere}
     .chip{display:inline-flex;align-items:center;gap:7px;background:var(--card-g);backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:99px;padding:7px 14px;font-weight:600;font-size:13px;color:var(--h);box-shadow:var(--card-sh)}
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,var(--p),#6453E0);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 18px;font:600 13.5px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(79,63,201,.28);transition:all .2s ease}
     .btn:hover{transform:translateY(-1.5px);box-shadow:0 8px 22px rgba(79,63,201,.36)}
@@ -353,14 +355,12 @@
     .gm-seg{display:flex;flex-wrap:wrap;gap:6px}
     .gm-seg button{flex:1;min-width:56px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--bd);background:var(--input-g);color:var(--b);font:700 12.5px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:.18s}
     .gm-seg button.on{border-color:transparent;background:linear-gradient(135deg,var(--p),var(--pink));color:#fff;box-shadow:0 6px 14px rgba(79,63,201,.28)}
-    .gm-ico{display:grid;place-items:center;width:84px;height:84px;border-radius:24px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff}
     .gm-latin,.gm-tile.gm-latin{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px;font-weight:700;line-height:1.5}
     .gm-choices{display:grid;gap:8px;direction:rtl;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:10px}
     .gm-choices .gm-tile{padding:8px 14px;min-height:52px}
     .gm-choices:has(.gm-line){grid-template-columns:1fr}
     .gm-tile.right{border-color:var(--ok,#1D9A64);background:rgba(29,154,100,.16);opacity:1}
     .gm-tile.wrong{border-color:var(--er);background:rgba(229,72,77,.16)}
-    .gm-tile.sel{border-color:var(--p);background:var(--pl);box-shadow:0 0 0 2px var(--p)}
     .gm-tile:disabled{cursor:default;transform:none}
     .gm-blank{display:inline-block;width:3.2em;height:1em;border-bottom:3px dashed var(--p);vertical-align:middle}
     .gm-ar mark{background:var(--pl);color:var(--p);border-radius:8px;padding:0 6px}
@@ -368,9 +368,6 @@
     .gm-order li{display:flex;align-items:center;gap:10px;padding:4px 12px;border-radius:14px;border:1.5px dashed var(--bd-s)}
     .gm-order li.ok{border-style:solid;border-color:var(--p);background:var(--pl)}
     .gm-order li .gm-ar{flex:1;font-size:22px}
-    .gm-match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .gm-match>div{display:grid;gap:8px;align-content:start}
-    .gm-match .gm-tile{min-height:54px;overflow-wrap:anywhere}
     .gm-go{justify-content:center;font-size:16px;padding:14px 22px}
     .gm-card{text-align:center;padding:26px 18px;border-radius:24px;background:var(--card-g);border:1px solid var(--bd);box-shadow:var(--card-sh)}
     .gm-card h2{color:var(--h);margin:8px 0 4px}
@@ -448,7 +445,7 @@
       .grid,.vid-grid{grid-template-columns:1fr}
       .gm-thumbs{gap:10px}
       .gm-thumb-art{height:84px;padding:8px}
-      .gm-thumb-badge{top:6px;right:6px;padding:2px 8px;font-size:10px}
+      .gm-thumb-badge{display:none}
       .gm-thumb-body{padding:9px 11px}
       .gm-thumb-body b{font-size:13.5px}
       .gm-thumb-body small{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -519,7 +516,7 @@
     day: null,
     cal: null,
     modal: null,
-    resetUser: null,
+    recCode: '',
     items: [],
     checks: [],
     til: [],
@@ -979,7 +976,7 @@
     hafalan: ['Ziyadah & Muroja’ah', 'Sesuai jumlah hafalanmu'],
     doa: ['Doa & Dzikir', 'Doa harian & koleksi doa mustajab Ramadhan'],
     kajian: ['Video Kajian', 'Tausiyah & ilmu seputar bulan suci Ramadhan'],
-    game: ['Games Al-Qur\'an', 'Enam permainan untuk melatih hafalan dan kosakata'],
+    game: ['Games Al-Qur\'an', 'Lima permainan untuk melatih hafalan'],
     daily: ['Daily Jurnal', 'Kegiatan baik harian'],
     jurnal: ['Jurnaling', 'Refleksi dan catatan hari ini'],
     recap: ['Ramadhan Recap', 'Kartu ringkasan pencapaian ibadahmu'],
@@ -995,7 +992,7 @@
     ['hafalan', 'brain', 'Ziyadah & Muroja’ah', 'Rencana sesuai jumlah hafalan.'],
     ['doa', 'heart', 'Doa Mustajab Ramadhan', 'Koleksi doa harian, niat puasa, berbuka, hingga Lailatul Qadar.'],
     ['kajian', 'play-circle', 'Video Kajian Ramadhan', 'Kumpulan video kajian pilihan seputar puasa, fiqih & Lailatul Qadar.'],
-    ['game', 'gamepad-2', 'Games Al-Qur\'an', 'Enam permainan untuk melatih hafalan dan kosakata.'],
+    ['game', 'gamepad-2', 'Games Al-Qur\'an', 'Lima permainan untuk melatih hafalan.'],
     ['daily', 'check-circle-2', 'Daily Jurnal', 'Ceklis kegiatan baik harianmu.'],
     ['jurnal', 'pen-line', 'Jurnaling', 'Refleksi, syukur, dan catatan.'],
     ['recap', 'award', 'Ramadhan Recap', 'Kartu ringkasan ibadah estetik yang siap diunduh dan dibagikan.']
@@ -1479,7 +1476,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '28nov-c';
+  const BUILD = '29nov-a';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -1503,7 +1500,7 @@
       + (tab === 'konten' ? V.adminContent() : tab === 'setelan' ? adminSet() : adminDash());
   };
   function adminDash() {
-    const U = S.users || [], now = Date.now(), age = u => u.last_seen ? now - new Date(u.last_seen) : Infinity;
+    const U = S.users || [], now = Date.now(), age = u => u.seen ? now - u.seen : Infinity;
     const tile = (n, l, i) => `<div class="adm-st"><span>${ic(i, 18)}</span><b>${n}</b><small>${l}</small></div>`;
     const bars = Array.from({ length: 14 }, (_, i) => { const d = iso(new Date(now - (13 - i) * 864e5)); return U.filter(u => String(u.created_at || '').slice(0, 10) === d).length; }), mx = Math.max(1, ...bars);
     const r = S.set, i = diff(r.ramadan_start, today()), n = diff(r.ramadan_start, r.ramadan_end) + 1;
@@ -1512,7 +1509,7 @@
     return `
       <div class="card"><b>${ic('moon', 17)} ${ph}</b><div class="bar" style="margin-top:10px"><i style="width:${Math.max(0, Math.min(100, (i + 1) / n * 100))}%"></i></div></div>
       <div class="adm-g">
-        ${tile(U.length, 'Peserta', 'users')}${tile(U.filter(u => age(u) < 12e4).length, 'Aktif sekarang', 'activity')}${tile(U.filter(u => age(u) < 864e5).length, 'Aktif 24 jam', 'clock')}${tile(U.filter(u => u.active === false).length, 'Nonaktif', 'user-x')}
+        ${tile(U.length, 'Peserta', 'users')}${tile(U.filter(u => u.online).length, 'Online sekarang', 'activity')}${tile(U.filter(u => age(u) < 864e5).length, 'Aktif 24 jam', 'clock')}${tile(U.filter(u => u.active === false).length, 'Nonaktif', 'user-x')}
         ${tile((S.anns || []).filter(a => a.active).length, 'Pengumuman aktif', 'megaphone')}${tile((S.doas || []).length, 'Doa buatan', 'heart')}${tile((S.vids || []).length, 'Video kajian', 'play-circle')}${tile((S.tpls || []).length, 'Template', 'layout-template')}
       </div>
       <div class="card"><b>${ic('trending-up', 17)} Pendaftar 14 hari terakhir</b><div class="adm-bars">${bars.map(v => `<i style="height:${Math.max(4, v / mx * 100)}%" title="${v}"></i>`).join('')}</div></div>
@@ -1743,24 +1740,26 @@
   };
 
   V.users = () => {
-    const U = S.users, now = Date.now(), act = U.filter(u => u.last_seen && now - new Date(u.last_seen) < 12e4);
+    const U = S.users, act = U.filter(u => u.online);
+    const when = t => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     return `
       <div class="grid">
         <div class="card st"><small>Total pengguna</small><br><b>${U.length}</b></div>
-        <div class="card st"><small>Sedang membuka aplikasi</small><br><b class="ok">${act.length}</b></div>
+        <div class="card st"><small>Sedang online</small><br><b class="ok">${act.length}</b></div>
       </div>
       <div class="card scroll drag-scroll" data-lenis-prevent>
         <b>${ic('users', 17)} Daftar pengguna</b>
         ${U.length ? `
           <table>
-            <tr><th>Username</th><th>Nama</th><th>Terdaftar</th><th>Status</th><th>Aksi</th></tr>
+            <tr><th>Username</th><th>Nama</th><th>Terdaftar</th><th>Status</th><th>Terakhir online</th><th>Aksi</th></tr>
             ${U.map(u => {
-              const on = u.last_seen && now - new Date(u.last_seen) < 12e4;
+              const on = u.online;
               const off = u.active === false;
-              return `<tr><td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td>${esc((u.created_at || '').slice(0, 10))}</td><td><span class="badge ${!off && on ? 'on' : 'off'}"><i class="dot"></i>${off ? 'Nonaktif' : on ? 'Aktif' : 'Offline'}</span></td><td><button class="btn s" style="padding:5px 10px;font-size:12px" onclick="openResetPw('${u.id}')">${ic('key-round', 14)} Reset</button> <button class="btn s" style="padding:5px 10px;font-size:12px" onclick="togActive('${u.id}')">${ic(off ? 'user-check' : 'user-x', 14)} ${off ? 'Aktifkan' : 'Nonaktifkan'}</button></td></tr>`;
+              return `<tr><td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td>${esc((u.created_at || '').slice(0, 10))}</td><td><span class="badge ${!off && on ? 'on' : 'off'}"><i class="dot"></i>${off ? 'Nonaktif' : on ? 'Online' : 'Offline'}</span></td><td style="white-space:nowrap">${on ? 'Sekarang' : u.seen ? `${ago(u.seen)}<br><small>${when(u.seen)}</small>` : 'Belum pernah'}</td><td><button class="btn s" style="padding:5px 10px;font-size:12px" onclick="togActive('${u.id}')">${ic(off ? 'user-check' : 'user-x', 14)} ${off ? 'Aktifkan' : 'Nonaktifkan'}</button></td></tr>`;
             }).join('')}
           </table>` : '<p class="em">Belum ada data</p>'}
       </div>
+      ${S.usersOld ? '<p class="note">Status online belum akurat: jalankan <b>supabase-akun.sql</b> di Supabase.</p>' : ''}
       <p class="note" style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('lock', 14)} Data ibadah, tilawah, hafalan, dan jurnal pengguna dilindungi: admin tidak dapat membacanya.</p>`;
   };
 
@@ -1797,7 +1796,6 @@
     scope: 78, // Tebak Surah: nomor surah pertama dalam cakupan
     pool: new Map(), // soal yang tersedia, per indeks
     item: null,
-    sel: -1, // Cocokkan: kata Arab terpilih
     picked: -1, // pilihan ganda: opsi yang ditekan
     vsScores: [0, 0],
     vsTurn: 0, // 0 = Pemain 1, 1 = Pemain 2
@@ -1925,10 +1923,9 @@
   const GAMES = {
     words: { name: 'Susun Kata Ayat', desc: 'Susun kata-kata ayat berikutnya sesuai urutan.', hint: 'Normal: ada kata pengecoh dari ayat lain.', bg: '#251E5A,#4F3FC9 58%,#EC4899', unit: 'kata', seq: true, max: 20, load: () => ayahPool(wordItems), deal: roundWords, html: wordsHTML, answer: () => G.target.join(' ') },
     maze: { name: 'Labirin Ayat', desc: 'Telusuri petak yang bersebelahan, kata demi kata, hingga ★ akhir ayat.', hint: 'Normal: ada satu ★ pengecoh.', bg: '#132A4A,#4F3FC9 55%,#1D9A64', unit: 'kata', given: 1, load: () => ayahPool(mazeItems), deal: roundMaze, html: mazeHTML, answer: () => G.target.join(' ') },
-    fill: { name: 'Lengkapi Ayat', desc: 'Pilih kata yang hilang dari ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan yang berakhiran mirip.', bg: '#3B1F5E,#8B3F9E 55%,#EC4899', unit: 'kata', icon: 'text-cursor-input', seq: true, max: 20, choice: true, load: () => ayahPool(fillItems), deal: roundFill, html: fillHTML, answer: () => G.ay[G.idx] },
-    surah: { name: 'Tebak Surah', desc: 'Kenali asal surah dari satu ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan.', bg: '#132A4A,#1F6F8B 55%,#4F3FC9', unit: 'kata', icon: 'search', max: 20, choice: true, load: surahPool, deal: roundSurah, html: surahHTML, answer: () => `QS. ${SURAH_LIST[G.item.s - 1][1]} ayat ${G.item.a}` },
-    order: { name: 'Urutkan Ayat', desc: 'Susun ayat-ayat yang diacak sesuai urutannya.', hint: 'Mudah 4 ayat · Normal 5 ayat.', bg: '#0F3D3E,#1D9A64 55%,#4F3FC9', unit: 'kata', icon: 'list-ordered', seq: true, max: 60, load: () => ayahPool(orderItems), deal: roundOrder, html: orderHTML, answer: () => G.target.map((t, k) => `${t} ﴿${arNum(G.idx + k + 1)}﴾`).join(' ') },
-    match: { name: 'Cocokkan Kata & Arti', desc: 'Pasangkan kata Al-Qur\'an dengan artinya.', hint: 'Mudah 4 pasangan · Normal 6 pasangan. Perlu internet.', bg: '#4A1D3F,#B0457A 55%,#4F3FC9', unit: 'pasangan', icon: 'languages', load: matchPool, deal: roundMatch, html: matchHTML, answer: () => G.target.map(p => `${p.ar} = ${p.id}`).join(' · ') }
+    fill: { name: 'Lengkapi Ayat', desc: 'Pilih kata yang hilang dari ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan yang berakhiran mirip.', bg: '#3B1F5E,#8B3F9E 55%,#EC4899', unit: 'kata', seq: true, max: 20, choice: true, load: () => ayahPool(fillItems), deal: roundFill, html: fillHTML, answer: () => G.ay[G.idx] },
+    surah: { name: 'Tebak Surah', desc: 'Kenali asal surah dari satu ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan.', bg: '#132A4A,#1F6F8B 55%,#4F3FC9', unit: 'kata', max: 20, choice: true, load: surahPool, deal: roundSurah, html: surahHTML, answer: () => `QS. ${SURAH_LIST[G.item.s - 1][1]} ayat ${G.item.a}` },
+    order: { name: 'Urutkan Ayat', desc: 'Susun ayat-ayat yang diacak sesuai urutannya.', hint: 'Mudah 4 ayat · Normal 5 ayat.', bg: '#0F3D3E,#1D9A64 55%,#4F3FC9', unit: 'kata', seq: true, max: 60, load: () => ayahPool(orderItems), deal: roundOrder, html: orderHTML, answer: () => G.target.map((t, k) => `${t} ﴿${arNum(G.idx + k + 1)}﴾`).join(' ') }
   };
   const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const sized = (t, i) => ({ i, n: wordsOf(t).length });
@@ -1959,31 +1956,6 @@
     G.names = [...new Set(items.map(x => x.s))];
     return shuffle(items).map((x, k) => ({ ...x, i: k * 2 })); // selang dua: urutan indeks tidak berarti di sini
   }
-  async function wordPairs(n) {
-    const key = 'w' + n;
-    if (G.cache[key]) return G.cache[key];
-    const out = [], seen = new Set();
-    let page = 1;
-    while (page) {
-      const j = await getJSON(`https://api.quran.com/api/v4/verses/by_chapter/${n}?words=true&word_fields=text_uthmani&language=id&per_page=50&page=${page}`);
-      j.verses.forEach(v => v.words.forEach(w => {
-        const tr = w.translation, ar = (w.text_uthmani || '').trim();
-        if (w.char_type_name !== 'word' || !ar || !tr || !tr.text) return;
-        const a = plain(ar), m = tr.text.trim().toLowerCase();
-        if (seen.has(a) || seen.has(m)) return; // kata atau arti kembar membuat pasangan ambigu
-        seen.add(a).add(m);
-        out.push({ ar, id: tr.text.trim(), lang: tr.language_name });
-      }));
-      page = j.pagination && j.pagination.next_page;
-    }
-    return (G.cache[key] = out);
-  }
-  async function matchPool() {
-    const k = decoyOn() ? 6 : 4, pairs = shuffle([...await wordPairs(G.surah)]), out = [];
-    for (let g = 0; (g + 1) * k <= pairs.length; g++) out.push({ i: g * 2, n: k, pairs: pairs.slice(g * k, (g + 1) * k) });
-    return out;
-  }
-
   // soal versus: acak (bukan berurutan), dipasangkan menurut jumlah kata agar bobot tiap ronde sama bagi kedua pemain
   function versusQueue(items, rounds) {
     const free = shuffle([...items]), picked = [], used = new Set();
@@ -2121,7 +2093,7 @@
     G.hard[m.game] = !!m.hard;
     paintGame();
     try {
-      if (m.game !== 'surah' && m.game !== 'match') G.ay = await surahText(G.surah);
+      if (m.game !== 'surah') G.ay = await surahText(G.surah);
     } catch (e) {
       return gameFail(`Gagal memuat data ayat (${e && e.message ? e.message : e}). ${NET_HINT}`);
     }
@@ -2454,7 +2426,7 @@
   function beginTurn() {
     G.idx = G.queue[G.qi].i;
     G.item = G.pool.get(G.idx);
-    Object.assign(G, { got: [], miss: 0, done: false, gained: 0, shake: -1, sel: -1, picked: -1, phase: 'play' });
+    Object.assign(G, { got: [], miss: 0, done: false, gained: 0, shake: -1, picked: -1, phase: 'play' });
     game().deal();
     startRoundTimer();
     paintGame();
@@ -2501,7 +2473,7 @@
       <div class="ann" style="margin:12px auto">
         ${ic(full ? 'trophy' : timedOut ? 'clock-alert' : 'info', 18)}
         <span>${full ? 'Benar!' : timedOut ? 'Waktu habis.' : G.picked >= 0 ? 'Belum tepat.' : 'Dilewati.'} <b>+${G.gained} poin</b>
-          <span class="${S.gameTab === 'surah' || S.gameTab === 'match' ? 'gm-latin' : 'gm-ar'}" style="display:block;text-align:center">${esc(game().answer())}</span></span>
+          <span class="${S.gameTab === 'surah' ? 'gm-latin' : 'gm-ar'}" style="display:block;text-align:center">${esc(game().answer())}</span></span>
       </div>
       <button class="btn w" onclick="gameNext()">${last ? 'Lihat hasil' : isVs() ? 'Lanjut ke giliran berikutnya' : 'Soal berikutnya'} ${ic('arrow-right', 16)}</button>`;
   }
@@ -2611,41 +2583,6 @@
       ${turnFootHTML()}`;
   }
 
-  // --- Cocokkan Kata & Arti ---
-  function roundMatch() {
-    G.target = G.item.pairs;
-    const idx = () => shuffle(G.target.map((_, k) => k));
-    G.tiles = { ar: idx(), id: idx() };
-  }
-  function matchHTML() {
-    const col = side => `<div>${G.tiles[side].map(p => {
-      const done = G.got.includes(p);
-      const cls = [side === 'id' ? 'gm-latin' : '', done ? 'right' : '', side === 'ar' && G.sel === p ? 'sel' : '', side === 'id' && G.shake === p ? 'wrong shake' : ''].join(' ');
-      return `<button class="gm-tile ${cls}" ${done || G.done ? 'disabled' : ''} aria-pressed="${side === 'ar' && G.sel === p}" onclick="matchPick('${side}',${p})">${esc(G.target[p][side])}</button>`;
-    }).join('')}</div>`;
-    const lang = G.target[0].lang;
-    return `
-      <p class="note" style="margin:10px 0 6px">Tekan kata Arab, lalu artinya. Arti per kata: Quran.com${lang && lang !== 'indonesian' ? ` (bahasa ${esc(lang)}, terjemahan Indonesia tidak tersedia)` : ''}.</p>
-      <div class="gm-match">${col('ar')}${col('id')}</div>
-      ${turnFootHTML()}`;
-  }
-  function matchPick(side, p) {
-    if (G.done || G.phase !== 'play' || G.got.includes(p) && side === 'ar') return;
-    G.shake = -1;
-    if (side === 'ar') G.sel = p;
-    else if (G.sel < 0) return msg('Pilih kata Arab dulu');
-    else if (p !== G.sel) {
-      G.miss++;
-      G.shake = p;
-      vibe(80);
-    } else {
-      G.got.push(p);
-      G.sel = -1;
-      if (G.got.length === G.target.length) return finishTurn();
-    }
-    paintGame();
-  }
-
   // --- Labirin petak ---
   const adjacent = (a, b, cols) => Math.abs(a % cols - b % cols) + Math.abs(Math.floor(a / cols) - Math.floor(b / cols)) === 1;
   // jalur acak yang tidak menyentuh dirinya sendiri, sehingga langkah berikutnya tidak pernah ambigu
@@ -2721,27 +2658,43 @@
   }
 
   function gameThumbSVG(kind) {
-    if (GAMES[kind].icon) return `<span class="gm-ico">${ic(GAMES[kind].icon, 44)}</span>`;
+    const dim = 'rgba(255,255,255,0.2)', ink = '#4F3FC9';
+    const svg = body => `<svg viewBox="0 0 240 100" width="210" height="88" fill="none">${body}</svg>`;
+    const box = (x, y, w, h, fill = dim, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="rgba(255,255,255,0.5)" ${extra}/>`;
+    const ar = (x, y, t, fill = '#fff', size = 17) => `<text x="${x}" y="${y}" fill="${fill}" font-family="Scheherazade New, serif" font-size="${size}" text-anchor="middle">${t}</text>`;
+    const lat = (x, y, t, fill = '#fff', size = 11) => `<text x="${x}" y="${y}" fill="${fill}" font-family="Plus Jakarta Sans, sans-serif" font-size="${size}" font-weight="700" text-anchor="middle">${t}</text>`;
+    const dot = (x, y, fill, t, c = '#fff') => `<circle cx="${x}" cy="${y}" r="9" fill="${fill}"/>${lat(x, y + 4, t, c)}`;
     if (kind === 'words') {
-      return `
-        <svg viewBox="0 0 240 100" width="210" height="88" fill="none">
-          <rect x="14" y="16" width="62" height="30" rx="10" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.5)"/>
-          <text x="45" y="36" fill="#fff" font-family="Scheherazade New, serif" font-size="18" text-anchor="middle">ٱلْحَمْدُ</text>
-          <rect x="88" y="16" width="54" height="30" rx="10" fill="#fff"/>
-          <text x="115" y="36" fill="#4F3FC9" font-family="Scheherazade New, serif" font-size="18" font-weight="700" text-anchor="middle">لِلَّهِ</text>
-          <rect x="154" y="16" width="72" height="30" rx="10" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.5)"/>
-          <text x="190" y="36" fill="#fff" font-family="Scheherazade New, serif" font-size="18" text-anchor="middle">رَبِّ</text>
-          <rect x="44" y="56" width="152" height="28" rx="10" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.4)" stroke-dasharray="4 3"/>
-          <text x="120" y="74" fill="rgba(255,255,255,0.9)" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Susun Urutan Kata Ayat</text>
-        </svg>`;
+      return svg(box(14, 16, 62, 30, 'rgba(255,255,255,0.22)') + ar(45, 36, 'ٱلْحَمْدُ', '#fff', 18)
+        + box(88, 16, 54, 30, '#fff') + ar(115, 36, 'لِلَّهِ', ink, 18)
+        + box(154, 16, 72, 30, 'rgba(255,255,255,0.22)') + ar(190, 36, 'رَبِّ', '#fff', 18)
+        + box(44, 56, 152, 28, 'rgba(255,255,255,0.14)', 'stroke-dasharray="4 3"') + lat(120, 74, 'Susun Urutan Kata Ayat'));
+    }
+    if (kind === 'fill') {
+      return svg(box(158, 10, 68, 32) + ar(192, 32, 'ٱلْحَمْدُ')
+        + box(90, 10, 60, 32, 'rgba(255,255,255,0.1)', 'stroke-dasharray="5 3" stroke-width="2"') + lat(120, 32, '?', '#fff', 17)
+        + box(14, 10, 68, 32) + ar(48, 32, 'رَبِّ')
+        + box(14, 58, 64, 30) + ar(46, 78, 'مَٰلِكِ')
+        + box(88, 58, 64, 30, '#fff') + ar(120, 78, 'لِلَّهِ', ink)
+        + box(162, 58, 64, 30) + ar(194, 78, 'يَوْمِ')
+        + dot(150, 58, '#1D9A64', '✓'));
+    }
+    if (kind === 'surah') {
+      return svg(box(14, 14, 126, 72, '#fff') + ar(77, 45, 'قُلْ هُوَ ٱللَّهُ أَحَدٌ', ink, 18)
+        + `<path d="M34 61h86M52 71h50" stroke="${ink}" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>`
+        + `<circle cx="130" cy="74" r="14" fill="#E5A124" stroke="#fff" stroke-width="3"/><path d="M140 84l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round"/>` + lat(130, 79, '?', '#fff', 15)
+        + box(158, 8, 68, 24) + lat(192, 24, 'Al-Falaq', '#fff', 10)
+        + box(152, 38, 80, 24, '#fff') + lat(192, 54, 'Al-Ikhlas ✓', ink, 10)
+        + box(158, 68, 68, 24) + lat(192, 84, 'An-Nas', '#fff', 10));
+    }
+    if (kind === 'order') {
+      const row = (x, y, n, t, lift) => box(x, y, 160, 26, lift ? '#fff' : dim) + dot(x + 146, y + 13, lift ? ink : 'rgba(255,255,255,0.9)', n, lift ? '#fff' : ink) + ar(x + 70, y + 19, t, lift ? ink : '#fff', 15);
+      return svg(row(30, 5, 1, 'قُلْ هُوَ ٱللَّهُ أَحَدٌ') + row(52, 37, 2, 'ٱللَّهُ ٱلصَّمَدُ', true) + row(30, 69, 3, 'لَمْ يَلِدْ وَلَمْ يُولَدْ')
+        + `<path d="M26 40v20m-6-14l6-6 6 6m-12 8l6 6 6-6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
     }
     const on = [0, 1, 5, 6, 7, 11];
-    return `
-      <svg viewBox="0 0 240 100" width="210" height="88" fill="none">
-        ${Array.from({ length: 12 }, (_, i) => `<rect x="${54 + (i % 4) * 34}" y="${3 + Math.floor(i / 4) * 32}" width="30" height="28" rx="8" fill="${on.includes(i) ? '#fff' : 'rgba(255,255,255,0.2)'}" stroke="rgba(255,255,255,0.5)"/>`).join('')}
-        <text x="69" y="22" fill="#4F3FC9" font-size="12" text-anchor="middle">▶</text>
-        <text x="171" y="88" fill="#E5A124" font-size="16" text-anchor="middle">★</text>
-      </svg>`;
+    return svg(Array.from({ length: 12 }, (_, i) => `<rect x="${54 + (i % 4) * 34}" y="${3 + Math.floor(i / 4) * 32}" width="30" height="28" rx="8" fill="${on.includes(i) ? '#fff' : dim}" stroke="rgba(255,255,255,0.5)"/>`).join('')
+      + `<text x="69" y="22" fill="${ink}" font-size="12" text-anchor="middle">▶</text><text x="171" y="88" fill="#E5A124" font-size="16" text-anchor="middle">★</text>`);
   }
 
   V.game = () => `
@@ -3033,19 +2986,36 @@
   function modalH() {
     const m = S.modal;
     if (!m) return '';
-    if (m === 'resetpw' && S.resetUser) {
-      return `
-        <div class="mb" data-lenis-prevent onclick="if(event.target===this)openM(null)">
+    const box = (icon, title, sub, body, closable = true) => `
+        <div class="mb" data-lenis-prevent${closable ? ' onclick="if(event.target===this)openM(null)"' : ''}>
           <div class="mc">
-            <div class="av">${ic('key-round', 32)}</div>
-            <h2>Reset Password</h2>
-            <p class="sub">Atur password baru untuk <b>${esc(S.resetUser.username)}</b></p>
-            <label>Password Baru</label>
-            <div class="in"><span>${ic('lock', 17)}</span><input id="rpw" type="password" placeholder="Minimal 6 karakter" onkeydown="if(event.key==='Enter'){event.preventDefault();submitResetPw()}"></div>
-            <button class="btn w" onclick="submitResetPw()">Simpan Password ${ic('check', 17)}</button>
-            <a class="lk c" onclick="openM(null)">Batal</a>
+            <div class="av">${ic(icon, 32)}</div>
+            <h2>${title}</h2>
+            <p class="sub">${sub}</p>
+            ${body}
           </div>
         </div>`;
+    if (m === 'forgot') {
+      return box('key-round', 'Lupa kata sandi', 'Masukkan kode pemulihan yang Anda simpan.', `
+            <label>Username</label>
+            <div class="in"><span>${ic('user', 17)}</span><input id="fu" placeholder="Masukkan username" autocomplete="username"></div>
+            <label>Kode pemulihan</label>
+            <div class="in"><span>${ic('shield', 17)}</span><input id="fc" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"></div>
+            <label>Password baru</label>
+            <div class="in"><span>${ic('lock', 17)}</span><input id="lp" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();resetPw()}"><button class="eye" onclick="eye()" title="Lihat password">${ic('eye', 17)}</button></div>
+            <button class="btn w" onclick="resetPw()">Ganti password ${ic('check', 17)}</button>
+            <a class="lk c" onclick="openM('login')">Kembali ke halaman masuk</a>`);
+    }
+    if (m === 'code') {
+      return box('shield', 'Kode pemulihan Anda', 'Salin atau tulis sekarang, hanya ditampilkan sekali. Dipakai bila lupa kata sandi.', `
+            <p class="rec-code">${esc(S.recCode)}</p>
+            <button class="btn s w" onclick="copyCode()">${ic('copy', 16)} Salin kode</button>
+            <button class="btn w" onclick="closeCode()">Sudah saya simpan ${ic('check', 17)}</button>`, false);
+    }
+    if (m === 'account' && S.user) {
+      return box('user', esc(S.user.full_name || S.user.username), 'Kode pemulihan dipakai untuk mengganti kata sandi bila lupa. Membuat kode baru membatalkan kode lama.', `
+            <button class="btn w" onclick="newCode()">Buat kode pemulihan baru ${ic('shield', 17)}</button>
+            <a class="lk c" onclick="openM(null)">Tutup</a>`);
     }
     const reg = m === 'register', adm = m === 'admin';
     return `
@@ -3064,6 +3034,7 @@
             <a class="lk" onclick="openM('${reg ? 'login' : 'register'}')">${reg ? 'Sudah punya akun?' : 'Daftar akun'}</a>
           </div>
           <button class="btn w" onclick="${reg ? 'doReg()' : `doLogin(${adm})`}">${reg ? 'Daftar' : 'Masuk'} ${ic('arrow-right', 17)}</button>
+          ${m === 'login' ? `<a class="lk c" onclick="openM('forgot')">Lupa kata sandi?</a>` : ''}
           <a class="lk c" onclick="openM('${adm ? 'login' : 'admin'}')">${adm ? 'Masuk sebagai peserta' : 'Masuk sebagai admin'}</a>
           ${IS_PREVIEW ? `<div class="pv"><button class="btn s" onclick="quick(false)">Quick Login User</button><button class="btn s" onclick="quick(true)">Quick Login Admin</button></div>` : ''}
         </div>
@@ -3239,7 +3210,7 @@
             ${AS().logo ? `<img class="lg-img" src="${esc(AS().logo)}" alt="" onerror="this.remove()">` : ''}
             <div><h1>${t[0]}</h1><p>${t[1]}</p></div>
             <div class="r">
-              ${S.user ? `<span class="chip">${ic('user', 15)}<span class="nm">${esc(S.user.full_name || S.user.username)}</span></span><button class="btn s" onclick="logout()">${ic('log-out', 15)} Keluar</button>` : `<button class="btn" onclick="openM('login')">${ic('log-in', 16)} Masuk</button>`}
+              ${S.user ? `<${S.admin ? 'span' : `button onclick="openM('account')" title="Akun & kode pemulihan"`} class="chip">${ic('user', 15)}<span class="nm">${esc(S.user.full_name || S.user.username)}</span></${S.admin ? 'span' : 'button'}><button class="btn s" onclick="logout()">${ic('log-out', 15)} Keluar</button>` : `<button class="btn" onclick="openM('login')">${ic('log-in', 16)} Masuk</button>`}
             </div>
           </header>
           ${(V[S.page] || V.home)()}
@@ -3324,8 +3295,20 @@
   }
 
   async function loadUsers() {
+    if (!IS_PREVIEW) {
+      const { data, error } = await sb.rpc('rl_admin_users');
+      S.usersOld = !!error; // SQL supabase-akun.sql belum dijalankan: pakai cara lama
+      if (!error) {
+        S.users = data.map(u => ({ ...u, seen: u.seen_ago == null ? null : Date.now() - u.seen_ago * 1000 }));
+        return;
+      }
+    }
     try { S.users = await T.sel('users', {}, 'id,username,full_name,last_seen,created_at,active'); }
     catch (e) { S.users = await T.sel('users', {}, 'id,username,full_name,last_seen,created_at'); }
+    S.users = S.users.map(u => {
+      const seen = u.last_seen ? Date.parse(u.last_seen) : null;
+      return { ...u, seen, online: u.active !== false && !!seen && Date.now() - seen < 9e4 };
+    });
   }
 
   async function loadAllIndonesianCities() {
@@ -3354,8 +3337,12 @@
     const py = pickYear(S.years);
     if (py) S.set = py;
     S.vids = await T.sel('kajian_videos').catch(() => []);
-    if (S.user && S.admin) await loadUsers();
-    else if (S.user) {
+    if (S.user && S.admin) {
+      try { S.prefs = JSON.parse(localStorage.getItem('rl_admin_prefs')) || {}; } catch (e) {}
+      await loadUsers();
+      if (S.prefs.city_id && !S.imsak) await fetchJ();
+      startCountdownTimer();
+    } else if (S.user) {
       const id = S.user.id;
       S.prefs = (await T.sel('prefs', { user_id: id }))[0] || { user_id: id, target_khatam: 1, hafal_juz: 0, zi_target: 5 };
       try {
@@ -3376,6 +3363,10 @@
       scheduleReminders();
       startCountdownTimer();
       beat();
+      if (!IS_PREVIEW) {
+        const { data } = await sb.rpc('rl_recovery_code'); // hanya mengembalikan kode bila akun belum punya
+        if (data) { S.recCode = data; S.modal = 'code'; }
+      }
     }
     render();
   }
@@ -3428,13 +3419,29 @@
     }, 1000);
   }
 
+  async function ping(online) {
+    if (IS_PREVIEW || !S.user || S.admin) return;
+    const { data, error } = await sb.rpc('rl_ping', { p_online: online });
+    if (error) { if (online) await sb.rpc('heartbeat'); return; } // SQL baru belum dipasang / jaringan putus
+    if ((data === 'off' || data === 'out') && S.user && !S.admin) {
+      await A.logout();
+      msg(data === 'off' ? 'Akun dinonaktifkan oleh admin' : 'Sesi berakhir, silakan masuk lagi');
+    }
+  }
   function beat() {
     clearInterval(beatT);
     if (IS_PREVIEW) return;
-    const f = async () => { if (!document.hidden) try { await sb.rpc('heartbeat'); } catch (e) {} };
-    f();
-    beatT = setInterval(f, 60000);
+    ping(true);
+    beatT = setInterval(() => { if (!document.hidden) ping(true); }, 30000);
   }
+  // tab disembunyikan/ditutup = offline saat itu juga; terlihat lagi = online
+  // shortcut: dua perangkat satu akun bisa tampak offline sampai 30 dtk, bila perlu catat kehadiran per sesi
+  document.addEventListener('visibilitychange', () => ping(!document.hidden));
+  setInterval(async () => { // daftar pengguna admin tetap segar
+    const live = S.page === 'users' || (S.page === 'admin' && (S.adminTab || 'ringkasan') === 'ringkasan');
+    if (!S.admin || !live || S.modal || document.hidden) return;
+    try { await loadUsers(); render(); } catch (e) {}
+  }, 30000);
 
   async function enter() {
     S.modal = null;
@@ -3444,7 +3451,12 @@
   }
 
   async function persistPref(p) {
-    S.prefs = { ...S.prefs, ...p, user_id: S.user.id };
+    S.prefs = { ...S.prefs, ...p };
+    if (S.admin) { // admin bukan peserta (tanpa baris prefs): simpan di perangkat ini
+      try { localStorage.setItem('rl_admin_prefs', JSON.stringify(S.prefs)); } catch (e) {}
+      return;
+    }
+    S.prefs.user_id = S.user.id;
     try {
       await T.up('prefs', S.prefs, 'user_id');
     } catch (err) {
@@ -3486,7 +3498,7 @@
           paintGame();
         }
       }
-      if (p === 'users') await loadUsers();
+      if (p === 'users' || p === 'admin') await loadUsers();
       const mainEl = $('.main');
       if (mainEl) {
         mainEl.classList.add('page-exit');
@@ -3613,15 +3625,43 @@
       try { if ($('#rm').checked) localStorage.setItem('rl_t', TOKEN); } catch (e) {}
       await enter();
     },
+    async resetPw() {
+      const u = $('#fu').value.trim(), c = $('#fc').value.trim(), p = $('#lp').value;
+      if (!u || !c || p.length < 6) return msg('Isi username, kode, dan password minimal 6 karakter');
+      if (IS_PREVIEW) return msg('Tidak tersedia di mode preview');
+      const { data, error } = await sb.rpc('rl_reset_password', { p_username: u, p_code: c, p_password: p });
+      if (error) throw error.code === 'PGRST202' ? new Error('Fitur belum aktif, hubungi admin') : error;
+      S.recCode = data;
+      S.modal = 'code';
+      render();
+      msg('Password diganti. Simpan kode baru Anda.');
+    },
+    async newCode() {
+      if (IS_PREVIEW) return msg('Tidak tersedia di mode preview');
+      const { data, error } = await sb.rpc('rl_recovery_code', { p_force: true });
+      if (error) throw error;
+      S.recCode = data;
+      S.modal = 'code';
+      render();
+    },
+    async copyCode() {
+      try { await navigator.clipboard.writeText(S.recCode); msg('Kode disalin'); } catch (e) { msg('Gagal menyalin, tulis manual'); }
+    },
+    closeCode() {
+      S.recCode = '';
+      S.modal = S.user ? null : 'login';
+      render();
+    },
     async logout() {
       if (!IS_PREVIEW) {
+        clearInterval(beatT);
+        if (!S.admin) try { await sb.rpc('rl_ping', { p_online: false }); } catch (e) {}
         try { if (S.admin) await sb.auth.signOut(); else await sb.rpc('logout_user'); } catch (e) {}
         try { localStorage.removeItem('rl_t'); } catch (e) {}
         TOKEN = null;
-        clearInterval(beatT);
       }
       clearInterval(cdT);
-      Object.assign(S, { user: null, admin: false, page: 'home', day: null, prefs: {}, items: [], checks: [], til: [], haf: [], jr: [], imsak: null, cities: [] });
+      Object.assign(S, { modal: null, recCode: '', user: null, admin: false, page: 'home', day: null, prefs: {}, items: [], checks: [], til: [], haf: [], jr: [], imsak: null, cities: [] });
       render();
     },
     async togUzur(d) {
@@ -3948,25 +3988,6 @@
       }
       render();
     },
-    openResetPw(id) {
-      const u = S.users.find(x => same(x.id, id));
-      if (!u) return;
-      S.resetUser = u;
-      S.modal = 'resetpw';
-      render();
-    },
-    async submitResetPw() {
-      const pw = ($('#rpw')?.value || '');
-      if (pw.length < 6) return msg('Password minimal 6 karakter');
-      if (!IS_PREVIEW && S.resetUser) {
-        const { error } = await sb.rpc('admin_reset_password', { p_user_id: String(S.resetUser.id), p_password: pw });
-        if (error) throw error;
-      }
-      S.modal = null;
-      S.resetUser = null;
-      render();
-      msg('Password berhasil diubah');
-    },
     async togActive(id) {
       const u = S.users.find(x => same(x.id, id));
       if (!u) return;
@@ -3976,7 +3997,7 @@
         const { error } = await sb.rpc('admin_set_active', { p_user_id: String(id), p_active: next });
         if (error) throw error;
       }
-      u.active = next;
+      await loadUsers();
       render();
       msg(next ? 'Akun diaktifkan' : 'Akun dinonaktifkan');
     },
@@ -4093,7 +4114,6 @@
     gamePick,
     gameNext,
     mazePick,
-    matchPick,
     dismissPwa() { S.pwa = null; render(); },
     async install() {
       if (S.pwa) {
@@ -4192,7 +4212,7 @@
             fetch: (u, o = {}) => {
               const h = new Headers(o.headers);
               if (TOKEN) h.set('x-client-info', 'supabase-js/2 rjtok=' + TOKEN);
-              return fetch(u, { ...o, headers: h });
+              return fetch(u, { ...o, headers: h, keepalive: String(u).includes('/rpc/rl_ping') }); // tetap terkirim saat tab ditutup
             }
           }
         });
@@ -4204,7 +4224,7 @@
           try { TOKEN = localStorage.getItem('rl_t'); } catch (e) {}
           if (TOKEN) {
             const { data: u, error } = await sb.rpc('me');
-            if (error || !u) {
+            if (error || !u || !u.id) {
               TOKEN = null;
               try { localStorage.removeItem('rl_t'); } catch (e) {}
             } else S.user = u;
