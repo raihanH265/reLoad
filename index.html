@@ -76,7 +76,7 @@
     .nv:hover:not(.on){background:var(--s);color:var(--h)}
     .main{flex:1;min-width:0;padding:28px 34px 44px}
     .hd{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:22px;flex-wrap:wrap}
-    .hd h1{font-size:22px;color:var(--h);font-weight:800;letter-spacing:-.02em}
+    .hd h1{overflow-wrap:anywhere;font-size:22px;color:var(--h);font-weight:800;letter-spacing:-.02em}
     .hd p{color:var(--m);font-size:13px;margin-top:2px}
     .adm-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
     .adm-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:12px 0}
@@ -91,6 +91,7 @@
     @media (min-width:801px){.lg-img{display:none}}
     .hd .r{display:flex;gap:10px;align-items:center}
     button.chip{font-family:inherit;color:inherit;cursor:pointer}
+    .fld{display:contents}
     .rec-code{text-align:center;font:800 20px ui-monospace,monospace;letter-spacing:1px;color:var(--h);padding:14px 6px;border:1.5px dashed var(--p);border-radius:14px;user-select:all;overflow-wrap:anywhere}
     .chip{display:inline-flex;align-items:center;gap:7px;background:var(--card-g);backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:99px;padding:7px 14px;font-weight:600;font-size:13px;color:var(--h);box-shadow:var(--card-sh)}
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,var(--p),#6453E0);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 18px;font:600 13.5px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(79,63,201,.28);transition:all .2s ease}
@@ -121,7 +122,7 @@
     .fc small{color:var(--b);font-size:12.5px;line-height:1.4;display:block}
     .fc>span{margin-left:auto;color:var(--m);display:grid;place-items:center}
     .row{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
-    .row>input,.row>select{flex:1;min-width:120px}
+    .row>input,.row>select,.fld>input{flex:1;min-width:120px}
     input,select,textarea{font:inherit;color:var(--h);background:var(--input-g);backdrop-filter:blur(10px);border:1px solid var(--bd-s);border-radius:14px;padding:11px 14px;outline:0;width:100%;transition:all .2s}
     input:focus,textarea:focus,select:focus{border-color:var(--p);background:var(--bg);box-shadow:0 0 0 3px var(--pl)}
     textarea{min-height:84px;resize:vertical}
@@ -320,7 +321,6 @@
     .vs-card small{display:block;color:var(--m);font-size:11px}
     .vs-card strong{font-size:22px;color:var(--p);font-variant-numeric:tabular-nums}
     .vs-card.p2 strong{color:var(--pink)}
-    @media (max-width:430px){.vs-card .vs-av{display:none}}
     .vs-card.turn{border-color:var(--p);background:linear-gradient(135deg,var(--input-g),var(--pl));box-shadow:0 4px 14px rgba(79,63,201,.18)}
     .vs-card.p2.turn{border-color:var(--pink);background:linear-gradient(135deg,var(--input-g),var(--pink-l))}
 
@@ -411,7 +411,6 @@
     .mf-bar{flex-wrap:wrap}
     .mf-pick{display:flex;align-items:center;gap:8px}
     .mf-pick select{width:auto;max-width:180px;padding:7px 10px;border-radius:12px}
-    @media (max-width:699px){.mf-pick{width:100%}.mf-pick select{flex:1;min-width:0}}
     .mf-bar,.mf-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--card-g);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
     .mf-bar{border-bottom:1px solid var(--bd);padding-top:calc(8px + env(safe-area-inset-top,0px))}
     .mf-nav{border-top:1px solid var(--bd);padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
@@ -440,43 +439,59 @@
     .mf-e.on{background:var(--p);color:#fff;box-shadow:0 0 0 2px var(--p)}
     .mf-surah{display:grid;place-items:center;margin:2px 0;border-radius:12px;border:1px solid var(--bd-s);background:linear-gradient(90deg,transparent,var(--pl),transparent);font:700 calc(4.6cqw * var(--k,1))/1 'Scheherazade New','Amiri',serif;color:var(--p)}
     .mf-bsm{display:grid;place-items:center;font:500 calc(4.8cqw * var(--k,1))/1 'Scheherazade New','Amiri',serif}
-    @media (max-width:520px){.mf-t{display:none}.mf-body{padding:8px}.mf-page{padding:10px 8px 24px}.mf-bar,.mf-nav{padding-left:10px;padding-right:10px}}
-    /* layar pendek (HP miring): halaman selebar ruang yang ada, digulir */
-    @media (max-height:499px){.mf-page{width:min(100cqw,560px)}.mf-spread.two .mf-page{width:min(50cqw - 2px,560px)}.mf-mid small{display:none}}
+
+    /* ===== Tampilan Mobile (semua penyesuaian layar kecil ada di sini) ===== */
     @media (max-width:800px){
+      /* Kerangka & navigasi bawah */
       .side{display:none}
       .shell{margin:0;border-radius:0;border:0;min-height:100%;width:100%;max-width:100%;overflow-x:hidden}
       .main{padding:16px 14px 108px;width:100%;max-width:100%}
+      .bn{display:flex;gap:6px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;overflow-x:auto;background:var(--card-g);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid var(--bd);border-radius:22px;padding:7px 10px;box-shadow:0 12px 36px rgba(24,19,66,.22);-webkit-overflow-scrolling:touch}
+      .bn a{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--b);padding:7px 12px;border-radius:15px;transition:.18s}
+      .bn a.on{background:var(--pl);color:var(--p)}
+      /* Header */
       .hd{gap:10px;margin-bottom:14px;flex-wrap:nowrap}
       .hd>div:first-of-type{min-width:0;flex:1}
       .hd h1{font-size:19px}
       .hd p{display:none}
       .hd .chip{max-width:118px;padding:6px 10px;font-size:12px;gap:5px}
       .hd .chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .hd .r{gap:6px}
-      .hd .r{width:auto;flex:none}
+      .hd .r{gap:6px;width:auto;flex:none}
+      /* Konten umum */
       .grid,.vid-grid{grid-template-columns:1fr}
-      .gm-thumbs{gap:10px}
-      .gm-thumb-art{height:84px;padding:8px}
-      .gm-thumb-badge{display:none}
-      .gm-thumb-body{padding:9px 11px}
-      .gm-thumb-body b{font-size:13.5px}
-      .gm-thumb-body small{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
       .row>select{flex:1 1 100%;max-width:none!important;min-width:0}
       .hero h2{font-size:26px}
       .pill{padding:12px 14px 12px 18px;font-size:13.5px}
       .slot-grid{grid-template-columns:repeat(2,1fr)}
+      .recap-grid{grid-template-columns:1fr}
+      .adm-tabs{flex-wrap:nowrap}
+      .adm-tabs .btn{flex:1;min-width:0;padding:9px 6px;font-size:12.5px}
+      .fld{display:flex;align-items:center;gap:10px;flex:1 1 100%}
+      .fld label{flex:0 0 72px}
+      .fld input{flex:1;min-width:0}
+      /* Kalender */
       .cal{gap:4px}
       .cd{padding:6px 5px;border-radius:11px;min-height:52px;min-width:0}
       .cd b{font-size:12.5px}
       .cd small{font-size:8.5px;letter-spacing:-.02em;margin-top:3px}
       .cd .cdot{top:6px;right:6px;width:5px;height:5px}
       .cal-info-date{min-width:auto}
-      .recap-grid{grid-template-columns:1fr}
-      .bn{display:flex;gap:6px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;overflow-x:auto;background:var(--card-g);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid var(--bd);border-radius:22px;padding:7px 10px;box-shadow:0 12px 36px rgba(24,19,66,.22);-webkit-overflow-scrolling:touch}
-      .bn a{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--b);padding:7px 12px;border-radius:15px;transition:.18s}
-      .bn a.on{background:var(--pl);color:var(--p)}
+      /* Games */
+      .gm-thumbs{gap:10px}
+      .gm-thumb-art{height:84px;padding:8px}
+      .gm-thumb-badge{display:none}
+      .gm-thumb-body{padding:9px 11px}
+      .gm-thumb-body b{font-size:13.5px}
+      .gm-thumb-body small{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     }
+    @media (max-width:699px){.mf-pick{width:100%}.mf-pick select{flex:1;min-width:0}}
+    @media (max-width:520px){.mf-t{display:none}.mf-body{padding:8px}.mf-page{padding:10px 8px 24px}.mf-bar,.mf-nav{padding-left:10px;padding-right:10px}}
+    @media (max-width:480px){.hd-out span{display:none}.hd .r .hd-out{padding:9px 12px}}
+    @media (max-width:430px){.vs-card .vs-av{display:none}}
+    @media (max-width:420px){.mf-pick{gap:6px}.mf-pick select{padding:7px 6px;font-size:14px}.mf-pick #mf-juz{flex:none}.mf-jump input{width:52px;padding:7px 8px}}
+    @media (max-width:380px){.hd .chip .nm,.adm-tabs :is(svg,i){display:none}}
+    /* layar pendek (HP miring): halaman selebar ruang yang ada, digulir */
+    @media (max-height:499px){.mf-page{width:min(100cqw,560px)}.mf-spread.two .mf-page{width:min(50cqw - 2px,560px)}.mf-mid small{display:none}}
   </style>
 </head>
 <body>
@@ -549,6 +564,7 @@
     years: [],
     kajianCat: 'Semua',
     activeVid: null,
+    trail: [], // halaman sebelumnya, untuk tombol kembali
     gameTab: 'words',
     hafSurah2: '',
     pwa: null
@@ -1489,7 +1505,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '29nov-b';
+  const BUILD = '29nov-c';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -1663,11 +1679,11 @@
     return `
       <div class="card">
         <b>${ic('settings', 17)} Pengaturan Ramadhan (sesuai ketetapan pemerintah)</b>
-        <div class="row"><label>Tahun H</label><input id="sy" type="number" value="${s.hijri_year}"></div>
+        <div class="row"><span class="fld"><label for="sy">Tahun H</label><input id="sy" type="number" value="${s.hijri_year}"></span></div>
         <div class="row">
-          <label>Awal</label><input id="s1" type="date" value="${s.ramadan_start}">
-          <label>Akhir</label><input id="s2" type="date" value="${s.ramadan_end}">
-          <label>1 Syawal</label><input id="s3" type="date" value="${s.eid_date}">
+          <span class="fld"><label for="s1">Awal</label><input id="s1" type="date" value="${s.ramadan_start}"></span>
+          <span class="fld"><label for="s2">Akhir</label><input id="s2" type="date" value="${s.ramadan_end}"></span>
+          <span class="fld"><label for="s3">1 Syawal</label><input id="s3" type="date" value="${s.eid_date}"></span>
         </div>
         <div class="row">
           <input id="s4" placeholder="Keterangan sumber" value="${esc(s.source_note)}">
@@ -2397,6 +2413,7 @@
       if (s.offsetWidth > room) s.style.fontSize = parseFloat(getComputedStyle(s).fontSize) * room / s.offsetWidth + 'px';
     });
     if (window.lucide) lucide.createIcons();
+    syncBack();
   }
   function gameFail(text) {
     G.phase = 'error';
@@ -3151,6 +3168,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         <button class="btn s" aria-label="Sebelumnya" onclick="mushafStep(-1)"><span class="mf-t">Sebelumnya</span> ${ic('chevron-right', 16)}</button>
       </div>`;
     mfEl.classList.add('on');
+    syncBack();
     if (window.lucide) lucide.createIcons();
     mfShow(MF.page);
     MF.from = MF.page;
@@ -3413,7 +3431,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
             ${AS().logo ? `<img class="lg-img" src="${esc(AS().logo)}" alt="" onerror="this.remove()">` : ''}
             <div><h1>${t[0]}</h1><p>${t[1]}</p></div>
             <div class="r">
-              ${S.user ? `<${S.admin ? 'span' : `button onclick="openM('account')" title="Akun & kode pemulihan"`} class="chip">${ic('user', 15)}<span class="nm">${esc(S.user.full_name || S.user.username)}</span></${S.admin ? 'span' : 'button'}><button class="btn s" onclick="logout()">${ic('log-out', 15)} Keluar</button>` : `<button class="btn" onclick="openM('login')">${ic('log-in', 16)} Masuk</button>`}
+              ${S.user ? `<${S.admin ? 'span' : `button onclick="openM('account')" title="Akun & kode pemulihan"`} class="chip">${ic('user', 15)}<span class="nm">${esc(S.user.full_name || S.user.username)}</span></${S.admin ? 'span' : 'button'}><button class="btn s hd-out" onclick="logout()" aria-label="Keluar">${ic('log-out', 15)} <span>Keluar</span></button>` : `<button class="btn" onclick="openM('login')">${ic('log-in', 16)} Masuk</button>`}
             </div>
           </header>
           ${(V[S.page] || V.home)()}
@@ -3438,6 +3456,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     initDragScroll();
     if (S.page === 'hafalan') hafHints();
     initSmoothScrollAndAnimations();
+    syncBack();
   }
 
   function initDragScroll() {
@@ -3649,7 +3668,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   async function enter() {
     S.modal = null;
     S.day = null;
-    S.page = S.admin ? 'admin' : 'home';
+    S.page = rootPage();
+    S.trail = [];
     await boot();
   }
 
@@ -3687,12 +3707,16 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   }
 
   const A = {
-    async go(p) {
+    async go(p, back) {
       if (!S.user && !['home', 'cal', 'doa', 'kajian', 'game'].includes(p)) {
         S.modal = 'login';
         return render();
       }
       if (S.page === p) return;
+      if (!back) { // beranda adalah akar; halaman yang sudah ada di jejak memangkas jejak sampai sana
+        const i = S.trail.indexOf(p);
+        S.trail = p === rootPage() ? [] : i >= 0 ? S.trail.slice(0, i) : [...S.trail, S.page];
+      }
       if (p !== 'game') {
         stopGameTimer();
         if (G.fullscreen) {
@@ -3864,7 +3888,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         TOKEN = null;
       }
       clearInterval(cdT);
-      Object.assign(S, { modal: null, recCode: '', user: null, admin: false, page: 'home', day: null, prefs: {}, items: [], checks: [], til: [], haf: [], jr: [], imsak: null, cities: [] });
+      Object.assign(S, { trail: [], adminTab: null, modal: null, recCode: '', user: null, admin: false, page: 'home', day: null, prefs: {}, items: [], checks: [], til: [], haf: [], jr: [], imsak: null, cities: [] });
       render();
     },
     async togUzur(d) {
@@ -4279,7 +4303,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       G.phase = 'idle';
       G.fullscreen = true;
       const fs = $('#gm-fs');
-      if (fs.requestFullscreen) fs.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+      // layar sentuh tanpa fullscreen bawaan: tombol kembali akan "dimakan" browser hanya untuk keluar fullscreen
+      if (fs.requestFullscreen && matchMedia('(pointer:fine)').matches) fs.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
       paintGame();
     },
     closeGame() {
@@ -4401,6 +4426,48 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && G.fullscreen && !document.fullscreenElement) A.closeGame();
   });
+
+  // ===== Tombol kembali (HP/browser): mundur satu tingkat di dalam aplikasi =====
+  // Entri riwayat disiapkan saat tingkat bertambah (sesudah ketukan), karena Chrome melewati entri yang dibuat tanpa ketukan.
+  let hDepth = (history.state && history.state.rl) || 0, backArmed = false;
+  const rootPage = () => (S.admin ? 'admin' : 'home');
+  // permainan berjalan & kode pemulihan perlu dua kali tekan agar tidak hilang tak sengaja
+  const guarded = () => (G.fullscreen ? ['play', 'ready', 'wait', 'lobby'].includes(G.phase) : S.modal === 'code');
+  // dari tingkat teratas ke terbawah: [jumlah tingkat, cara mundur satu tingkat]
+  const backLevels = () => [
+    [mfEl.classList.contains('on') ? 1 : 0, closeMushaf],
+    [G.fullscreen ? (G.phase === 'idle' ? 1 : 2) : 0, () => { // permainan → pengaturan → daftar game
+      if (G.phase === 'idle') return A.closeGame();
+      stopGameTimer();
+      A.gameBack();
+    }],
+    [!S.modal ? 0 : ['register', 'admin', 'forgot'].includes(S.modal) ? 2 : 1, () => (S.modal === 'code' ? A.closeCode() : A.openM(['register', 'admin', 'forgot'].includes(S.modal) ? 'login' : null))],
+    [S.page === 'admin' && S.adminTab && S.adminTab !== 'ringkasan' ? 1 : 0, () => A.admTab('ringkasan')],
+    [S.page === 'kajian' && S.activeVid ? 1 : 0, () => A.playKajian(null)],
+    [S.trail.length, () => A.go(S.trail.pop(), true)]
+  ];
+  const backDepth = () => backLevels().reduce((n, l) => n + l[0], guarded() && !backArmed ? 1 : 0);
+  function syncBack() {
+    for (const d = backDepth(); hDepth < d;) history.pushState({ rl: ++hDepth }, '');
+  }
+  window.addEventListener('popstate', e => {
+    const n = (e.state && e.state.rl) || 0, forward = n > hDepth;
+    hDepth = n;
+    if (forward) return;
+    if (!backDepth()) return history.back(); // entri sisa (sudah ditutup lewat tombol di layar): lewati
+    if (guarded() && !backArmed) {
+      backArmed = true;
+      return msg(G.fullscreen ? 'Tekan kembali sekali lagi untuk keluar dari permainan' : 'Simpan kodenya dulu. Tekan kembali sekali lagi untuk menutup.');
+    }
+    backArmed = false;
+    backLevels().find(l => l[0])[1]();
+  });
+  // ketukan apa pun membatalkan konfirmasi keluar dan menyiapkan entrinya lagi
+  document.addEventListener('click', () => {
+    if (!backArmed) return;
+    backArmed = false;
+    syncBack();
+  }, true);
 
   // ===== PWA =====
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
