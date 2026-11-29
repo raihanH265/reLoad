@@ -12,12 +12,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@500;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js?sri=1" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js?sri=1" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js?sri=1" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js?sri=1" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js?sri=1" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js?sri=1" integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm" crossorigin="anonymous"></script>
   <style>
     *{box-sizing:border-box;margin:0}
     button,input,select,textarea{font-family:inherit}
@@ -593,7 +593,7 @@
   const nid = () => 'p' + (++uid);
 
   // ===== Lapisan data (Preview = memori lokal, Produksi = Supabase) =====
-  const mem = { announcements: [], doa_custom: [], ramadan_years: [], templates: [], kajian_videos: [], app_settings: [], users: [], items: [], checks: [], tilawah_log: [], hafalan_log: [], journal: [], prefs: [] };
+  const mem = { announcements: [], doa_custom: [], ramadan_years: [], templates: [], kajian_videos: [], app_settings: [], users: [], items: [], checks: [], tilawah_log: [], hafalan_log: [], journal: [], prefs: [], quiz_questions: [] };
 
   if (IS_PREVIEW) {
     mem.app_settings.push({ ...DEF });
@@ -745,21 +745,59 @@
       else new Notification(title, opt);
     } catch (e) {}
   }
+  // jadwal mendatang dari imsakiyyah. shortcut: jam perangkat dianggap sama dengan zona waktu kota yang dipilih
+  function reminderList() {
+    const at = (date, hm) => { const [h, m] = (hm || '').split(':').map(Number); return new Date(date + 'T00:00:00').setHours(h, m, 0, 0); };
+    return (S.imsak || []).flatMap(r => [
+      { date: r.date, kind: 'imsak', at: at(r.date, r.imsak) - 10 * 6e4, title: 'Sebentar lagi imsak', body: `Imsak pukul ${r.imsak}. Segera akhiri sahur.` },
+      { date: r.date, kind: 'berbuka', at: at(r.date, r.maghrib), title: 'Waktunya berbuka', body: `Adzan Maghrib ${r.maghrib}. Selamat berbuka puasa.` },
+      { date: r.date, kind: 'isya', at: at(r.date, r.isya), title: 'Waktu Isya', body: 'Siap tarawih? Jangan lupa ceklis ibadah hari ini.' }
+    ]).filter(x => x.at > Date.now());
+  }
   function scheduleReminders() {
     remindT.forEach(clearTimeout);
     remindT = [];
     remindDay = today();
     if (!remindOn() || !S.imsak) return;
-    const now = Date.now();
-    const at = (date, hm) => { const [h, m] = (hm || '').split(':').map(Number); return new Date(date + 'T00:00:00').setHours(h, m, 0, 0); };
-    [remindDay, addD(remindDay, 1)].forEach(date => {
-      const r = S.imsak.find(x => x.date === date);
-      if (!r) return;
-      [[at(date, r.imsak) - 10 * 6e4, 'Sebentar lagi imsak', `Imsak pukul ${r.imsak}. Segera akhiri sahur.`],
-       [at(date, r.maghrib), 'Waktunya berbuka', `Adzan Maghrib ${r.maghrib}. Selamat berbuka puasa.`],
-       [at(date, r.isya), 'Waktu Isya', 'Siap tarawih? Jangan lupa ceklis ibadah hari ini.']
-      ].forEach(([t, ti, b]) => { if (t > now) remindT.push(setTimeout(() => notify(ti, b), t - now)); });
-    });
+    const L = reminderList(), near = [remindDay, addD(remindDay, 1)];
+    L.filter(x => near.includes(x.date)).forEach(x => remindT.push(setTimeout(() => notify(x.title, x.body), x.at - Date.now())));
+    return pushSync(L).catch(() => false);
+  }
+
+  // ===== Web Push: pengingat saat aplikasi tertutup (perlu 010-push.sql, push-sw.js, fungsi kirim-pengingat) =====
+  const pushCan = () => !IS_PREVIEW && 'serviceWorker' in navigator && 'PushManager' in window && /^https?:$/.test(location.protocol);
+  const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  async function pushReg(make) {
+    if (!make) { // getRegistration juga bisa mengembalikan sw.js (cakupan induk): saring
+      const r = await navigator.serviceWorker.getRegistration('push/');
+      return r && r.scope.endsWith('/push/') ? r : null;
+    }
+    const r = await navigator.serviceWorker.register('push-sw.js', { scope: 'push/' });
+    const w = r.installing || r.waiting;
+    if (!r.active && w) await new Promise(ok => w.addEventListener('statechange', () => { if (w.state === 'activated' || w.state === 'redundant') ok(); }));
+    return r;
+  }
+  async function pushSync(list) {
+    if (!pushCan() || !S.user || S.admin || !list.length) return false;
+    const { data } = await sb.from('rl_push_config').select('public_key').limit(1);
+    const pub = data && data[0] && data[0].public_key;
+    if (!pub) return false; // server belum disiapkan
+    const reg = await pushReg(true);
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && b64u(sub.options.applicationServerKey) !== pub) { await sub.unsubscribe(); sub = null; } // kunci server diganti
+    sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(pub) });
+    await (await caches.open('rl-remind')).put('rl-remind-list', new Response(JSON.stringify(list)));
+    const { error } = await sb.rpc('rl_push_save', { p_endpoint: sub.endpoint, p_items: list.slice(0, 200).map(({ at, kind }) => ({ at, kind })) });
+    return !error;
+  }
+  async function pushOff() {
+    if (!pushCan()) return;
+    const reg = await pushReg(false), sub = reg && await reg.pushManager.getSubscription();
+    if (!sub) return;
+    await sb.rpc('rl_push_remove', { p_endpoint: sub.endpoint });
+    await sub.unsubscribe();
+    await caches.delete('rl-remind');
   }
 
   const overall = k => {
@@ -1528,7 +1566,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '29nov-f';
+  const BUILD = '29nov-g';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -1755,6 +1793,7 @@
             <button class="x" onclick="delDoa('${d.id}')" title="Hapus">${ic('x', 16)}</button>
           </div>`).join('') : '<p class="em">Belum ada doa tambahan</p>'}
       </div>
+      ${quizCard()}
       <div class="card">
         <b>${ic('layout-template', 17)} Template Ibadah & Daily Jurnal</b>
         <div class="row">
@@ -2764,8 +2803,60 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     paintGame();
     if (cpu() && G.vsTurn === 1) G.aiT = setTimeout(() => xoPick(xoAiCell(G.xo.board, decoyOn()), true), 900);
   }
+  // Bank soal = soal bawaan + tabel quiz_questions; baris database menimpa soal bawaan yang teksnya sama
+  const quizKey = s => s.trim().toLowerCase();
+  const isBuiltin = q => XO_BANK.some(r => quizKey(r[0]) === quizKey(q));
+  function quizAll() {
+    const db = S.quiz || [], have = new Set(db.map(r => quizKey(r.q)));
+    return [...db, ...XO_BANK.filter(r => !have.has(quizKey(r[0]))).map(([q, a, w1, w2, w3, ref]) => ({ q, a, w1, w2, w3, ref, builtin: true }))];
+  }
+  function quizBank() {
+    const on = quizAll().filter(r => r.active !== false).map(r => [r.q, r.a, r.w1, r.w2, r.w3, r.ref || '']);
+    return on.length ? on : [...XO_BANK];
+  }
+  function quizCard() {
+    const all = quizAll(), left = S.quiz ? all.filter(r => r.builtin).length : 0;
+    const head = `<b>${ic('circle-help', 17)} Bank Soal Games (XO & Ular Tangga)</b>`;
+    const csv = `<button class="btn s" onclick="csvQuiz()">${ic('download', 15)} Unduh CSV untuk ustadz</button>`;
+    if (!S.quiz) return `<div class="card">${head}<p class="note" style="text-align:left">Bank soal di database belum bisa dimuat. Bila belum pernah, jalankan <b>009-bank-soal.sql</b> di Supabase lalu muat ulang. Games tetap memakai ${XO_BANK.length} soal bawaan.</p><div class="row">${csv}</div></div>`;
+    const inp = (id, label, max) => `<input id="qz-${id}" placeholder="${label}" aria-label="${label}" maxlength="${max}">`;
+    return `
+      <div class="card">${head}
+        <div class="row">${inp('q', 'Soal', 200)}</div>
+        <div class="row">${inp('a', 'Jawaban BENAR', 80)}${inp('w1', 'Pengecoh 1', 80)}</div>
+        <div class="row">${inp('w2', 'Pengecoh 2', 80)}${inp('w3', 'Pengecoh 3', 80)}</div>
+        <div class="row">${inp('ref', 'Rujukan (opsional)', 80)}<button class="btn" onclick="addQuiz()">${ic('save', 16)} Simpan soal</button></div>
+        <div class="row">${left ? `<button class="btn s" onclick="importQuiz()">${ic('database', 15)} Salin ${left} soal bawaan ke database</button>` : ''}${csv}</div>
+        <p class="note" style="text-align:left">${all.filter(r => r.active !== false).length} soal aktif dari ${all.length}. Untuk mengoreksi, tekan pensil, ubah jawabannya, lalu Simpan. Bila teks soal diubah, tersimpan sebagai soal baru: nonaktifkan yang lama.</p>
+        <div id="qz-list" style="max-height:340px;overflow:auto" data-lenis-prevent>
+          ${all.map(r => {
+            const off = r.active === false, q = `data-q="${esc(r.q)}"`;
+            return `<div class="it">
+            <div style="flex:1;min-width:0;overflow-wrap:anywhere;${off ? 'opacity:.45' : ''}">${esc(r.q)}<br><small><b>${esc(r.a)}</b> · ${esc([r.w1, r.w2, r.w3].join(', '))}${r.ref ? ' · ' + esc(r.ref) : ''}${r.builtin ? ' · bawaan' : ''}${off ? ' · nonaktif' : ''}</small></div>
+            <button class="x" ${q} onclick="editQuiz(this.dataset.q)" title="Ubah">${ic('pencil', 16)}</button>
+            <button class="x" ${q} onclick="togQuiz(this.dataset.q)" title="${off ? 'Aktifkan' : 'Nonaktifkan'}">${ic(off ? 'eye-off' : 'eye', 16)}</button>
+            ${r.builtin || isBuiltin(r.q) ? '' : `<button class="x" onclick="delQuiz('${esc(r.id)}')" title="Hapus">${ic('x', 16)}</button>`}
+          </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+  async function quizSave(r) {
+    const old = S.quiz.find(x => quizKey(x.q) === quizKey(r.q));
+    if (old) {
+      await T.upd('quiz_questions', old.id, r);
+      Object.assign(old, r);
+    } else S.quiz.push(await T.ins('quiz_questions', { active: true, ...r }));
+    return !!old;
+  }
+  function quizRefresh() {
+    if (G.xo) G.xo.deck = []; // tumpukan lama masih berisi bank sebelumnya
+    const y = ($('#qz-list') || {}).scrollTop || 0;
+    render();
+    if ($('#qz-list')) $('#qz-list').scrollTop = y;
+  }
   function quizDraw(x) {
-    if (!x.deck.length) x.deck = shuffle([...XO_BANK]);
+    if (!x.deck.length) x.deck = shuffle(quizBank());
     const [q, right, w1, w2, w3, ref] = x.deck.pop();
     Object.assign(x, { q, ref });
     G.tiles = options(right, shuffle([w1, w2, w3]).slice(0, decoyOn() ? 3 : 2));
@@ -3771,6 +3862,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const py = pickYear(S.years);
     if (py) S.set = py;
     S.vids = await T.sel('kajian_videos').catch(() => []);
+    S.quiz = await T.sel('quiz_questions').catch(() => null); // null: tabel belum ada / gagal dimuat
     if (S.user && S.admin) {
       try { S.prefs = JSON.parse(localStorage.getItem('rl_admin_prefs')) || {}; } catch (e) {}
       await loadUsers();
@@ -4149,6 +4241,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     async logout() {
       if (!IS_PREVIEW) {
         clearInterval(beatT);
+        await pushOff().catch(() => {}); // perangkat ini berhenti menerima pengingat akun yang keluar
         if (!S.admin) try { await sb.rpc('rl_ping', { p_online: false }); } catch (e) {}
         try { if (S.admin) await sb.auth.signOut(); else await sb.rpc('logout_user'); } catch (e) {}
         try { localStorage.removeItem('rl_t'); } catch (e) {}
@@ -4462,6 +4555,51 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       S.doas = S.doas.filter(d => !same(d.id, id));
       render();
     },
+    async addQuiz() {
+      const v = i => $('#qz-' + i).value.trim();
+      const r = { q: v('q'), a: v('a'), w1: v('w1'), w2: v('w2'), w3: v('w3'), ref: v('ref') };
+      if (r.q.length < 5 || !r.a || !r.w1 || !r.w2 || !r.w3) return msg('Isi soal (min. 5 huruf), jawaban benar, dan 3 pengecoh');
+      if (new Set([r.a, r.w1, r.w2, r.w3].map(quizKey)).size < 4) return msg('Jawaban dan pengecoh harus berbeda semua');
+      const old = await quizSave(r);
+      quizRefresh();
+      msg(old ? 'Soal diperbarui' : 'Soal ditambahkan');
+    },
+    editQuiz(q) {
+      const r = quizAll().find(x => x.q === q);
+      if (!r) return;
+      ['q', 'a', 'w1', 'w2', 'w3', 'ref'].forEach(k => { $('#qz-' + k).value = r[k] || ''; });
+      $('#qz-q').focus();
+    },
+    async togQuiz(q) {
+      const r = quizAll().find(x => x.q === q);
+      if (!r) return;
+      const { builtin, id, created_at, ...data } = r;
+      await quizSave({ ...data, active: r.active === false });
+      quizRefresh();
+    },
+    async delQuiz(id) {
+      await T.del('quiz_questions', id);
+      S.quiz = S.quiz.filter(r => !same(r.id, id));
+      quizRefresh();
+    },
+    async importQuiz() {
+      const L = quizAll().filter(r => r.builtin);
+      try {
+        for (const { builtin, ...r } of L) await quizSave(r);
+      } finally { quizRefresh(); }
+      msg(`${L.length} soal disalin ke database`);
+    },
+    csvQuiz() {
+      // awalan ' mencegah Excel menjalankan isi sel sebagai rumus
+      const cell = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+      const rows = [['Soal', 'Jawaban benar', 'Pengecoh 1', 'Pengecoh 2', 'Pengecoh 3', 'Rujukan', 'Status', 'Catatan ustadz'],
+        ...quizAll().map(r => [r.q, r.a, r.w1, r.w2, r.w3, r.ref || '', r.active === false ? 'nonaktif' : 'aktif', ''])];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv' }));
+      a.download = 'reLoad-bank-soal.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    },
     async pinVid(id) {
       const v = S.vids.find(x => same(x.id, id));
       if (!v) return;
@@ -4543,6 +4681,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       if (remindOn()) {
         try { localStorage.setItem('rl_remind', '0'); } catch (e) {}
         scheduleReminders();
+        pushOff().catch(() => {});
         render();
         return msg('Pengingat dimatikan');
       }
@@ -4550,9 +4689,10 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       if (!('Notification' in window)) return msg('Browser tidak mendukung notifikasi');
       if (await Notification.requestPermission() !== 'granted') return msg('Izin notifikasi ditolak');
       try { localStorage.setItem('rl_remind', '1'); } catch (e) {}
-      scheduleReminders();
       render();
       msg('Pengingat aktif: imsak, berbuka, isya');
+      const bg = scheduleReminders(); // tidak ditunggu: layanan push bisa lambat
+      if (bg) bg.then(ok => ok && msg('Pengingat juga aktif saat aplikasi ditutup'));
     },
     setGameOpt(key, v) {
       stopGameTimer();
