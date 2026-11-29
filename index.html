@@ -385,6 +385,15 @@
     .xo-c.win{background:#1D9A64;color:#fff}
     .xo-q{font-size:16px;font-weight:700;color:var(--h);margin-top:4px}
     .gm-choices.xo-opts{direction:ltr}
+    .ut{display:block;width:min(100%,440px,max(240px,(100dvh - 360px) * 1.2));height:auto;margin:12px auto;padding:8px;border-radius:20px;background:linear-gradient(145deg,#0F3D3E,#1D9A64 60%,#E5A124);box-shadow:var(--card-sh)}
+    .ut.mini{width:min(100%,220px);padding:5px}
+    .ut text{font:800 11px 'Plus Jakarta Sans',system-ui,sans-serif}
+    .ut .ut-n{fill:#24453C;stroke:#fff;stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
+    .ut-tk.go{animation:utGo 1.1s ease-in-out}
+    @keyframes utGo{0%{transform:translate(var(--ax),var(--ay))}55%{transform:translate(var(--bx),var(--by))}100%{transform:none}}
+    @media (prefers-reduced-motion:reduce){.ut-tk.go{animation:none}}
+    .ut-leg{list-style:none;padding:0;margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px;font-size:12px;color:var(--b)}
+    .ut-leg b{color:var(--h)}
     .gm-blank{display:inline-block;width:3.2em;height:1em;border-bottom:3px dashed var(--p);vertical-align:middle}
     .gm-ar mark{background:var(--pl);color:var(--p);border-radius:8px;padding:0 6px}
     .gm-order{list-style:none;padding:0;display:grid;gap:6px}
@@ -1019,7 +1028,7 @@
     hafalan: ['Ziyadah & Muroja’ah', 'Sesuai jumlah hafalanmu'],
     doa: ['Doa & Dzikir', 'Doa harian & koleksi doa mustajab Ramadhan'],
     kajian: ['Video Kajian', 'Tausiyah & ilmu seputar bulan suci Ramadhan'],
-    game: ['Games Al-Qur\'an', 'Enam permainan: hafalan dan pengetahuan Islam'],
+    game: ['Games Al-Qur\'an', 'Tujuh permainan: hafalan dan pengetahuan Islam'],
     daily: ['Daily Jurnal', 'Kegiatan baik harian'],
     jurnal: ['Jurnaling', 'Refleksi dan catatan hari ini'],
     recap: ['Ramadhan Recap', 'Kartu ringkasan pencapaian ibadahmu'],
@@ -1035,7 +1044,7 @@
     ['hafalan', 'brain', 'Ziyadah & Muroja’ah', 'Rencana sesuai jumlah hafalan.'],
     ['doa', 'heart', 'Doa Mustajab Ramadhan', 'Koleksi doa harian, niat puasa, berbuka, hingga Lailatul Qadar.'],
     ['kajian', 'play-circle', 'Video Kajian Ramadhan', 'Kumpulan video kajian pilihan seputar puasa, fiqih & Lailatul Qadar.'],
-    ['game', 'gamepad-2', 'Games Al-Qur\'an', 'Enam permainan: hafalan dan pengetahuan Islam.'],
+    ['game', 'gamepad-2', 'Games Al-Qur\'an', 'Tujuh permainan: hafalan dan pengetahuan Islam.'],
     ['daily', 'check-circle-2', 'Daily Jurnal', 'Ceklis kegiatan baik harianmu.'],
     ['jurnal', 'pen-line', 'Jurnaling', 'Refleksi, syukur, dan catatan.'],
     ['recap', 'award', 'Ramadhan Recap', 'Kartu ringkasan ibadah estetik yang siap diunduh dan dibagikan.']
@@ -1519,7 +1528,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '29nov-e';
+  const BUILD = '29nov-f';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -1853,7 +1862,7 @@
     timerId: null,
     rounds: 5, // soal per pemain; 0 = sampai habis (hanya solo)
     boards: 3, // XO: jumlah babak
-    xo: null,
+    xo: null, // keadaan game papan (XO dan Ular Tangga)
     aiT: null,
     hard: {}, // per game: true = Normal
     scope: 78, // Tebak Surah: nomor surah pertama dalam cakupan
@@ -1977,7 +1986,7 @@
   };
   const isVs = () => G.playMode !== 'solo';
   const isOnline = () => G.playMode === 'online';
-  const cpu = () => G.playMode === 'solo' && !!(game() && game().board); // XO solo = lawan komputer
+  const cpu = () => G.playMode === 'solo' && !!(game() && game().board); // game papan solo = lawan komputer
   const duel = () => isVs() || cpu(); // dua sisi skor
   const pname = p => (p === 1 && cpu() ? 'Komputer' : (G.pn[p] || '').trim() || 'Pemain ' + (p + 1));
   const pe = p => esc(pname(p));
@@ -1993,7 +2002,8 @@
     fill: { name: 'Lengkapi Ayat', desc: 'Pilih kata yang hilang dari ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan yang berakhiran mirip.', bg: '#3B1F5E,#8B3F9E 55%,#EC4899', unit: 'kata', seq: true, max: 20, choice: true, load: () => ayahPool(fillItems), deal: roundFill, html: fillHTML, answer: () => G.ay[G.idx] },
     surah: { name: 'Tebak Surah', desc: 'Kenali asal surah dari satu ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan.', bg: '#132A4A,#1F6F8B 55%,#4F3FC9', unit: 'kata', max: 20, choice: true, load: surahPool, deal: roundSurah, html: surahHTML, answer: () => `QS. ${SURAH_LIST[G.item.s - 1][1]} ayat ${G.item.a}` },
     order: { name: 'Urutkan Ayat', desc: 'Susun ayat-ayat yang diacak sesuai urutannya.', hint: 'Mudah 4 ayat · Normal 5 ayat.', bg: '#0F3D3E,#1D9A64 55%,#4F3FC9', unit: 'kata', seq: true, max: 60, load: () => ayahPool(orderItems), deal: roundOrder, html: orderHTML, answer: () => G.target.map((t, k) => `${t} ﴿${arNum(G.idx + k + 1)}﴾`).join(' ') },
-    xo: { name: 'XO Ilmu', desc: 'Jawab soal keislaman untuk merebut kotak; tiga sejajar menang.', hint: 'Mudah 3 pilihan · Normal 4 pilihan dan komputer lebih pintar.', bg: '#2A0F45,#9D2C7A 55%,#F2784B', board: true, html: () => xoHTML() }
+    xo: { name: 'XO Ilmu', desc: 'Jawab soal keislaman untuk merebut kotak; tiga sejajar menang.', hint: 'Mudah 3 pilihan · Normal 4 pilihan dan komputer lebih pintar.', bg: '#2A0F45,#9D2C7A 55%,#F2784B', board: true, round: 'Babak', chart: 'Kotak direbut per babak', done: 'babak selesai · angka = kotak direbut, ✓ = menang', rule: 'Pilih kotak, jawab benar untuk merebutnya; salah atau waktu habis, giliran pindah. Giliran pertama bergantian tiap babak. Babak terbanyak menang; bila sama, yang salahnya lebih sedikit.', start: () => xoStart(), timeout: () => xoAnswer(-1), html: () => xoHTML() },
+    tangga: { name: 'Ular Tangga Ilmu', desc: 'Jawab soal keislaman untuk maju; tangga amal naik, ular kelalaian turun.', hint: 'Mudah 3 pilihan · Normal 4 pilihan dan komputer lebih pintar.', bg: '#0F3D3E,#1D9A64 55%,#E5A124', board: true, endless: true, round: 'Giliran', chart: 'Posisi per giliran', done: 'giliran selesai · angka = posisi kotak, ✓ = jawaban benar', rule: 'Tanpa dadu. Jawab benar untuk maju: paling lama 8 detik 3 langkah, 15 detik 2 langkah, lebih lama 1. Salah atau waktu habis: diam di tempat. Yang pertama sampai kotak 30 menang; Pemain 2 selalu mendapat giliran penutup. Bila keduanya sampai, yang salahnya lebih sedikit menang.', start: () => utStart(), timeout: () => utAnswer(-1), html: () => utHTML() }
   };
   const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const sized = (t, i) => ({ i, n: wordsOf(t).length });
@@ -2237,7 +2247,7 @@
     T('reLoad', W / 2, 250, 64);
     T(`Ramadhan ${(S.set && S.set.hijri_year) || ''} H`.replace('  ', ' '), W / 2, 305, 32, 600, soft);
     T(game().name, W / 2, 440, 84, 800, '#fff', 900);
-    T(`${label} · ${isOnline() ? 'Versus Online' : cpu() ? 'Lawan Komputer' : vs ? 'Versus' : 'Solo'} · ${n} ${game().board ? 'babak' : 'ronde'} · ${decoyOn() ? 'Normal' : 'Mudah'}`, W / 2, 500, 32, 600, soft, 940);
+    T(`${label} · ${isOnline() ? 'Versus Online' : cpu() ? 'Lawan Komputer' : vs ? 'Versus' : 'Solo'} · ${n} ${(game().round || 'ronde').toLowerCase()} · ${decoyOn() ? 'Normal' : 'Mudah'}`, W / 2, 500, 32, 600, soft, 940);
     box(70, 560, 940, 690);
     if (!vs) {
       T('SKOR', W / 2, 670, 40, 700, soft);
@@ -2262,14 +2272,14 @@
     }
     // poin per ronde
     box(70, 1300, 940, 340);
-    T(game().board ? 'Kotak direbut per babak' : 'Poin per ronde', W / 2, 1365, 34, 700, soft);
+    T(game().chart || 'Poin per ronde', W / 2, 1365, 34, 700, soft);
     const pts = G.history.map(h => h.gained), top = Math.max(1, ...pts), gw = 820 / n, per = vs ? 2 : 1, bw = Math.min(44, gw * .8 / per);
     for (let r = 1; r <= n; r++) {
       for (let p = 0; p < per; p++) {
         const h = G.history.find(v => v.r === r && v.p === p);
         const bh = h ? Math.max(8, h.gained / top * 150) : 8, bx = 130 + (r - 1) * gw + gw / 2 - bw * per / 2 + p * bw;
         x.beginPath();
-        x.roundRect(bx + 2, 1580 - bh, bw - 4, bh, 8);
+        x.roundRect(bx + 2, 1580 - bh, Math.max(2, bw - 4), bh, 8);
         x.fillStyle = p ? 'rgba(255,255,255,.5)' : '#fff';
         x.fill();
       }
@@ -2334,7 +2344,7 @@
           ${seg('Mode pemain', 'playMode', g.board ? [['solo', 'Lawan Komputer'], ['versus', '2 Pemain']] : OPT.playMode, G.playMode)}
           ${duel() ? `<div class="gm-opt"><label>${isOnline() ? 'Nama kamu' : 'Nama pemain'}</label><div class="row" style="margin:0">
             ${(isOnline() || cpu() ? [0] : [0, 1]).map(p => `<input type="text" maxlength="14" value="${esc(G.pn[p])}" placeholder="Pemain ${p + 1}" oninput="setPName(${p},this.value)" aria-label="Nama pemain ${p + 1}">`).join('')}</div></div>` : ''}
-          ${g.board ? seg('Jumlah babak', 'boards', OPT.boards, G.boards) : seg(isVs() ? 'Jumlah ronde (tiap pemain 1 soal per ronde)' : 'Jumlah ronde', 'rounds', isVs() ? OPT.rounds.filter(r => r[0]) : OPT.rounds, isVs() ? G.rounds || 5 : G.rounds)}
+          ${g.board ? (g.endless ? '' : seg('Jumlah babak', 'boards', OPT.boards, G.boards)) : seg(isVs() ? 'Jumlah ronde (tiap pemain 1 soal per ronde)' : 'Jumlah ronde', 'rounds', isVs() ? OPT.rounds.filter(r => r[0]) : OPT.rounds, isVs() ? G.rounds || 5 : G.rounds)}
           ${seg('Waktu per soal', 'timeLimit', OPT.timeLimit, G.timeLimit)}
           ${seg('Tingkat kesulitan', 'hard', OPT.decoy, +decoyOn())}
           <small class="note" style="margin-top:-8px">${g.hint}</small>
@@ -2345,7 +2355,7 @@
             </div>
           </div>`}
         </div>
-        <p class="note" style="margin:0 0 12px">${g.board ? `${ic('scale', 14)} Pilih kotak, jawab benar untuk merebutnya; salah atau waktu habis, giliran pindah. Giliran pertama bergantian tiap babak. Babak terbanyak menang; bila sama, yang salahnya lebih sedikit.` : `${ic('scale', 14)} Poin = 10 × bobot (jumlah kata) × ketepatan, bonus waktu hingga 50%, Normal +20%.${g.choice ? ' Pilihan ganda hanya satu kesempatan.' : ''}${isVs() ? ' Soal diacak dan dipasangkan menurut panjang ayat, bobot tiap ronde sama; giliran pertama bergantian.' : ''}`}</p>
+        <p class="note" style="margin:0 0 12px">${g.board ? `${ic('scale', 14)} ${g.rule}` : `${ic('scale', 14)} Poin = 10 × bobot (jumlah kata) × ketepatan, bonus waktu hingga 50%, Normal +20%.${g.choice ? ' Pilihan ganda hanya satu kesempatan.' : ''}${isVs() ? ' Soal diacak dan dipasangkan menurut panjang ayat, bobot tiap ronde sama; giliran pertama bergantian.' : ''}`}</p>
         ${isOnline() ? onlineActionsHTML() : `<button class="btn w gm-go" onclick="startGame()">${ic('play', 18)} Mulai Main</button>`}
       </div>`;
   }
@@ -2367,7 +2377,7 @@
     return `
       <div class="gm-topbar">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span class="chip gm-chip">${ic('flag', 14)} ${game().board ? 'Babak' : 'Ronde'} ${roundNo()}/${roundTotal()}</span>
+          <span class="chip gm-chip">${ic('flag', 14)} ${game().round || 'Ronde'} ${roundNo()}${game().endless ? '' : '/' + roundTotal()}</span>
           ${timer}
           ${duel() ? '' : `<span class="chip gm-chip">${ic('star', 14)} ${G.score}</span>${G.streak ? `<span class="chip gm-chip" style="color:var(--pink)">${ic('flame', 14)} ${G.streak}</span>` : ''}`}
         </div>
@@ -2396,10 +2406,10 @@
         <div class="gm-card">
           <span class="gm-trophy">${ic('trophy', 42)}</span>
           <h2>${duel() ? (win ? `${esc(pname(win - 1))} menang!` : 'Seri!') : `Skor ${G.score}`}</h2>
-          <p>${duel() ? (a === b && win ? 'Skor sama, dimenangkan dengan kesalahan lebih sedikit.' : `${roundTotal()} ${game().board ? 'babak selesai · angka = kotak direbut, ✓ = menang' : 'ronde selesai'}`) : `${full} dari ${G.history.length} soal terjawab utuh`}</p>
+          <p>${duel() ? (a === b && win ? 'Skor sama, dimenangkan dengan kesalahan lebih sedikit.' : `${roundTotal()} ${game().done || 'ronde selesai'}`) : `${full} dari ${G.history.length} soal terjawab utuh`}</p>
           ${duel() ? playersHTML(true) : ''}
           <div class="gm-hist"><table>
-            <tr><th>${game().board ? 'Babak' : 'Ronde'}</th>${duel() ? `<th>${pe(0)}</th><th>${pe(1)}</th>` : '<th>Poin</th>'}</tr>
+            <tr><th>${game().round || 'Ronde'}</th>${duel() ? `<th>${pe(0)}</th><th>${pe(1)}</th>` : '<th>Poin</th>'}</tr>
             ${Array.from({ length: roundTotal() }, (_, r) => `<tr><td>${r + 1}</td>${(duel() ? [0, 1] : [0]).map(p => { const x = G.history.find(v => v.r === r + 1 && v.p === p); return `<td>${x ? `${x.gained}${x.full ? ' ✓' : ''}` : '–'}</td>`; }).join('')}</tr>`).join('')}
           </table></div>
           <div class="row" style="justify-content:center">
@@ -2456,7 +2466,7 @@
   async function startGame() {
     if (!S.user && S.gameTab !== FREE_GAME) { A.closeGame(); S.modal = 'login'; return render(); }
     if (guest() || (isOnline() && !G.peer)) return;
-    if (game().board) return xoStart();
+    if (game().board) return game().start();
     const st = $('#gst');
     if (st) G.start = Math.max(1, +st.value || 1);
     G.phase = 'loading';
@@ -2505,7 +2515,7 @@
   const gameReady = () => { if (G.phase === 'ready') beginTurn(); };
   function finishTurn() {
     if (G.done || G.phase !== 'play') return;
-    if (game().board) return xoAnswer(-1);
+    if (game().board) return game().timeout();
     G.done = true;
     G.shake = -1;
     stopGameTimer();
@@ -2754,13 +2764,21 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     paintGame();
     if (cpu() && G.vsTurn === 1) G.aiT = setTimeout(() => xoPick(xoAiCell(G.xo.board, decoyOn()), true), 900);
   }
+  function quizDraw(x) {
+    if (!x.deck.length) x.deck = shuffle([...XO_BANK]);
+    const [q, right, w1, w2, w3, ref] = x.deck.pop();
+    Object.assign(x, { q, ref });
+    G.tiles = options(right, shuffle([w1, w2, w3]).slice(0, decoyOn() ? 3 : 2));
+  }
+  const quizHTML = (x, bot, choose) => `
+      <div class="gm-prev"><small>Pertanyaan untuk ${pe(G.vsTurn)}</small><p class="xo-q">${esc(x.q)}</p></div>
+      <div class="gm-choices xo-opts">${G.tiles.map((t, i) => `<button class="gm-tile gm-latin ${x.step === 'shown' && t.ok ? 'right' : ''} ${x.step === 'shown' && x.picked === i && !t.ok ? 'wrong shake' : ''}" ${x.step === 'shown' || bot ? 'disabled' : ''} onclick="${choose}(${i})">${esc(t.w)}</button>`).join('')}</div>`;
+  const refHTML = x => (x.ref ? `<small style="display:block">Rujukan: ${esc(x.ref)}</small>` : '');
   function xoPick(c, auto) {
     const x = G.xo, bot = cpu() && G.vsTurn === 1;
     if (G.phase !== 'play' || x.step !== 'pick' || x.board[c] !== null || (bot && !auto)) return;
-    if (!x.deck.length) x.deck = shuffle([...XO_BANK]);
-    const [q, right, w1, w2, w3, ref] = x.deck.pop();
-    Object.assign(x, { step: 'ask', cell: c, q, ref });
-    G.tiles = options(right, shuffle([w1, w2, w3]).slice(0, decoyOn() ? 3 : 2));
+    Object.assign(x, { step: 'ask', cell: c });
+    quizDraw(x);
     if (!bot) startRoundTimer();
     paintGame();
     if (bot) G.aiT = setTimeout(() => {
@@ -2816,11 +2834,133 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     if (x.step === 'pick') return board + `<p class="note" style="text-align:center" aria-live="polite">${bot ? 'Komputer sedang memilih kotak…' : `${pe(G.vsTurn)} (${mark[G.vsTurn]}): pilih kotak kosong`}</p>`;
     const shown = x.step === 'shown';
     const verdict = !shown ? '' : x.line ? `${pe(G.vsTurn)} memenangkan babak ini!` : `${x.ok ? 'Benar, kotak direbut.' : x.picked < 0 ? 'Waktu habis.' : 'Belum tepat, kotak tetap kosong.'}${x.over ? ' Papan penuh, babak seri.' : ''}`;
-    return `${board}
-      <div class="gm-prev"><small>Pertanyaan untuk ${pe(G.vsTurn)}</small><p class="xo-q">${esc(x.q)}</p></div>
-      <div class="gm-choices xo-opts">${G.tiles.map((t, i) => `<button class="gm-tile gm-latin ${shown && t.ok ? 'right' : ''} ${shown && x.picked === i && !t.ok ? 'wrong shake' : ''}" ${shown || bot ? 'disabled' : ''} onclick="xoChoose(${i})">${esc(t.w)}</button>`).join('')}</div>
-      ${shown ? `<div class="ann" style="margin:12px auto">${ic(x.ok ? 'trophy' : 'info', 18)}<span aria-live="polite"><b>${verdict}</b>${x.ref ? `<small style="display:block">Rujukan: ${esc(x.ref)}</small>` : ''}</span></div>
+    return `${board}${quizHTML(x, bot, 'xoChoose')}
+      ${shown ? `<div class="ann" style="margin:12px auto">${ic(x.ok ? 'trophy' : 'info', 18)}<span aria-live="polite"><b>${verdict}</b>${refHTML(x)}</span></div>
       <button class="btn w" onclick="xoNext()">${x.over ? (x.round < x.total ? 'Lanjut' : 'Lihat hasil') : 'Giliran berikutnya'} ${ic('arrow-right', 16)}</button>` : ''}`;
+  }
+
+  // --- Ular Tangga Ilmu: tanpa dadu, langkah ditentukan jawaban benar dan kecepatannya. Posisi = G.vsScores ---
+  const UT_END = 30;
+  // kotak: [tujuan, sebab]; tujuan lebih besar = tangga, lebih kecil = ular. Ujung tidak boleh bertumpuk.
+  const UT_JUMP = {
+    3: [14, 'Salat tepat waktu'], 8: [19, 'Membaca Al-Qur\'an'], 16: [24, 'Bersedekah'], 21: [27, 'Berbakti kepada orang tua'],
+    12: [2, 'Ghibah'], 18: [7, 'Berdusta'], 26: [15, 'Melalaikan salat'], 29: [20, 'Sombong']
+  };
+  const utSteps = sec => (sec <= 8 ? 3 : sec <= 15 ? 2 : 1);
+  function utMove(from, steps) {
+    const land = Math.min(UT_END, from + steps), j = steps ? UT_JUMP[land] : null;
+    return { land, to: j ? j[0] : land, why: j ? j[1] : '' };
+  }
+  // baris bawah ke atas, berkelok: ganjil ke kanan, genap ke kiri
+  const utXY = n => {
+    const r = Math.floor((n - 1) / 6), c = (n - 1) % 6;
+    return [(r % 2 ? 5 - c : c) * 50 + 25, (4 - r) * 50 + 25];
+  };
+  function utStart() {
+    resetRun();
+    G.xo = { round: 1, total: 1, deck: (G.xo && G.xo.deck) || [] };
+    G.vsScores = [1, 1];
+    G.vsTurn = 0;
+    G.phase = 'play';
+    utTurn();
+  }
+  function utTurn() {
+    stopGameTimer();
+    Object.assign(G.xo, { step: 'ready', picked: -1, q: null, move: null, over: false });
+    G.done = false;
+    G.timeLeft = G.timeLimit;
+    paintGame();
+    if (cpu() && G.vsTurn === 1) G.aiT = setTimeout(() => utAsk(true), 900);
+  }
+  function utAsk(auto) {
+    const x = G.xo, bot = cpu() && G.vsTurn === 1;
+    if (G.phase !== 'play' || x.step !== 'ready' || (bot && !auto)) return;
+    x.step = 'ask';
+    quizDraw(x);
+    x.t0 = Date.now();
+    if (!bot) startRoundTimer();
+    paintGame();
+    if (bot) G.aiT = setTimeout(() => {
+      const ok = Math.random() < (decoyOn() ? .75 : .5), steps = decoyOn() ? [1, 2, 2, 3] : [1, 1, 2];
+      utAnswer(G.tiles.findIndex(t => t.ok === ok), steps[Math.floor(Math.random() * steps.length)]);
+    }, 1800);
+  }
+  const utChoose = i => { if (!(cpu() && G.vsTurn === 1)) utAnswer(i); };
+  function utAnswer(i, botSteps) { // i = -1: waktu habis
+    const x = G.xo;
+    if (G.phase !== 'play' || x.step !== 'ask') return;
+    stopGameTimer();
+    G.done = true;
+    const p = G.vsTurn, ok = !!(G.tiles[i] && G.tiles[i].ok);
+    const steps = ok ? botSteps || utSteps((Date.now() - x.t0) / 1000) : 0;
+    const from = G.vsScores[p], mv = utMove(from, steps);
+    if (!ok) { G.vsMiss[p]++; vibe(80); }
+    G.vsScores[p] = mv.to;
+    G.history.push({ p, r: x.round, gained: mv.to, full: ok });
+    // selesai hanya sesudah giliran Pemain 2, agar jumlah giliran keduanya sama
+    Object.assign(x, { step: 'shown', picked: i, ok, move: { from, steps, ...mv }, over: p === 1 && G.vsScores.includes(UT_END) });
+    paintGame();
+    if (mv.to === UT_END) celebrate();
+  }
+  function utNext() {
+    const x = G.xo;
+    if (G.phase !== 'play' || x.step !== 'shown') return;
+    if (x.over) {
+      G.phase = 'over';
+      paintGame();
+      return celebrate();
+    }
+    if (G.vsTurn === 1) x.total = ++x.round;
+    G.vsTurn = 1 - G.vsTurn;
+    utTurn();
+  }
+  function utBoardSVG(x) {
+    const cells = Array.from({ length: UT_END }, (_, i) => {
+      const n = i + 1, [cx, cy] = utXY(n);
+      return `<rect x="${cx - 24}" y="${cy - 24}" width="48" height="48" rx="9" fill="${n === UT_END ? '#FFD97A' : n % 2 ? '#fff' : '#E9F6EF'}"/>`;
+    }).join('');
+    // nomor digambar di atas tangga/ular agar tetap terbaca
+    const nums = Array.from({ length: UT_END }, (_, i) => {
+      const n = i + 1, [cx, cy] = utXY(n);
+      return `<text class="ut-n" x="${cx - 19}" y="${cy - 11}">${n}${n === UT_END ? ' ★' : ''}</text>`;
+    }).join('');
+    const line = (a, b, c, d, color, w) => `<path d="M${a} ${b}L${c} ${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const links = Object.entries(UT_JUMP).map(([a, [b]]) => {
+      const [x1, y1] = utXY(+a), [x2, y2] = utXY(b), dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
+      if (b > +a) {
+        const rail = k => line(x1 + nx * k, y1 + ny * k, x2 + nx * k, y2 + ny * k, '#B7791F', 3.5);
+        const rungs = Array.from({ length: Math.floor(len / 13) }, (_, i) => {
+          const t = (i + .7) * 13 / len, mx = x1 + dx * t, my = y1 + dy * t;
+          return line(mx + nx * 7, my + ny * 7, mx - nx * 7, my - ny * 7, '#B7791F', 2.5);
+        }).join('');
+        return `<g opacity=".85">${rail(7)}${rail(-7)}${rungs}</g>`;
+      }
+      return `<g opacity=".82"><path d="M${x1} ${y1}C${x1 + dx / 3 + nx * 26} ${y1 + dy / 3 + ny * 26} ${x1 + dx * 2 / 3 - nx * 26} ${y1 + dy * 2 / 3 - ny * 26} ${x2} ${y2}" fill="none" stroke="#D6455D" stroke-width="7" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="8" fill="#D6455D"/><circle cx="${x1 - 3}" cy="${y1 - 2}" r="1.8" fill="#fff"/><circle cx="${x1 + 3}" cy="${y1 - 2}" r="1.8" fill="#fff"/></g>`;
+    }).join('');
+    const tokens = [0, 1].map(p => {
+      const [cx, cy] = utXY(G.vsScores[p]), m = x.step === 'shown' && p === G.vsTurn && x.move.steps ? x.move : null;
+      const rel = n => utXY(n).map((v, k) => v - (k ? cy : cx));
+      const anim = m ? ` style="--ax:${rel(m.from)[0]}px;--ay:${rel(m.from)[1]}px;--bx:${rel(m.land)[0]}px;--by:${rel(m.land)[1]}px"` : '';
+      const tx = cx + (p ? 10 : -10), ty = cy + 9;
+      return `<g class="ut-tk ${m ? 'go' : ''}"${anim}><circle cx="${tx}" cy="${ty}" r="11" fill="${p ? '#C0357A' : '#4F3FC9'}" stroke="#fff" stroke-width="2.5"/><text x="${tx}" y="${ty + 4}" fill="#fff" text-anchor="middle">${ini(0) === ini(1) ? p + 1 : ini(p)}</text></g>`;
+    });
+    if (G.vsTurn === 0) tokens.reverse(); // pion yang sedang jalan digambar paling atas
+    return `<svg class="ut ${x.step === 'ask' ? 'mini' : ''}" viewBox="0 0 300 250" role="img" aria-label="Papan ular tangga. ${[0, 1].map(p => `${pe(p)} di kotak ${G.vsScores[p]}`).join(', ')}">${cells}${links}${nums}${tokens.join('')}</svg>`;
+  }
+  function utHTML() {
+    const x = G.xo, bot = cpu() && G.vsTurn === 1, board = utBoardSVG(x);
+    if (x.step === 'ready') return `${board}
+      ${bot ? '<p class="note" style="text-align:center" aria-live="polite">Komputer sedang mengambil soal…</p>' : `<button class="btn w gm-go" onclick="utAsk()">${ic('play', 18)} ${pe(G.vsTurn)}: ambil soal</button>`}
+      <ul class="ut-leg">${Object.entries(UT_JUMP).map(([a, [b, why]]) => `<li><b>${b > +a ? 'Tangga' : 'Ular'} ${a}→${b}</b> ${esc(why)}</li>`).join('')}</ul>`;
+    if (x.step === 'ask') return board + quizHTML(x, bot, 'utChoose');
+    const m = x.move, me = pe(G.vsTurn);
+    const verdict = !x.ok ? `${x.picked < 0 ? 'Waktu habis' : 'Belum tepat'}, ${me} tetap di kotak ${m.to}.` : `Benar! ${me} maju ${m.steps} langkah ke kotak ${m.land}.`;
+    const jump = m.why ? `<small style="display:block">${m.to > m.land ? 'Naik tangga' : 'Kena ular'}: ${esc(m.why)} → kotak ${m.to}</small>` : '';
+    const last = !x.over && G.vsTurn === 0 && m.to === UT_END ? `<small style="display:block">Finis! ${pe(1)} mendapat satu giliran penutup.</small>` : '';
+    return `${board}
+      <div class="ann" style="margin:12px auto">${ic(x.ok ? 'trophy' : 'info', 18)}<span aria-live="polite"><b>${verdict}</b>${jump}${last}</span></div>
+      <button class="btn w" onclick="utNext()">${x.over ? 'Lihat hasil' : 'Giliran berikutnya'} ${ic('arrow-right', 16)}</button>
+      ${quizHTML(x, bot, 'utChoose')}${x.ref ? `<p class="note">${refHTML(x)}</p>` : ''}`;
   }
 
   // --- Labirin petak ---
@@ -2931,6 +3071,15 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       const row = (x, y, n, t, lift) => box(x, y, 160, 26, lift ? '#fff' : dim) + dot(x + 146, y + 13, lift ? ink : 'rgba(255,255,255,0.9)', n, lift ? '#fff' : ink) + ar(x + 70, y + 19, t, lift ? ink : '#fff', 15);
       return svg(row(30, 5, 1, 'قُلْ هُوَ ٱللَّهُ أَحَدٌ') + row(52, 37, 2, 'ٱللَّهُ ٱلصَّمَدُ', true) + row(30, 69, 3, 'لَمْ يَلِدْ وَلَمْ يُولَدْ')
         + `<path d="M26 40v20m-6-14l6-6 6 6m-12 8l6 6 6-6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+    }
+    if (kind === 'tangga') {
+      const cells = Array.from({ length: 12 }, (_, i) => `<rect x="${12 + (i % 4) * 34}" y="${3 + Math.floor(i / 4) * 32}" width="30" height="28" rx="8" fill="${i % 2 === Math.floor(i / 4) % 2 ? '#fff' : dim}" stroke="rgba(255,255,255,0.5)"/>`).join('');
+      const rung = i => `<path d="M${33 + i * 9.6} ${76 - i * 9.6}l10 10" stroke="#B7791F" stroke-width="3" stroke-linecap="round"/>`;
+      return svg(cells + '<path d="M28 81L84 25M38 91L94 35" stroke="#B7791F" stroke-width="4.5" stroke-linecap="round"/>' + [0, 1, 2, 3, 4, 5].map(rung).join('')
+        + '<path d="M128 20c-34 6 2 34-24 40s-6 24-30 24" fill="none" stroke="#D6455D" stroke-width="9" stroke-linecap="round"/><circle cx="128" cy="20" r="10" fill="#D6455D"/><circle cx="125" cy="17" r="2.2" fill="#fff"/><circle cx="132" cy="18" r="2.2" fill="#fff"/>'
+        + dot(27, 81, '#4F3FC9', '1') + dot(129, 81, '#C0357A', '2')
+        + '<path d="M164 14h54a12 12 0 0 1 12 12v28a12 12 0 0 1-12 12h-32l-16 14 3-14h-9a12 12 0 0 1-12-12V26a12 12 0 0 1 12-12z" fill="#fff"/>' + lat(191, 52, '?', '#0F3D3E', 34)
+        + dot(224, 68, '#1D9A64', '✓') + '<circle cx="150" cy="10" r="2" fill="#fff"/><circle cx="233" cy="9" r="2.5" fill="#fff"/><circle cx="158" cy="86" r="1.6" fill="#fff"/>');
     }
     if (kind === 'xo') {
       const cell = (c, r, m) => {
@@ -4465,6 +4614,9 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     xoPick: c => xoPick(c),
     xoChoose,
     xoNext,
+    utAsk: () => utAsk(),
+    utChoose,
+    utNext,
     dismissPwa() { S.pwa = null; render(); },
     async install() {
       if (S.pwa) {
