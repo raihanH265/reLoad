@@ -72,6 +72,14 @@
     .lg{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,var(--p),#7D6DF2);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(79,63,201,.3)}
     .nv{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:16px;font-weight:600;color:var(--b);cursor:pointer;white-space:nowrap;transition:all .2s ease;border:1px solid transparent}
     .nv svg{width:19px;height:19px;stroke-width:2.1;flex:none}
+    .lki{font-style:normal;display:inline-flex;opacity:.55}
+    .nv .lki{margin-left:auto}
+    .nv .lki svg{width:14px;height:14px}
+    .bn a{position:relative}
+    .bn a .lki{position:absolute;top:2px;right:6px}
+    .bn a .lki svg{width:12px;height:12px}
+    .gm-lock{position:absolute;inset:0;z-index:2;display:grid;place-items:center;color:#fff;background:rgba(20,16,50,.5)}
+    .gm-thumb.lock .gm-thumb-art>svg,.gm-thumb.lock .gm-thumb-img{filter:grayscale(.55)}
     .nv.on{background:var(--pl);color:var(--p);border-color:rgba(79,63,201,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
     .nv:hover:not(.on){background:var(--s);color:var(--h)}
     .main{flex:1;min-width:0;padding:28px 34px 44px}
@@ -854,6 +862,10 @@
     ['recap', 'Recap', 'award']
   ];
 
+  // Tanpa login hanya ini yang terbuka; sisanya berikon kunci dan membuka halaman masuk. Game gratis: Susun Kata Ayat.
+  const FREE = ['home', 'cal', 'doa', 'game'], FREE_GAME = 'words';
+  const lockedP = p => !S.user && !FREE.includes(p);
+
   const DOA_LIST = [
     {
       cat: 'Puasa & Berbuka',
@@ -1074,7 +1086,7 @@
           <div class="card fc" onclick="go('${f[0]}')">
             <div class="ico">${ic(f[1], 22)}</div>
             <div><b>${f[2]}</b><small>${f[3]}</small></div>
-            <span>${ic('chevron-right', 18)}</span>
+            <span>${ic(lockedP(f[0]) ? 'lock' : 'chevron-right', 18)}</span>
           </div>`).join('')}
       </div>`;
   };
@@ -1505,7 +1517,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '29nov-c';
+  const BUILD = '29nov-d';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -1541,6 +1553,7 @@
         ${tile(U.length, 'Peserta', 'users')}${tile(U.filter(u => u.online).length, 'Online sekarang', 'activity')}${tile(U.filter(u => age(u) < 864e5).length, 'Aktif 24 jam', 'clock')}${tile(U.filter(u => u.active === false).length, 'Nonaktif', 'user-x')}
         ${tile((S.anns || []).filter(a => a.active).length, 'Pengumuman aktif', 'megaphone')}${tile((S.doas || []).length, 'Doa buatan', 'heart')}${tile((S.vids || []).length, 'Video kajian', 'play-circle')}${tile((S.tpls || []).length, 'Template', 'layout-template')}
       </div>
+      ${(S.rreq || []).some(r => r.status === 'baru') ? `<div class="card"><b>${ic('key-round', 17)} ${(S.rreq || []).filter(r => r.status === 'baru').length} permintaan kode pemulihan baru</b><div class="row"><button class="btn s" onclick="go('users')">${ic('users', 15)} Buka Kelola user</button></div></div>` : ''}
       <div class="card"><b>${ic('trending-up', 17)} Pendaftar 14 hari terakhir</b><div class="adm-bars">${bars.map(v => `<i style="height:${Math.max(4, v / mx * 100)}%" title="${v}"></i>`).join('')}</div></div>
       <div class="card"><b>${ic('user-plus', 17)} Pendaftar terbaru</b>
         ${recent.length ? recent.map(u => `<div class="it"><span>${esc(u.full_name || u.username)} <small>@${esc(u.username)}</small></span><small>${ago(u.created_at)}</small></div>`).join('') : '<p class="em">Belum ada peserta.</p>'}
@@ -1768,6 +1781,21 @@
       </div>`;
   };
 
+  function resetCard() {
+    const R = S.rreq || [], nw = R.filter(r => r.status === 'baru').length, nm = x => String(x || '').trim().toLowerCase();
+    const when = t => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `
+      <div class="card scroll drag-scroll" data-lenis-prevent>
+        <b>${ic('key-round', 17)} Permintaan kode pemulihan ${nw ? `<span class="badge on"><i class="dot"></i>${nw} baru</span>` : ''}</b>
+        <p class="note" style="text-align:left">Pastikan nama dan akun cocok sebelum mengirim kode: siapa pun bisa mengisi username orang lain. Kode dikirim lewat aplikasi email Anda ke alamat yang diisi peminta, berlaku 3 hari, sekali pakai.</p>
+        ${S.rreqOff ? '<p class="note">Fitur belum aktif: jalankan <b>supabase-pemulihan.sql</b> di Supabase.</p>' : R.length ? `
+          <table>
+            <tr><th>Waktu</th><th>Username</th><th>Nama diisi / nama akun</th><th>Email</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr>
+            ${R.map(r => `<tr><td style="white-space:nowrap">${when(r.created_at)}</td><td>${esc(r.username)}<br><small>${r.user_id ? 'akun ditemukan' : 'akun TIDAK ditemukan'}</small></td><td>${esc(r.claimed_name)}<br><small>${r.user_id ? `${esc(r.full_name)} ${nm(r.claimed_name) === nm(r.full_name) ? '✓ cocok' : '✗ beda'}` : '-'}</small></td><td>${esc(r.email)}</td><td>${esc(r.note || '')}</td><td>${esc(r.status)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-width:150px">${r.user_id ? `<button class="btn s" style="padding:5px 10px;font-size:12px" onclick="issueCode('${r.id}')">${ic('mail', 14)} Buat kode &amp; kirim</button> ` : ''}<button class="btn s" style="padding:5px 10px;font-size:12px" onclick="closeReq('${r.id}','selesai')">${ic('check', 14)} Selesai</button> <button class="btn s" style="padding:5px 10px;font-size:12px" onclick="closeReq('${r.id}','ditolak')">${ic('x', 14)} Tolak</button></div></td></tr>`).join('')}
+          </table>` : '<p class="em">Belum ada permintaan</p>'}
+      </div>`;
+  }
+
   V.users = () => {
     const U = S.users, act = U.filter(u => u.online);
     const when = t => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -1776,6 +1804,7 @@
         <div class="card st"><small>Total pengguna</small><br><b>${U.length}</b></div>
         <div class="card st"><small>Sedang online</small><br><b class="ok">${act.length}</b></div>
       </div>
+      ${resetCard()}
       <div class="card scroll drag-scroll" data-lenis-prevent>
         <b>${ic('users', 17)} Daftar pengguna</b>
         ${U.length ? `
@@ -1784,7 +1813,7 @@
             ${U.map(u => {
               const on = u.online;
               const off = u.active === false;
-              return `<tr><td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td>${esc((u.created_at || '').slice(0, 10))}</td><td><span class="badge ${!off && on ? 'on' : 'off'}"><i class="dot"></i>${off ? 'Nonaktif' : on ? 'Online' : 'Offline'}</span></td><td style="white-space:nowrap">${on ? 'Sekarang' : u.seen ? `${ago(u.seen)}<br><small>${when(u.seen)}</small>` : 'Belum pernah'}</td><td><button class="btn s" style="padding:5px 10px;font-size:12px" onclick="togActive('${u.id}')">${ic(off ? 'user-check' : 'user-x', 14)} ${off ? 'Aktifkan' : 'Nonaktifkan'}</button></td></tr>`;
+              return `<tr><td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td>${esc((u.created_at || '').slice(0, 10))}</td><td><span class="badge ${!off && on ? 'on' : 'off'}"><i class="dot"></i>${off ? 'Nonaktif' : on ? 'Online' : 'Offline'}</span></td><td style="white-space:nowrap">${on ? 'Sekarang' : u.seen ? `${ago(u.seen)}<br><small>${when(u.seen)}</small>` : 'Belum pernah'}</td><td><button class="btn s" style="padding:5px 10px;font-size:12px" onclick="togActive('${u.id}')">${ic(off ? 'user-check' : 'user-x', 14)} ${off ? 'Aktifkan' : 'Nonaktifkan'}</button> <button class="btn s" style="padding:5px 10px;font-size:12px" onclick="issueCode(null,'${u.id}')">${ic('key-round', 14)} Kode</button></td></tr>`;
             }).join('')}
           </table>` : '<p class="em">Belum ada data</p>'}
       </div>
@@ -2423,6 +2452,7 @@
 
   const resetRun = () => Object.assign(G, { qi: 0, score: 0, streak: 0, vsScores: [0, 0], vsMiss: [0, 0], history: [], peerLast: null });
   async function startGame() {
+    if (!S.user && S.gameTab !== FREE_GAME) { A.closeGame(); S.modal = 'login'; return render(); }
     if (guest() || (isOnline() && !G.peer)) return;
     if (game().board) return xoStart();
     const st = $('#gst');
@@ -2922,9 +2952,9 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       <b>${ic('gamepad-2', 17)} Pilih Permainan</b>
       <div class="gm-thumbs">
         ${Object.entries(GAMES).map(([k, g]) => `
-        <div class="gm-thumb" data-k="${k}" role="button" tabindex="0" onclick="openGame('${k}')" onkeydown="if(event.key==='Enter')openGame('${k}')">
+        <div class="gm-thumb${!S.user && k !== FREE_GAME ? ' lock' : ''}" data-k="${k}" role="button" tabindex="0" onclick="openGame('${k}')" onkeydown="if(event.key==='Enter')openGame('${k}')">
           <div class="gm-thumb-art" style="background:linear-gradient(135deg,${g.bg})">
-            <span class="gm-thumb-badge">Main</span>
+            ${!S.user && k !== FREE_GAME ? `<span class="gm-lock">${ic('lock', 30)}</span>` : '<span class="gm-thumb-badge">Main</span>'}
             ${(AS().thumbs || {})[k] ? `<img class="gm-thumb-img" src="${esc(AS().thumbs[k])}" alt="" onerror="this.remove()">` : gameThumbSVG(k)}
           </div>
           <div class="gm-thumb-body">
@@ -2933,7 +2963,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
           </div>
         </div>`).join('')}
       </div>
-      <p class="note" style="margin-top:12px">Pengaturan permainan muncul di dalam game setelah Anda memilihnya.</p>
+      <p class="note" style="margin-top:12px">${S.user ? 'Pengaturan permainan muncul di dalam game setelah Anda memilihnya.' : 'Susun Kata Ayat bisa dimainkan tanpa masuk. Game lain terbuka setelah masuk.'}</p>
     </div>`;
 
   // ===== Mushaf Madinah (15 baris, 604 halaman). Sumber data: Quran.com API v4 =====
@@ -3225,7 +3255,29 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
             <label>Password baru</label>
             <div class="in"><span>${ic('lock', 17)}</span><input id="lp" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();resetPw()}"><button class="eye" onclick="eye()" title="Lihat password">${ic('eye', 17)}</button></div>
             <button class="btn w" onclick="resetPw()">Ganti password ${ic('check', 17)}</button>
+            <a class="lk c" onclick="openM('contact')">Tidak punya kode pemulihan? Hubungi admin</a>
             <a class="lk c" onclick="openM('login')">Kembali ke halaman masuk</a>`);
+    }
+    if (m === 'contact') {
+      return box('mail', 'Hubungi admin', 'Admin akan mengirim kode pemulihan baru ke email yang Anda isi. Setelah menerimanya, pakai di “Lupa kata sandi”.', `
+            <label>Username</label>
+            <div class="in"><span>${ic('user', 17)}</span><input id="cu" placeholder="Username akun Anda" autocomplete="username"></div>
+            <label>Nama lengkap saat mendaftar</label>
+            <div class="in"><span>${ic('smile', 17)}</span><input id="cn" placeholder="Untuk dicocokkan admin" autocomplete="name"></div>
+            <label>Email penerima kode</label>
+            <div class="in"><span>${ic('mail', 17)}</span><input id="ce" type="email" placeholder="nama@email.com" autocomplete="email"></div>
+            <label>Catatan (opsional)</label>
+            <div class="in"><span>${ic('message-square', 17)}</span><input id="cm" placeholder="Mis. kapan terakhir masuk"></div>
+            <button class="btn w" onclick="sendReset()">Kirim permintaan ${ic('send', 17)}</button>
+            <a class="lk c" onclick="openM('forgot')">Kembali</a>`);
+    }
+    if (m === 'issued' && S.issued) {
+      const i = S.issued;
+      return box('key-round', `Kode untuk ${esc(i.name)}`, 'Kode hanya tampil sekarang, berlaku 3 hari, sekali pakai. Kirim hanya ke pemilik akun.', `
+            <p class="rec-code">${esc(i.code)}</p>
+            <button class="btn s w" onclick="copyIssued()">${ic('copy', 16)} Salin kode</button>
+            ${i.email ? `<button class="btn w" onclick="mailIssued()">${ic('mail', 17)} Kirim ke ${esc(i.email)}</button>` : ''}
+            <a class="lk c" onclick="closeIssued()">Selesai</a>`, false);
     }
     if (m === 'code') {
       return box('shield', 'Kode pemulihan Anda', 'Salin atau tulis sekarang, hanya ditampilkan sekali. Dipakai bila lupa kata sandi.', `
@@ -3424,7 +3476,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
             <div class="lg">${logoHTML()}</div>
             <div><b>reLoad</b><small>Ramadhan Jurnal</small></div>
           </div>
-          ${nav.map(n => `<a class="nv ${S.page === n[0] ? 'on' : ''}" data-p="${n[0]}" onclick="go('${n[0]}')">${ic(n[2], 19)}<span>${n[1]}</span></a>`).join('')}
+          ${nav.map(n => `<a class="nv ${S.page === n[0] ? 'on' : ''}" data-p="${n[0]}" onclick="go('${n[0]}')">${ic(n[2], 19)}<span>${n[1]}</span>${lockedP(n[0]) ? `<em class="lki">${ic('lock', 14)}</em>` : ''}</a>`).join('')}
         </aside>
         <main class="main ${animatePage === true ? 'page-enter' : ''}">
           <header class="hd">
@@ -3438,7 +3490,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         </main>
       </div>
       <nav class="bn drag-scroll" data-lenis-prevent>
-        ${nav.map(n => `<a class="${S.page === n[0] ? 'on' : ''}" data-p="${n[0]}" onclick="go('${n[0]}')">${ic(n[2], 20)}<span>${n[1]}</span></a>`).join('')}
+        ${nav.map(n => `<a class="${S.page === n[0] ? 'on' : ''}" data-p="${n[0]}" onclick="go('${n[0]}')">${ic(n[2], 20)}<span>${n[1]}</span>${lockedP(n[0]) ? `<em class="lki">${ic('lock', 12)}</em>` : ''}</a>`).join('')}
       </nav>
       ${modalH()}`;
 
@@ -3516,7 +3568,14 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     ]);
   }
 
+  async function loadReqs() {
+    if (IS_PREVIEW) { S.rreq = S.rreq || []; return; }
+    const { data, error } = await sb.rpc('rl_admin_requests');
+    S.rreqOff = !!error; // supabase-pemulihan.sql belum dijalankan
+    S.rreq = error ? [] : data;
+  }
   async function loadUsers() {
+    await loadReqs().catch(() => { S.rreq = []; });
     if (!IS_PREVIEW) {
       const { data, error } = await sb.rpc('rl_admin_users');
       S.usersOld = !!error; // SQL supabase-akun.sql belum dijalankan: pakai cara lama
@@ -3708,7 +3767,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
 
   const A = {
     async go(p, back) {
-      if (!S.user && !['home', 'cal', 'doa', 'kajian', 'game'].includes(p)) {
+      if (lockedP(p)) {
         S.modal = 'login';
         return render();
       }
@@ -3856,13 +3915,68 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       const u = $('#fu').value.trim(), c = $('#fc').value.trim(), p = $('#lp').value;
       if (!u || !c || p.length < 6) return msg('Isi username, kode, dan password minimal 6 karakter');
       if (IS_PREVIEW) return msg('Tidak tersedia di mode preview');
-      const { data, error } = await sb.rpc('rl_reset_password', { p_username: u, p_code: c, p_password: p });
-      if (error) throw error.code === 'PGRST202' ? new Error('Fitur belum aktif, hubungi admin') : error;
-      S.recCode = data;
-      S.modal = 'code';
+      const args = { p_username: u, p_code: c, p_password: p };
+      let { data, error } = await sb.rpc('rl_reset_any', args); // kode pribadi atau kode kiriman admin
+      if (error && error.code === 'PGRST202') ({ data, error } = await sb.rpc('rl_reset_password', args));
+      if (error) throw error.code === 'PGRST202' ? new Error('Fitur belum aktif, hubungi admin') : /admin/i.test(error.message || '') ? new Error('Server belum diperbarui: jalankan supabase-pemulihan.sql di Supabase') : error;
+      if (data) { // kode pribadi baru
+        S.recCode = data;
+        S.modal = 'code';
+        msg('Password diganti. Simpan kode baru Anda.');
+      } else { // kode dari admin: kode pribadi lama tetap berlaku
+        S.modal = 'login';
+        msg('Password diganti. Silakan masuk.');
+      }
       render();
-      msg('Password diganti. Simpan kode baru Anda.');
     },
+    async sendReset() {
+      const u = $('#cu').value.trim(), n = $('#cn').value.trim(), e = $('#ce').value.trim(), m = $('#cm').value.trim();
+      if (!u || !n || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return msg('Isi username, nama lengkap, dan email yang benar');
+      if (IS_PREVIEW) {
+        const us = await T.sel('users').catch(() => []), f = us.find(x => String(x.username).toLowerCase() === u.toLowerCase());
+        (S.rreq = S.rreq || []).unshift({ id: Date.now(), username: u, claimed_name: n, email: e, note: m, status: 'baru', created_at: new Date().toISOString(), user_id: f ? String(f.id) : null, full_name: f ? f.full_name : null });
+      } else {
+        const { error } = await sb.rpc('rl_request_reset', { p_username: u, p_name: n, p_email: e, p_note: m });
+        if (error) throw error.code === 'PGRST202' ? new Error('Fitur belum aktif, hubungi admin lewat kontak lain') : error;
+      }
+      S.modal = 'login';
+      render();
+      msg('Permintaan terkirim. Admin akan mengirim kode ke email Anda.');
+    },
+    async issueCode(reqId, userId) {
+      const r = (S.rreq || []).find(x => String(x.id) === String(reqId)), uid = userId || (r && r.user_id);
+      if (!uid) return msg('Akun dengan username itu tidak ditemukan');
+      const u = S.users.find(x => String(x.id) === String(uid)) || {};
+      if (!confirm(`Buat kode pemulihan baru untuk ${u.username || (r && r.username)}? Kode admin sebelumnya untuk akun ini dibatalkan.`)) return;
+      let code = 'ABCD-1234-EF56-7890';
+      if (!IS_PREVIEW) {
+        const { data, error } = await sb.rpc('rl_admin_issue_code', { p_user_id: String(uid), p_request_id: r ? Number(r.id) : null });
+        if (error) throw error;
+        code = data;
+      }
+      if (r) r.status = 'diproses';
+      S.issued = { code, email: r ? r.email : '', name: u.full_name || u.username || (r && r.username) || '', user: u.username || (r && r.username) || '' };
+      S.modal = 'issued';
+      render();
+    },
+    async closeReq(id, st) {
+      if (IS_PREVIEW) S.rreq = S.rreq.filter(x => String(x.id) !== String(id));
+      else {
+        const { error } = await sb.rpc('rl_admin_close_request', { p_id: Number(id), p_status: st });
+        if (error) throw error;
+        await loadReqs();
+      }
+      render();
+    },
+    async copyIssued() {
+      try { await navigator.clipboard.writeText(S.issued.code); msg('Kode disalin'); } catch (e) { msg('Gagal menyalin, tulis manual'); }
+    },
+    mailIssued() {
+      const i = S.issued, url = location.origin + location.pathname.replace(/index\.html$/, '');
+      const body = `Assalamu'alaikum ${i.name},\n\nKode pemulihan baru akun reLoad Anda (username: ${i.user}):\n\n${i.code}\n\nCara memakai: buka ${url}, tekan Masuk, lalu “Lupa kata sandi?”. Isi username, kode ini, dan password baru. Kode berlaku 3 hari dan hanya bisa dipakai sekali.\n\nJangan bagikan kode ini kepada siapa pun.`;
+      location.href = `mailto:${i.email}?subject=${encodeURIComponent('Kode pemulihan reLoad')}&body=${encodeURIComponent(body)}`;
+    },
+    closeIssued() { S.issued = null; S.modal = null; render(); },
     async newCode() {
       if (IS_PREVIEW) return msg('Tidak tersedia di mode preview');
       const { data, error } = await sb.rpc('rl_recovery_code', { p_force: true });
@@ -4296,6 +4410,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       paintGame();
     },
     openGame(k) {
+      if (!S.user && k !== FREE_GAME) { S.modal = 'login'; return render(); }
       stopGameTimer();
       netClose();
       S.gameTab = k;
@@ -4432,7 +4547,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   let hDepth = (history.state && history.state.rl) || 0, backArmed = false;
   const rootPage = () => (S.admin ? 'admin' : 'home');
   // permainan berjalan & kode pemulihan perlu dua kali tekan agar tidak hilang tak sengaja
-  const guarded = () => (G.fullscreen ? ['play', 'ready', 'wait', 'lobby'].includes(G.phase) : S.modal === 'code');
+  const guarded = () => (G.fullscreen ? ['play', 'ready', 'wait', 'lobby'].includes(G.phase) : ['code', 'issued'].includes(S.modal));
   // dari tingkat teratas ke terbawah: [jumlah tingkat, cara mundur satu tingkat]
   const backLevels = () => [
     [mfEl.classList.contains('on') ? 1 : 0, closeMushaf],
@@ -4441,7 +4556,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       stopGameTimer();
       A.gameBack();
     }],
-    [!S.modal ? 0 : ['register', 'admin', 'forgot'].includes(S.modal) ? 2 : 1, () => (S.modal === 'code' ? A.closeCode() : A.openM(['register', 'admin', 'forgot'].includes(S.modal) ? 'login' : null))],
+    [!S.modal ? 0 : ['register', 'admin', 'forgot', 'contact'].includes(S.modal) ? 2 : 1, () => (S.modal === 'code' ? A.closeCode() : S.modal === 'issued' ? A.closeIssued() : A.openM(['register', 'admin', 'forgot', 'contact'].includes(S.modal) ? 'login' : null))],
     [S.page === 'admin' && S.adminTab && S.adminTab !== 'ringkasan' ? 1 : 0, () => A.admTab('ringkasan')],
     [S.page === 'kajian' && S.activeVid ? 1 : 0, () => A.playKajian(null)],
     [S.trail.length, () => A.go(S.trail.pop(), true)]
