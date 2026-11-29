@@ -65,7 +65,9 @@
     .o2{width:420px;height:420px;right:-120px;top:4%;background:linear-gradient(135deg,#BFAFF8,#8E78F2);opacity:.58}
     .o3{width:280px;height:280px;left:38%;top:18%;background:#FBCFE8;opacity:.38}
     .shell{position:relative;z-index:1;display:flex;margin:26px auto;max-width:1240px;min-height:calc(100% - 52px);border-radius:32px;background:var(--g);backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);border:1px solid var(--bd);box-shadow:var(--sh)}
-    .side{width:256px;flex:none;position:sticky;top:26px;align-self:flex-start;height:calc(100vh - 52px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:24px 16px;display:flex;flex-direction:column;gap:6px}
+    .side{width:256px;flex:none;position:sticky;top:0;align-self:flex-start;padding:24px 16px 64px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--bd-s);min-height:100%;max-height:calc(100vh - 26px);overflow-y:auto;scrollbar-width:none}
+    .side::-webkit-scrollbar{display:none}
+    .side>*{flex:none}
     .brand{display:flex;gap:12px;align-items:center;padding:0 8px 20px;color:var(--h);border-bottom:1px solid var(--bd-s);margin-bottom:8px}
     .brand b{font-size:16px;font-weight:800;letter-spacing:-.01em}
     .brand small{display:block;color:var(--m);font-size:12px}
@@ -82,7 +84,7 @@
     .gm-thumb.lock .gm-thumb-art>svg,.gm-thumb.lock .gm-thumb-img{filter:grayscale(.55)}
     .nv.on{background:var(--pl);color:var(--p);border-color:rgba(79,63,201,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
     .nv:hover:not(.on){background:var(--s);color:var(--h)}
-    .main{flex:1;min-width:0;padding:28px 34px 44px;border-left:1px solid var(--bd-s)}
+    .main{flex:1;min-width:0;padding:28px 34px 44px}
     .hd{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:22px;flex-wrap:wrap}
     .hd h1{overflow-wrap:anywhere;font-size:22px;color:var(--h);font-weight:800;letter-spacing:-.02em}
     .hd p{color:var(--m);font-size:13px;margin-top:2px}
@@ -453,7 +455,7 @@
       /* Kerangka & navigasi bawah */
       .side{display:none}
       .shell{margin:0;border-radius:0;border:0;min-height:100%;width:100%;max-width:100%;overflow-x:hidden}
-      .main{padding:16px 14px 108px;width:100%;max-width:100%;border-left:0}
+      .main{padding:16px 14px 108px;width:100%;max-width:100%}
       .bn{display:flex;gap:6px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;overflow-x:auto;background:var(--card-g);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid var(--bd);border-radius:22px;padding:7px 10px;box-shadow:0 12px 36px rgba(24,19,66,.22);-webkit-overflow-scrolling:touch}
       .bn a{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--b);padding:7px 12px;border-radius:15px;transition:.18s}
       .bn a.on{background:var(--pl);color:var(--p)}
@@ -1517,7 +1519,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '29nov-d';
+  const BUILD = '29nov-e';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -3461,7 +3463,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const appEl = $('#app');
     if (!appEl) return;
     const nav = N.filter(n => !S.admin || ['home', 'cal'].includes(n[0])).concat(S.admin ? [['admin', 'Admin', 'shield'], ['users', 'Daftar User', 'users']] : []);
-    const y = appEl.scrollTop;
+    const y = appEl.scrollTop, sideY = (appEl.querySelector('.side') || {}).scrollTop || 0;
     const keepX = [...appEl.querySelectorAll(SCROLLERS)].map(e => e.scrollLeft);
     const t = TT[S.page] || TT.home;
     if (S.page === 'home') curDay();
@@ -3471,7 +3473,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       ${S.pwa ? `<div class="bar2">Pasang aplikasi reLoad di layar utama <button class="btn" onclick="install()">Pasang</button><a class="lk" onclick="dismissPwa()">Nanti</a></div>` : ''}
       <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
       <div class="shell">
-        <aside class="side">
+        <aside class="side" data-lenis-prevent>
           <div class="brand">
             <div class="lg">${logoHTML()}</div>
             <div><b>reLoad</b><small>Ramadhan Jurnal</small></div>
@@ -3496,6 +3498,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
 
     if (window.lucide) lucide.createIcons();
     appEl.scrollTop = y;
+    const side = appEl.querySelector('.side');
+    if (side) side.scrollTop = sideY;
     appEl.querySelectorAll(SCROLLERS).forEach((e, i) => glideTo(e, animatePage === true ? 0 : (keepX[i] || 0)));
     slideIndicators(appEl, animatePage === true);
     if (animatePage && window.gsap) {
