@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit dari luar (anon) reLoad</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#1B1840}
+input{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid #c9c5ee;width:100%;box-sizing:border-box;margin:2px 0 8px}
+button{font:inherit;padding:9px 14px;border-radius:10px;border:0;background:#4F3FC9;color:#fff;font-weight:700;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border-bottom:1px solid #e6e3f7;padding:6px 8px;text-align:left;vertical-align:top}
+.PASS{color:#14804a;font-weight:700}.FAIL{color:#c0262d;font-weight:700}.WARN{color:#b26a00;font-weight:700}.INFO{color:#5B5878;font-weight:700}
+small{color:#5B5878}
+</style>
+</head>
+<body>
+<h1>Audit dari luar (sebagai penyerang)</h1>
+<p>Menguji proyek Supabase Anda memakai kunci publik (anon) saja, seperti penyerang. <b>Tidak mengubah data</b> (hanya membaca, dan memanggil fungsi admin dengan data palsu). Simpan di folder yang sama dengan <code>index.html</code>, buka lewat alamat situs, lalu hapus berkas ini setelah selesai.</p>
+<label>URL Supabase</label><input id="u"><label>Kunci anon/publishable</label><input id="k">
+<p><button id="go">Mulai audit</button></p>
+<div id="out"></div>
+<script>
+const $ = s => document.querySelector(s), rows = [];
+const TAB_PRIVAT = ['users', 'items', 'checks', 'tilawah_log', 'hafalan_log', 'journal', 'prefs', 'rl_reset_requests', 'rl_admin_codes'];
+const TAB_PUBLIK = ['app_settings', 'announcements', 'doa_custom', 'templates', 'kajian_videos', 'ramadan_years'];
+const RPC = [['admin_set_active', { p_user_id: 'audit-none', p_active: true }], ['admin_reset_password', { p_user_id: 'audit-none', p_password: 'audit-xx' }],
+  ['_rl_set_password', { p_user_id: 'audit-none', p_password: 'audit-xx' }], ['rl_admin_requests', {}], ['rl_admin_issue_code', { p_user_id: 'audit-none', p_request_id: null }],
+  ['rl_admin_close_request', { p_id: -1, p_status: 'selesai' }]];
+const add = (s, area, item, detail) => rows.push([s, area, item, detail]);
+const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+(async () => {
+  try { const t = await (await fetch('index.html', { cache: 'no-store' })).text(); window.SRC = t;
+    $('#u').value = (t.match(/SUPABASE_URL\s*=\s*"([^"]+)"/) || [])[1] || ''; $('#k').value = (t.match(/SUPABASE_ANON_KEY\s*=\s*"([^"]+)"/) || [])[1] || ''; } catch (e) {}
+})();
+const b64 = s => { try { return JSON.parse(atob(s.replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } };
+$('#go').onclick = async () => {
+  rows.length = 0;
+  const U = $('#u').value.trim().replace(/\/$/, ''), K = $('#k').value.trim();
+  if (!U || !K) return alert('Isi URL dan kunci');
+  const H = { apikey: K, 'Content-Type': 'application/json' };
+  if (K.startsWith('eyJ')) H.Authorization = 'Bearer ' + K;
+  const call = async (path, o = {}) => { try { const r = await fetch(U + path, { headers: H, ...o }); let b = null; try { b = await r.json(); } catch (e) {} return { s: r.status, b }; } catch (e) { return { s: 0, b: { message: e.message } }; } };
+  $('#out').innerHTML = '<p>Menguji…</p>';
+  // 1. pendaftaran Auth
+  const a = await call('/auth/v1/settings');
+  if (a.b && typeof a.b.disable_signup === 'boolean') add(a.b.disable_signup ? 'PASS' : 'FAIL', 'Auth', 'Pendaftaran akun Supabase Auth', a.b.disable_signup ? 'Dimatikan (benar).' : 'MASIH AKTIF: siapa pun bisa mendaftar dan, karena aplikasi menganggap "authenticated" = admin, menjadi ADMIN. Matikan di Authentication > Sign In / Providers.');
+  else add('WARN', 'Auth', 'Pendaftaran akun Supabase Auth', 'Tidak terbaca (HTTP ' + a.s + '). Periksa manual di dashboard.');
+  // 2. tabel privat tidak boleh bocor
+  for (const t of TAB_PRIVAT) {
+    const r = await call(`/rest/v1/${t}?select=*&limit=1`);
+    if (r.s === 200 && Array.isArray(r.b) && r.b.length) add('FAIL', 'Baca', t, 'BOCOR: anon bisa membaca baris. Kolom: ' + Object.keys(r.b[0]).join(', '));
+    else if (r.s === 200) add('PASS', 'Baca', t, 'Tidak ada baris yang terbaca (kosong atau tersaring RLS).');
+    else add('PASS', 'Baca', t, 'Ditolak/tidak terekspos (HTTP ' + r.s + ').');
+  }
+  // 3. tabel publik: tampilkan kolom untuk ditinjau
+  for (const t of TAB_PUBLIK) {
+    const r = await call(`/rest/v1/${t}?select=*&limit=1`);
+    if (r.s === 200 && Array.isArray(r.b) && r.b.length) { const ks = Object.keys(r.b[0]), bad = ks.filter(k => /pass|hash|secret|token|recovery|email|key/i.test(k)); add(bad.length ? 'WARN' : 'INFO', 'Publik', t, 'Terbaca publik (sesuai desain). Kolom: ' + ks.join(', ') + (bad.length ? '  ← periksa kolom: ' + bad.join(', ') : '')); }
+    else add('INFO', 'Publik', t, r.s === 200 ? 'Kosong.' : 'HTTP ' + r.s);
+  }
+  // 4. fungsi admin tidak boleh bisa dipakai anon
+  for (const [fn, body] of RPC) {
+    const r = await call('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(body) }), m = (r.b && (r.b.message || r.b.hint || '')) + '';
+    if (r.s === 404) add('PASS', 'Fungsi', fn, 'Tidak terekspos ke anon (404).');
+    else if (r.s === 401 || r.s === 403 || (r.b && r.b.code === '42501')) add('PASS', 'Fungsi', fn, 'Ditolak (HTTP ' + r.s + ').');
+    else if (/admin/i.test(m)) add('PASS', 'Fungsi', fn, 'Dijalankan tetapi ditolak pengecekan admin ("' + m + '"). Lebih aman bila juga dicabut dari anon.');
+    else if (r.s >= 200 && r.s < 300) add('FAIL', 'Fungsi', fn, 'BERHASIL dipanggil anon (HTTP ' + r.s + ') tanpa penolakan.');
+    else add('WARN', 'Fungsi', fn, 'Dijalankan anon dan tidak ditolak sebagai non-admin (HTTP ' + r.s + ': ' + m + ').');
+  }
+  // 5. rahasia di kode situs
+  const t = window.SRC || '';
+  const jwts = (t.match(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g) || []).filter(x => b64(x.split('.')[1]).role === 'service_role');
+  if (/sb_secret_/.test(t) || jwts.length) add('FAIL', 'Rahasia', 'index.html', 'KUNCI RAHASIA (service_role/sb_secret) TERLIHAT di kode situs! Putar (rotate) kunci sekarang.');
+  else add(t ? 'PASS' : 'WARN', 'Rahasia', 'index.html', t ? 'Tidak ada kunci rahasia terdeteksi di kode situs.' : 'index.html tidak terbaca, tidak diperiksa.');
+  add('INFO', 'Manual', 'Batas percobaan login', 'Tidak diuji otomatis: periksa apakah login/kode pemulihan dibatasi percobaannya.');
+  const order = { FAIL: 0, WARN: 1, INFO: 2, PASS: 3 };
+  rows.sort((x, y) => order[x[0]] - order[y[0]]);
+  const n = k => rows.filter(r => r[0] === k).length;
+  $('#out').innerHTML = `<h2>${n('FAIL')} gagal · ${n('WARN')} peringatan · ${n('PASS')} lolos</h2><table><tr><th>Hasil</th><th>Area</th><th>Butir</th><th>Keterangan</th></tr>${rows.map(r => `<tr><td class="${r[0]}">${r[0]}</td><td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</table><small>Ini uji dari luar. Lengkapi dengan supabase-audit.sql di SQL Editor.</small>`;
+};
+</script>
+</body>
+</html>

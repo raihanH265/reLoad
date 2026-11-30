@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek halaman surah &amp; juz reLoad</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#1B1840}
+button,input{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid #c9c5ee;background:#fff}
+button{background:#4F3FC9;color:#fff;border:0;font-weight:700;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border-bottom:1px solid #e6e3f7;padding:6px 8px;text-align:left}
+.ok{color:#14804a;font-weight:700}.bad{color:#c0262d;font-weight:700}
+textarea{width:100%;height:90px;font:12px monospace}
+</style>
+</head>
+<body>
+<h1>Cek halaman surah &amp; juz</h1>
+<p>Membandingkan <code>SURAH_PAGE</code> dan <code>JUZ_PAGE</code> di <code>index.html</code> dengan Quran.com API v4 (sumber yang sama dengan mushaf di aplikasi). Hanya membaca, tidak mengubah apa pun. Simpan berkas ini di folder yang sama dengan <code>index.html</code>, buka lewat alamat situs Anda, lalu tekan Mulai.</p>
+<p><button id="go">Mulai cek</button> <label>atau pilih berkas: <input type="file" id="f" accept=".html"></label></p>
+<div id="out"></div>
+<script>
+const $ = s => document.querySelector(s), API = 'https://api.quran.com/api/v4', sleep = ms => new Promise(r => setTimeout(r, ms));
+const say = h => { $('#out').insertAdjacentHTML('beforeend', h); };
+async function src() {
+  const f = $('#f').files[0];
+  if (f) return f.text();
+  for (const n of ['index.html', 'reload.html']) { try { const r = await fetch(n, { cache: 'no-store' }); if (r.ok) return r.text(); } catch (e) {} }
+  throw new Error('index.html tidak terbaca. Pilih berkasnya lewat tombol "pilih berkas".');
+}
+const arr = (t, name) => {
+  const m = t.match(new RegExp('const ' + name + '\\s*=\\s*\\[([^\\]]*)\\]'));
+  if (!m) throw new Error(name + ' tidak ditemukan di berkas');
+  return m[1].split(',').map(x => +x.trim()).filter(Number.isFinite);
+};
+async function j(u) {
+  for (let i = 0; i < 5; i++) {
+    const r = await fetch(u);
+    if (r.status === 429) { await sleep(1500 * (i + 1)); continue; }
+    if (!r.ok) throw new Error(u + ' → HTTP ' + r.status);
+    return r.json();
+  }
+  throw new Error('API menolak (terlalu sering). Coba lagi beberapa menit lagi.');
+}
+function report(title, app, api, label) {
+  const bad = [];
+  api.forEach((v, i) => { if (app[i] !== v) bad.push([i + 1, app[i], v]); });
+  const lenOk = app.length === api.length;
+  say(`<h2>${title}: <span class="${!bad.length && lenOk ? 'ok' : 'bad'}">${api.length - bad.length}/${api.length} cocok</span></h2>`);
+  if (!lenOk) say(`<p class="bad">Jumlah data di aplikasi ${app.length}, seharusnya ${api.length}.</p>`);
+  if (bad.length) {
+    say(`<table><tr><th>${label}</th><th>Di aplikasi</th><th>Menurut API</th></tr>${bad.map(b => `<tr><td>${b[0]}</td><td>${b[1] ?? '-'}</td><td class="ok">${b[2]}</td></tr>`).join('')}</table>`);
+    say(`<p>Salin ke kode (ganti isi array lama):</p><textarea readonly>[${api.join(',')}]</textarea>`);
+  }
+  return !bad.length && lenOk;
+}
+$('#go').onclick = async () => {
+  $('#out').innerHTML = '<p>Memeriksa…</p>';
+  try {
+    const t = await src(), SP = arr(t, 'SURAH_PAGE'), JP = arr(t, 'JUZ_PAGE');
+    const ch = await j(API + '/chapters');
+    if (!Array.isArray(ch.chapters) || !ch.chapters[0] || !Array.isArray(ch.chapters[0].pages)) throw new Error('Format respons /chapters tidak dikenali (tidak ada "pages"). Kirim tangkapan layar ini ke Claude.');
+    const sp = ch.chapters.sort((a, b) => a.id - b.id).map(c => c.pages[0]);
+    $('#out').innerHTML = '';
+    const a = report('Halaman awal surah', SP, sp, 'Surah');
+    const jp = [];
+    for (let n = 1; n <= 30; n++) {
+      const d = await j(`${API}/verses/by_juz/${n}?per_page=1`);
+      const p = d.verses && d.verses[0] && d.verses[0].page_number;
+      if (!p) throw new Error(`Format respons juz ${n} tidak dikenali (tidak ada "page_number"). Kirim tangkapan layar ini ke Claude.`);
+      jp.push(p);
+      await sleep(150);
+    }
+    const b = report('Halaman awal juz', JP, jp, 'Juz');
+    say(`<h2>${a && b ? '<span class="ok">Semua cocok dengan Quran.Com API.</span>' : '<span class="bad">Ada yang berbeda: perbaiki lalu cek lagi.</span>'}</h2>`);
+  } catch (e) { $('#out').innerHTML = `<p class="bad">Gagal: ${e.message}</p>`; }
+};
+</script>
+</body>
+</html>

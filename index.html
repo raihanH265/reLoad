@@ -633,6 +633,12 @@
       if (error) throw error;
       return data;
     },
+    async insMany(t, rows) { // satu permintaan: semua masuk atau tidak sama sekali
+      if (IS_PREVIEW) return Promise.all(rows.map(r => T.ins(t, r)));
+      const { data, error } = await sb.from(t).insert(rows).select();
+      if (error) throw error;
+      return data;
+    },
     async upd(t, id, patch) {
       if (IS_PREVIEW) {
         const r = mem[t].find(x => same(x.id, id));
@@ -752,22 +758,25 @@
       { date: r.date, kind: 'imsak', at: at(r.date, r.imsak) - 10 * 6e4, title: 'Sebentar lagi imsak', body: `Imsak pukul ${r.imsak}. Segera akhiri sahur.` },
       { date: r.date, kind: 'berbuka', at: at(r.date, r.maghrib), title: 'Waktunya berbuka', body: `Adzan Maghrib ${r.maghrib}. Selamat berbuka puasa.` },
       { date: r.date, kind: 'isya', at: at(r.date, r.isya), title: 'Waktu Isya', body: 'Siap tarawih? Jangan lupa ceklis ibadah hari ini.' }
-    ]).filter(x => x.at > Date.now());
+    ]).filter(x => x.at > Date.now() - 20 * 6e4); // yang baru saja jatuh tempo ikut disimpan: pushnya mungkin belum tiba
   }
   function scheduleReminders() {
     remindT.forEach(clearTimeout);
     remindT = [];
     remindDay = today();
-    if (!remindOn() || !S.imsak) return;
+    if (!remindOn() || !S.imsak || !S.imsak.length) return; // kosong = gagal dimuat: jadwal di server jangan ditimpa
     const L = reminderList(), near = [remindDay, addD(remindDay, 1)];
-    L.filter(x => near.includes(x.date)).forEach(x => remindT.push(setTimeout(() => notify(x.title, x.body), x.at - Date.now())));
-    return pushSync(L).catch(() => false);
+    L.filter(x => x.at > Date.now() && near.includes(x.date)).forEach(x => remindT.push(setTimeout(() => notify(x.title, x.body), x.at - Date.now())));
+    return pushRun(() => pushSync(L)).catch(() => false);
   }
 
   // ===== Web Push: pengingat saat aplikasi tertutup (perlu 010-push.sql, push-sw.js, fungsi kirim-pengingat) =====
   const pushCan = () => !IS_PREVIEW && 'serviceWorker' in navigator && 'PushManager' in window && /^https?:$/.test(location.protocol);
   const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  // daftar & hapus langganan dijalankan berurutan, agar ketukan terakhir yang berlaku
+  let pushQ = Promise.resolve();
+  const pushRun = fn => (pushQ = pushQ.catch(() => {}).then(fn));
   async function pushReg(make) {
     if (!make) { // getRegistration juga bisa mengembalikan sw.js (cakupan induk): saring
       const r = await navigator.serviceWorker.getRegistration('push/');
@@ -779,7 +788,7 @@
     return r;
   }
   async function pushSync(list) {
-    if (!pushCan() || !S.user || S.admin || !list.length) return false;
+    if (!remindOn() || !pushCan() || !S.user || S.admin) return false;
     const { data } = await sb.from('rl_push_config').select('public_key').limit(1);
     const pub = data && data[0] && data[0].public_key;
     if (!pub) return false; // server belum disiapkan
@@ -788,12 +797,22 @@
     if (sub && b64u(sub.options.applicationServerKey) !== pub) { await sub.unsubscribe(); sub = null; } // kunci server diganti
     sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(pub) });
     await (await caches.open('rl-remind')).put('rl-remind-list', new Response(JSON.stringify(list)));
-    const { error } = await sb.rpc('rl_push_save', { p_endpoint: sub.endpoint, p_items: list.slice(0, 200).map(({ at, kind }) => ({ at, kind })) });
-    return !error;
+    const { data: saved, error } = await sb.rpc('rl_push_save', { p_endpoint: sub.endpoint, p_items: list.filter(x => x.at > Date.now()).slice(0, 200).map(({ at, kind }) => ({ at, kind })) });
+    return !error && saved > 0; // 0 jadwal tersimpan: jangan mengaku aktif
+  }
+  async function pushSub() { // langganan perangkat ini, bila ada
+    const reg = pushCan() && await pushReg(false);
+    return reg ? reg.pushManager.getSubscription() : null;
+  }
+  // ganti kota: kosongkan jadwal kota lama di server; diisi lagi hanya bila jadwal kota baru berhasil dimuat
+  async function pushClear() {
+    const sub = await pushSub();
+    if (!sub) return;
+    await caches.delete('rl-remind');
+    await sb.rpc('rl_push_save', { p_endpoint: sub.endpoint, p_items: [] });
   }
   async function pushOff() {
-    if (!pushCan()) return;
-    const reg = await pushReg(false), sub = reg && await reg.pushManager.getSubscription();
+    const sub = await pushSub();
     if (!sub) return;
     await sb.rpc('rl_push_remove', { p_endpoint: sub.endpoint });
     await sub.unsubscribe();
@@ -1113,7 +1132,7 @@
         <h2>Selamat ${g}.<br>Siap jurnaling <em>Ramadhan</em>?</h2>
         <p>${st}</p>
       </div>
-      ${annBanner()}
+      ${noticeBanner()}${annBanner()}
       ${S.user ? `
         <div class="cd-box">
           <div style="display:flex;align-items:center;gap:10px">
@@ -1566,7 +1585,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '29nov-g';
+  const BUILD = '30nov-e';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -1589,6 +1608,7 @@
     return `<div class="adm-tabs">${[['ringkasan', 'Ringkasan', 'layout-dashboard'], ['konten', 'Konten', 'files'], ['setelan', 'Pengaturan', 'sliders-horizontal']].map(([k, l, i]) => `<button class="btn ${tab === k ? '' : 's'}" onclick="admTab('${k}')">${ic(i, 15)} ${l}</button>`).join('')}</div>`
       + (tab === 'konten' ? V.adminContent() : tab === 'setelan' ? adminSet() : adminDash());
   };
+  const SEC_KIND = { kode_diterbitkan: 'Kode pemulihan diterbitkan', sandi_direset: 'Sandi diatur ulang' };
   function adminDash() {
     const U = S.users || [], now = Date.now(), age = u => u.seen ? now - u.seen : Infinity;
     const tile = (n, l, i) => `<div class="adm-st"><span>${ic(i, 18)}</span><b>${n}</b><small>${l}</small></div>`;
@@ -1607,6 +1627,9 @@
       <div class="card"><b>${ic('user-plus', 17)} Pendaftar terbaru</b>
         ${recent.length ? recent.map(u => `<div class="it"><span>${esc(u.full_name || u.username)} <small>@${esc(u.username)}</small></span><small>${ago(u.created_at)}</small></div>`).join('') : '<p class="em">Belum ada peserta.</p>'}
         <div class="row"><button class="btn s" onclick="go('users')">${ic('users', 15)} Kelola user</button></div>
+      </div>
+      <div class="card"><b>${ic('shield', 17)} Jejak keamanan</b>
+        ${(S.sec || []).length ? S.sec.slice(0, 10).map(e => `<div class="it"><span>${esc(SEC_KIND[e.kind] || e.kind)} <small>@${esc(e.username || '?')}</small></span><small>${ago(e.created_at)}${e.seen ? ' · dilihat pengguna' : ''}</small></div>`).join('') : '<p class="em">Belum ada kode atau reset sandi.</p>'}
       </div>`;
   }
   function adminSet() {
@@ -1832,17 +1855,20 @@
   };
 
   function resetCard() {
-    const R = S.rreq || [], nw = R.filter(r => r.status === 'baru').length, nm = x => String(x || '').trim().toLowerCase();
+    const all = S.rreq || [], isOpen = r => r.status === 'baru' || r.status === 'diproses', R = S.rreqAll ? all : all.filter(isOpen);
+    const nw = all.filter(r => r.status === 'baru').length, old = all.length - all.filter(isOpen).length, nm = x => String(x || '').trim().toLowerCase();
+    const bt = 'class="btn s" style="padding:5px 10px;font-size:12px"';
     const when = t => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     return `
       <div class="card scroll drag-scroll" data-lenis-prevent>
         <b>${ic('key-round', 17)} Permintaan kode pemulihan ${nw ? `<span class="badge on"><i class="dot"></i>${nw} baru</span>` : ''}</b>
-        <p class="note" style="text-align:left">Pastikan nama dan akun cocok sebelum mengirim kode: siapa pun bisa mengisi username orang lain. Kode dikirim lewat aplikasi email Anda ke alamat yang diisi peminta, berlaku 3 hari, sekali pakai.</p>
+        <p class="note" style="text-align:left">Pastikan nama dan akun cocok sebelum mengirim kode: siapa pun bisa mengisi username orang lain. Kode dikirim lewat aplikasi email Anda ke alamat yang diisi peminta, berlaku 24 jam, sekali pakai.</p>
         ${S.rreqOff ? '<p class="note">Fitur belum aktif: jalankan <b>supabase-pemulihan.sql</b> di Supabase.</p>' : R.length ? `
           <table>
             <tr><th>Waktu</th><th>Username</th><th>Nama diisi / nama akun</th><th>Email</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr>
-            ${R.map(r => `<tr><td style="white-space:nowrap">${when(r.created_at)}</td><td>${esc(r.username)}<br><small>${r.user_id ? 'akun ditemukan' : 'akun TIDAK ditemukan'}</small></td><td>${esc(r.claimed_name)}<br><small>${r.user_id ? `${esc(r.full_name)} ${nm(r.claimed_name) === nm(r.full_name) ? '✓ cocok' : '✗ beda'}` : '-'}</small></td><td>${esc(r.email)}</td><td>${esc(r.note || '')}</td><td>${esc(r.status)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-width:150px">${r.user_id ? `<button class="btn s" style="padding:5px 10px;font-size:12px" onclick="issueCode('${r.id}')">${ic('mail', 14)} Buat kode &amp; kirim</button> ` : ''}<button class="btn s" style="padding:5px 10px;font-size:12px" onclick="closeReq('${r.id}','selesai')">${ic('check', 14)} Selesai</button> <button class="btn s" style="padding:5px 10px;font-size:12px" onclick="closeReq('${r.id}','ditolak')">${ic('x', 14)} Tolak</button></div></td></tr>`).join('')}
-          </table>` : '<p class="em">Belum ada permintaan</p>'}
+            ${R.map(r => `<tr><td style="white-space:nowrap">${when(r.created_at)}</td><td>${esc(r.username)}<br><small>${r.user_id ? 'akun ditemukan' : 'akun TIDAK ditemukan'}</small></td><td>${esc(r.claimed_name)}<br><small>${r.user_id ? `${esc(r.full_name)} ${nm(r.claimed_name) === nm(r.full_name) ? '✓ cocok' : '✗ beda'}` : '-'}</small></td><td>${esc(r.email)}</td><td>${esc(r.note || '')}</td><td>${esc(r.status)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-width:150px">${isOpen(r) ? `${r.user_id ? `<button ${bt} onclick="issueCode('${r.id}')">${ic('mail', 14)} ${r.status === 'diproses' ? 'Kode baru &amp; kirim' : 'Buat kode &amp; kirim'}</button> ` : ''}<button ${bt} onclick="closeReq('${r.id}','selesai')">${ic('check', 14)} Selesai</button> <button ${bt} onclick="closeReq('${r.id}','ditolak')">${ic('x', 14)} Tolak</button>` : `<button ${bt} onclick="closeReq('${r.id}','hapus')">${ic('trash-2', 14)} Hapus</button>`}</div></td></tr>`).join('')}
+          </table>` : `<p class="em">${all.length ? 'Tidak ada permintaan aktif' : 'Belum ada permintaan'}</p>`}
+        ${old ? `<a class="lk c" onclick="rreqAll()">${S.rreqAll ? 'Sembunyikan riwayat' : `Tampilkan riwayat (${old})`}</a>` : ''}
       </div>`;
   }
 
@@ -1867,8 +1893,7 @@
             }).join('')}
           </table>` : '<p class="em">Belum ada data</p>'}
       </div>
-      ${S.usersOld ? '<p class="note">Status online belum akurat: jalankan <b>supabase-akun.sql</b> di Supabase.</p>' : ''}
-      <p class="note" style="display:flex;align-items:center;justify-content:center;gap:6px">${ic('lock', 14)} Data ibadah, tilawah, hafalan, dan jurnal pengguna dilindungi: admin tidak dapat membacanya.</p>`;
+      ${S.usersOld ? '<p class="note">Status online belum akurat: jalankan <b>supabase-akun.sql</b> di Supabase.</p>' : ''}`;
   };
 
   // ===== Games sambung ayat (teks ayat diambil dari api.alquran.cloud) =====
@@ -3468,6 +3493,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   window.addEventListener('resize', () => { if (mfEl.classList.contains('on')) mfFit(); });
   mfWide.addEventListener('change', () => { if (mfEl.classList.contains('on')) mfShow(MF.page); });
 
+  const NOTICE = { kode_diterbitkan: 'Admin menerbitkan kode pemulihan untuk akunmu', sandi_direset: 'Sandi akunmu diatur ulang dengan kode pemulihan' };
+  const noticeBanner = () => (S.notices || []).length ? `<div class="ann">${ic('shield-alert', 18)}<span>${S.notices.map(n => `${esc(NOTICE[n.kind] || 'Ada aktivitas keamanan pada akunmu')} (${esc(new Date(n.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))})`).join('. ')}. Jika bukan kamu yang meminta, segera hubungi admin.</span><button class="x" onclick="ackNotices()" title="Mengerti">${ic('check', 16)}</button></div>` : '';
   const annBanner = () => {
     let seen = '';
     try { seen = localStorage.getItem('rl_ann') || ''; } catch (e) {}
@@ -3515,7 +3542,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     }
     if (m === 'issued' && S.issued) {
       const i = S.issued;
-      return box('key-round', `Kode untuk ${esc(i.name)}`, 'Kode hanya tampil sekarang, berlaku 3 hari, sekali pakai. Kirim hanya ke pemilik akun.', `
+      return box('key-round', `Kode untuk ${esc(i.name)}`, 'Kode hanya tampil sekarang, berlaku 24 jam, sekali pakai. Kirim hanya ke pemilik akun.', `
             <p class="rec-code">${esc(i.code)}</p>
             <button class="btn s w" onclick="copyIssued()">${ic('copy', 16)} Salin kode</button>
             ${i.email ? `<button class="btn w" onclick="mailIssued()">${ic('mail', 17)} Kirim ke ${esc(i.email)}</button>` : ''}
@@ -3818,8 +3845,14 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     S.rreqOff = !!error; // supabase-pemulihan.sql belum dijalankan
     S.rreq = error ? [] : data;
   }
+  async function loadSec() {
+    if (IS_PREVIEW) { S.sec = S.sec || []; return; }
+    const { data, error } = await sb.rpc('rl_admin_events');
+    S.sec = error ? [] : data;
+  }
   async function loadUsers() {
     await loadReqs().catch(() => { S.rreq = []; });
+    await loadSec().catch(() => { S.sec = []; });
     if (!IS_PREVIEW) {
       const { data, error } = await sb.rpc('rl_admin_users');
       S.usersOld = !!error; // SQL supabase-akun.sql belum dijalankan: pakai cara lama
@@ -3863,6 +3896,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     if (py) S.set = py;
     S.vids = await T.sel('kajian_videos').catch(() => []);
     S.quiz = await T.sel('quiz_questions').catch(() => null); // null: tabel belum ada / gagal dimuat
+    S.notices = [];
+    if (S.user && !S.admin && !IS_PREVIEW) S.notices = await sb.rpc('rl_my_notices').then(r => (r.error ? [] : r.data || []), () => []);
     if (S.user && S.admin) {
       try { S.prefs = JSON.parse(localStorage.getItem('rl_admin_prefs')) || {}; } catch (e) {}
       await loadUsers();
@@ -4192,33 +4227,42 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       const r = (S.rreq || []).find(x => String(x.id) === String(reqId)), uid = userId || (r && r.user_id);
       if (!uid) return msg('Akun dengan username itu tidak ditemukan');
       const u = S.users.find(x => String(x.id) === String(uid)) || {};
-      if (!confirm(`Buat kode pemulihan baru untuk ${u.username || (r && r.username)}? Kode admin sebelumnya untuk akun ini dibatalkan.`)) return;
+      if (!confirm(`Buat kode pemulihan baru untuk ${u.username || (r && r.username)}? Kode admin sebelumnya untuk akun ini dibatalkan. Tindakan ini dicatat, dan pengguna akan melihat pemberitahuan saat masuk.`)) return;
       let code = 'ABCD-1234-EF56-7890';
       if (!IS_PREVIEW) {
         const { data, error } = await sb.rpc('rl_admin_issue_code', { p_user_id: String(uid), p_request_id: r ? Number(r.id) : null });
         if (error) throw error;
         code = data;
       }
+      if (IS_PREVIEW) (S.sec = S.sec || []).unshift({ kind: 'kode_diterbitkan', username: u.username || (r && r.username), created_at: new Date().toISOString(), seen: false });
       if (r) r.status = 'diproses';
       S.issued = { code, email: r ? r.email : '', name: u.full_name || u.username || (r && r.username) || '', user: u.username || (r && r.username) || '' };
       S.modal = 'issued';
       render();
     },
+    async ackNotices() {
+      S.notices = [];
+      render();
+      try { await sb.rpc('rl_ack_notices'); } catch (e) {}
+    },
+    rreqAll() { S.rreqAll = !S.rreqAll; render(); },
     async closeReq(id, st) {
-      if (IS_PREVIEW) S.rreq = S.rreq.filter(x => String(x.id) !== String(id));
+      if (st === 'hapus' && !confirm('Hapus permintaan ini dari daftar?')) return;
+      if (IS_PREVIEW) S.rreq = st === 'hapus' ? S.rreq.filter(x => String(x.id) !== String(id)) : S.rreq.map(x => String(x.id) === String(id) ? { ...x, status: st } : x);
       else {
         const { error } = await sb.rpc('rl_admin_close_request', { p_id: Number(id), p_status: st });
-        if (error) throw error;
+        if (error) throw /status tidak valid/i.test(error.message || '') ? new Error('Jalankan supabase-pemulihan-b.sql di Supabase dulu') : error;
         await loadReqs();
       }
       render();
+      msg({ selesai: 'Ditandai selesai', ditolak: 'Permintaan ditolak, kode admin dibatalkan', hapus: 'Permintaan dihapus' }[st]);
     },
     async copyIssued() {
       try { await navigator.clipboard.writeText(S.issued.code); msg('Kode disalin'); } catch (e) { msg('Gagal menyalin, tulis manual'); }
     },
     mailIssued() {
       const i = S.issued, url = location.origin + location.pathname.replace(/index\.html$/, '');
-      const body = `Assalamu'alaikum ${i.name},\n\nKode pemulihan baru akun reLoad Anda (username: ${i.user}):\n\n${i.code}\n\nCara memakai: buka ${url}, tekan Masuk, lalu “Lupa kata sandi?”. Isi username, kode ini, dan password baru. Kode berlaku 3 hari dan hanya bisa dipakai sekali.\n\nJangan bagikan kode ini kepada siapa pun.`;
+      const body = `Assalamu'alaikum ${i.name},\n\nKode pemulihan baru akun reLoad Anda (username: ${i.user}):\n\n${i.code}\n\nCara memakai: buka ${url}, tekan Masuk, lalu “Lupa kata sandi?”. Isi username, kode ini, dan password baru. Kode berlaku 24 jam dan hanya bisa dipakai sekali.\n\nJangan bagikan kode ini kepada siapa pun.`;
       location.href = `mailto:${i.email}?subject=${encodeURIComponent('Kode pemulihan reLoad')}&body=${encodeURIComponent(body)}`;
     },
     closeIssued() { S.issued = null; S.modal = null; render(); },
@@ -4241,7 +4285,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     async logout() {
       if (!IS_PREVIEW) {
         clearInterval(beatT);
-        await pushOff().catch(() => {}); // perangkat ini berhenti menerima pengingat akun yang keluar
+        // perangkat ini berhenti menerima pengingat akun yang keluar; layanan push yang macet tidak boleh menahan tombol Keluar
+        await Promise.race([pushRun(pushOff).catch(() => {}), new Promise(ok => setTimeout(ok, 5000))]);
         if (!S.admin) try { await sb.rpc('rl_ping', { p_online: false }); } catch (e) {}
         try { if (S.admin) await sb.auth.signOut(); else await sb.rpc('logout_user'); } catch (e) {}
         try { localStorage.removeItem('rl_t'); } catch (e) {}
@@ -4397,6 +4442,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     },
     findCity() { return A.filterCity($('#cq').value); },
     async pickCity(id, name) {
+      const moved = !same(S.prefs.city_id, id);
       S.cities = [];
       S.imsak = null;
       const listContainer = $('#city-results');
@@ -4410,6 +4456,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         if (window.lucide) lucide.createIcons();
       }
       await persistPref({ city_id: id, city_name: name });
+      if (moved && !S.admin) pushRun(pushClear).catch(() => {}); // masuk antrean sebelum sinkron jadwal baru
       refreshImsakTable();
       await fetchJ();
       scheduleReminders();
@@ -4583,11 +4630,11 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       quizRefresh();
     },
     async importQuiz() {
-      const L = quizAll().filter(r => r.builtin);
-      try {
-        for (const { builtin, ...r } of L) await quizSave(r);
-      } finally { quizRefresh(); }
-      msg(`${L.length} soal disalin ke database`);
+      S.quiz = await T.sel('quiz_questions'); // admin lain mungkin sudah menambah: satu soal dobel menggagalkan seluruh kiriman
+      const rows = quizAll().filter(r => r.builtin).map(r => ({ q: r.q, a: r.a, w1: r.w1, w2: r.w2, w3: r.w3, ref: r.ref || '', active: true }));
+      if (rows.length) S.quiz.push(...await T.insMany('quiz_questions', rows));
+      quizRefresh();
+      msg(`${rows.length} soal disalin ke database`);
     },
     csvQuiz() {
       // awalan ' mencegah Excel menjalankan isi sel sebagai rumus
@@ -4681,7 +4728,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       if (remindOn()) {
         try { localStorage.setItem('rl_remind', '0'); } catch (e) {}
         scheduleReminders();
-        pushOff().catch(() => {});
+        pushRun(pushOff).catch(() => {});
         render();
         return msg('Pengingat dimatikan');
       }
@@ -4692,7 +4739,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       render();
       msg('Pengingat aktif: imsak, berbuka, isya');
       const bg = scheduleReminders(); // tidak ditunggu: layanan push bisa lambat
-      if (bg) bg.then(ok => ok && msg('Pengingat juga aktif saat aplikasi ditutup'));
+      if (bg) bg.then(ok => ok && remindOn() && msg('Pengingat juga aktif saat aplikasi ditutup'));
     },
     setGameOpt(key, v) {
       stopGameTimer();
