@@ -633,6 +633,12 @@
       if (error) throw error;
       return data;
     },
+    async insMany(t, rows) { // satu permintaan: semua masuk atau tidak sama sekali
+      if (IS_PREVIEW) return Promise.all(rows.map(r => T.ins(t, r)));
+      const { data, error } = await sb.from(t).insert(rows).select();
+      if (error) throw error;
+      return data;
+    },
     async upd(t, id, patch) {
       if (IS_PREVIEW) {
         const r = mem[t].find(x => same(x.id, id));
@@ -752,7 +758,7 @@
       { date: r.date, kind: 'imsak', at: at(r.date, r.imsak) - 10 * 6e4, title: 'Sebentar lagi imsak', body: `Imsak pukul ${r.imsak}. Segera akhiri sahur.` },
       { date: r.date, kind: 'berbuka', at: at(r.date, r.maghrib), title: 'Waktunya berbuka', body: `Adzan Maghrib ${r.maghrib}. Selamat berbuka puasa.` },
       { date: r.date, kind: 'isya', at: at(r.date, r.isya), title: 'Waktu Isya', body: 'Siap tarawih? Jangan lupa ceklis ibadah hari ini.' }
-    ]).filter(x => x.at > Date.now());
+    ]).filter(x => x.at > Date.now() - 20 * 6e4); // yang baru saja jatuh tempo ikut disimpan: pushnya mungkin belum tiba
   }
   function scheduleReminders() {
     remindT.forEach(clearTimeout);
@@ -760,7 +766,7 @@
     remindDay = today();
     if (!remindOn() || !S.imsak || !S.imsak.length) return; // kosong = gagal dimuat: jadwal di server jangan ditimpa
     const L = reminderList(), near = [remindDay, addD(remindDay, 1)];
-    L.filter(x => near.includes(x.date)).forEach(x => remindT.push(setTimeout(() => notify(x.title, x.body), x.at - Date.now())));
+    L.filter(x => x.at > Date.now() && near.includes(x.date)).forEach(x => remindT.push(setTimeout(() => notify(x.title, x.body), x.at - Date.now())));
     return pushRun(() => pushSync(L)).catch(() => false);
   }
 
@@ -791,12 +797,22 @@
     if (sub && b64u(sub.options.applicationServerKey) !== pub) { await sub.unsubscribe(); sub = null; } // kunci server diganti
     sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(pub) });
     await (await caches.open('rl-remind')).put('rl-remind-list', new Response(JSON.stringify(list)));
-    const { data: saved, error } = await sb.rpc('rl_push_save', { p_endpoint: sub.endpoint, p_items: list.slice(0, 200).map(({ at, kind }) => ({ at, kind })) });
+    const { data: saved, error } = await sb.rpc('rl_push_save', { p_endpoint: sub.endpoint, p_items: list.filter(x => x.at > Date.now()).slice(0, 200).map(({ at, kind }) => ({ at, kind })) });
     return !error && saved > 0; // 0 jadwal tersimpan: jangan mengaku aktif
   }
+  async function pushSub() { // langganan perangkat ini, bila ada
+    const reg = pushCan() && await pushReg(false);
+    return reg ? reg.pushManager.getSubscription() : null;
+  }
+  // ganti kota: kosongkan jadwal kota lama di server; diisi lagi hanya bila jadwal kota baru berhasil dimuat
+  async function pushClear() {
+    const sub = await pushSub();
+    if (!sub) return;
+    await caches.delete('rl-remind');
+    await sb.rpc('rl_push_save', { p_endpoint: sub.endpoint, p_items: [] });
+  }
   async function pushOff() {
-    if (!pushCan()) return;
-    const reg = await pushReg(false), sub = reg && await reg.pushManager.getSubscription();
+    const sub = await pushSub();
     if (!sub) return;
     await sb.rpc('rl_push_remove', { p_endpoint: sub.endpoint });
     await sub.unsubscribe();
@@ -1569,7 +1585,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '30nov-a';
+  const BUILD = '30nov-b';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -4401,6 +4417,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     },
     findCity() { return A.filterCity($('#cq').value); },
     async pickCity(id, name) {
+      const moved = !same(S.prefs.city_id, id);
       S.cities = [];
       S.imsak = null;
       const listContainer = $('#city-results');
@@ -4414,6 +4431,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         if (window.lucide) lucide.createIcons();
       }
       await persistPref({ city_id: id, city_name: name });
+      if (moved && !S.admin) pushRun(pushClear).catch(() => {}); // masuk antrean sebelum sinkron jadwal baru
       refreshImsakTable();
       await fetchJ();
       scheduleReminders();
@@ -4587,11 +4605,11 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       quizRefresh();
     },
     async importQuiz() {
-      const L = quizAll().filter(r => r.builtin);
-      try {
-        for (const { builtin, ...r } of L) await quizSave(r);
-      } finally { quizRefresh(); }
-      msg(`${L.length} soal disalin ke database`);
+      S.quiz = await T.sel('quiz_questions'); // admin lain mungkin sudah menambah: satu soal dobel menggagalkan seluruh kiriman
+      const rows = quizAll().filter(r => r.builtin).map(r => ({ q: r.q, a: r.a, w1: r.w1, w2: r.w2, w3: r.w3, ref: r.ref || '', active: true }));
+      if (rows.length) S.quiz.push(...await T.insMany('quiz_questions', rows));
+      quizRefresh();
+      msg(`${rows.length} soal disalin ke database`);
     },
     csvQuiz() {
       // awalan ' mencegah Excel menjalankan isi sel sebagai rumus
