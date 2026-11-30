@@ -1585,7 +1585,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '30nov-c';
+  const BUILD = '30nov-d';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -1851,7 +1851,9 @@
   };
 
   function resetCard() {
-    const R = S.rreq || [], nw = R.filter(r => r.status === 'baru').length, nm = x => String(x || '').trim().toLowerCase();
+    const all = S.rreq || [], isOpen = r => r.status === 'baru' || r.status === 'diproses', R = S.rreqAll ? all : all.filter(isOpen);
+    const nw = all.filter(r => r.status === 'baru').length, old = all.length - all.filter(isOpen).length, nm = x => String(x || '').trim().toLowerCase();
+    const bt = 'class="btn s" style="padding:5px 10px;font-size:12px"';
     const when = t => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     return `
       <div class="card scroll drag-scroll" data-lenis-prevent>
@@ -1860,8 +1862,9 @@
         ${S.rreqOff ? '<p class="note">Fitur belum aktif: jalankan <b>supabase-pemulihan.sql</b> di Supabase.</p>' : R.length ? `
           <table>
             <tr><th>Waktu</th><th>Username</th><th>Nama diisi / nama akun</th><th>Email</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr>
-            ${R.map(r => `<tr><td style="white-space:nowrap">${when(r.created_at)}</td><td>${esc(r.username)}<br><small>${r.user_id ? 'akun ditemukan' : 'akun TIDAK ditemukan'}</small></td><td>${esc(r.claimed_name)}<br><small>${r.user_id ? `${esc(r.full_name)} ${nm(r.claimed_name) === nm(r.full_name) ? '✓ cocok' : '✗ beda'}` : '-'}</small></td><td>${esc(r.email)}</td><td>${esc(r.note || '')}</td><td>${esc(r.status)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-width:150px">${r.user_id ? `<button class="btn s" style="padding:5px 10px;font-size:12px" onclick="issueCode('${r.id}')">${ic('mail', 14)} Buat kode &amp; kirim</button> ` : ''}<button class="btn s" style="padding:5px 10px;font-size:12px" onclick="closeReq('${r.id}','selesai')">${ic('check', 14)} Selesai</button> <button class="btn s" style="padding:5px 10px;font-size:12px" onclick="closeReq('${r.id}','ditolak')">${ic('x', 14)} Tolak</button></div></td></tr>`).join('')}
-          </table>` : '<p class="em">Belum ada permintaan</p>'}
+            ${R.map(r => `<tr><td style="white-space:nowrap">${when(r.created_at)}</td><td>${esc(r.username)}<br><small>${r.user_id ? 'akun ditemukan' : 'akun TIDAK ditemukan'}</small></td><td>${esc(r.claimed_name)}<br><small>${r.user_id ? `${esc(r.full_name)} ${nm(r.claimed_name) === nm(r.full_name) ? '✓ cocok' : '✗ beda'}` : '-'}</small></td><td>${esc(r.email)}</td><td>${esc(r.note || '')}</td><td>${esc(r.status)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-width:150px">${isOpen(r) ? `${r.user_id ? `<button ${bt} onclick="issueCode('${r.id}')">${ic('mail', 14)} ${r.status === 'diproses' ? 'Kode baru &amp; kirim' : 'Buat kode &amp; kirim'}</button> ` : ''}<button ${bt} onclick="closeReq('${r.id}','selesai')">${ic('check', 14)} Selesai</button> <button ${bt} onclick="closeReq('${r.id}','ditolak')">${ic('x', 14)} Tolak</button>` : `<button ${bt} onclick="closeReq('${r.id}','hapus')">${ic('trash-2', 14)} Hapus</button>`}</div></td></tr>`).join('')}
+          </table>` : `<p class="em">${all.length ? 'Tidak ada permintaan aktif' : 'Belum ada permintaan'}</p>`}
+        ${old ? `<a class="lk c" onclick="rreqAll()">${S.rreqAll ? 'Sembunyikan riwayat' : `Tampilkan riwayat (${old})`}</a>` : ''}
       </div>`;
   }
 
@@ -4223,14 +4226,17 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       S.modal = 'issued';
       render();
     },
+    rreqAll() { S.rreqAll = !S.rreqAll; render(); },
     async closeReq(id, st) {
-      if (IS_PREVIEW) S.rreq = S.rreq.filter(x => String(x.id) !== String(id));
+      if (st === 'hapus' && !confirm('Hapus permintaan ini dari daftar?')) return;
+      if (IS_PREVIEW) S.rreq = st === 'hapus' ? S.rreq.filter(x => String(x.id) !== String(id)) : S.rreq.map(x => String(x.id) === String(id) ? { ...x, status: st } : x);
       else {
         const { error } = await sb.rpc('rl_admin_close_request', { p_id: Number(id), p_status: st });
-        if (error) throw error;
+        if (error) throw /status tidak valid/i.test(error.message || '') ? new Error('Jalankan supabase-pemulihan-b.sql di Supabase dulu') : error;
         await loadReqs();
       }
       render();
+      msg({ selesai: 'Ditandai selesai', ditolak: 'Permintaan ditolak, kode admin dibatalkan', hapus: 'Permintaan dihapus' }[st]);
     },
     async copyIssued() {
       try { await navigator.clipboard.writeText(S.issued.code); msg('Kode disalin'); } catch (e) { msg('Gagal menyalin, tulis manual'); }
