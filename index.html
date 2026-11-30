@@ -758,16 +758,19 @@
     remindT.forEach(clearTimeout);
     remindT = [];
     remindDay = today();
-    if (!remindOn() || !S.imsak) return;
+    if (!remindOn() || !S.imsak || !S.imsak.length) return; // kosong = gagal dimuat: jadwal di server jangan ditimpa
     const L = reminderList(), near = [remindDay, addD(remindDay, 1)];
     L.filter(x => near.includes(x.date)).forEach(x => remindT.push(setTimeout(() => notify(x.title, x.body), x.at - Date.now())));
-    return pushSync(L).catch(() => false);
+    return pushRun(() => pushSync(L)).catch(() => false);
   }
 
   // ===== Web Push: pengingat saat aplikasi tertutup (perlu 010-push.sql, push-sw.js, fungsi kirim-pengingat) =====
   const pushCan = () => !IS_PREVIEW && 'serviceWorker' in navigator && 'PushManager' in window && /^https?:$/.test(location.protocol);
   const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  // daftar & hapus langganan dijalankan berurutan, agar ketukan terakhir yang berlaku
+  let pushQ = Promise.resolve();
+  const pushRun = fn => (pushQ = pushQ.catch(() => {}).then(fn));
   async function pushReg(make) {
     if (!make) { // getRegistration juga bisa mengembalikan sw.js (cakupan induk): saring
       const r = await navigator.serviceWorker.getRegistration('push/');
@@ -779,7 +782,7 @@
     return r;
   }
   async function pushSync(list) {
-    if (!pushCan() || !S.user || S.admin || !list.length) return false;
+    if (!remindOn() || !pushCan() || !S.user || S.admin) return false;
     const { data } = await sb.from('rl_push_config').select('public_key').limit(1);
     const pub = data && data[0] && data[0].public_key;
     if (!pub) return false; // server belum disiapkan
@@ -788,8 +791,8 @@
     if (sub && b64u(sub.options.applicationServerKey) !== pub) { await sub.unsubscribe(); sub = null; } // kunci server diganti
     sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(pub) });
     await (await caches.open('rl-remind')).put('rl-remind-list', new Response(JSON.stringify(list)));
-    const { error } = await sb.rpc('rl_push_save', { p_endpoint: sub.endpoint, p_items: list.slice(0, 200).map(({ at, kind }) => ({ at, kind })) });
-    return !error;
+    const { data: saved, error } = await sb.rpc('rl_push_save', { p_endpoint: sub.endpoint, p_items: list.slice(0, 200).map(({ at, kind }) => ({ at, kind })) });
+    return !error && saved > 0; // 0 jadwal tersimpan: jangan mengaku aktif
   }
   async function pushOff() {
     if (!pushCan()) return;
@@ -1566,7 +1569,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '29nov-g';
+  const BUILD = '30nov-a';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -4241,7 +4244,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     async logout() {
       if (!IS_PREVIEW) {
         clearInterval(beatT);
-        await pushOff().catch(() => {}); // perangkat ini berhenti menerima pengingat akun yang keluar
+        // perangkat ini berhenti menerima pengingat akun yang keluar; layanan push yang macet tidak boleh menahan tombol Keluar
+        await Promise.race([pushRun(pushOff).catch(() => {}), new Promise(ok => setTimeout(ok, 5000))]);
         if (!S.admin) try { await sb.rpc('rl_ping', { p_online: false }); } catch (e) {}
         try { if (S.admin) await sb.auth.signOut(); else await sb.rpc('logout_user'); } catch (e) {}
         try { localStorage.removeItem('rl_t'); } catch (e) {}
@@ -4681,7 +4685,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       if (remindOn()) {
         try { localStorage.setItem('rl_remind', '0'); } catch (e) {}
         scheduleReminders();
-        pushOff().catch(() => {});
+        pushRun(pushOff).catch(() => {});
         render();
         return msg('Pengingat dimatikan');
       }
@@ -4692,7 +4696,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       render();
       msg('Pengingat aktif: imsak, berbuka, isya');
       const bg = scheduleReminders(); // tidak ditunggu: layanan push bisa lambat
-      if (bg) bg.then(ok => ok && msg('Pengingat juga aktif saat aplikasi ditutup'));
+      if (bg) bg.then(ok => ok && remindOn() && msg('Pengingat juga aktif saat aplikasi ditutup'));
     },
     setGameOpt(key, v) {
       stopGameTimer();
