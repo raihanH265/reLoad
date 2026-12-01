@@ -6,12 +6,12 @@
   <title>reLoad - Ramadhan Jurnal</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#4F3FC9">
+  <meta name="theme-color" content="#F5F4F1">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&family=Scheherazade+New:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js?sri=1" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js?sri=1" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js?sri=1" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
@@ -265,8 +265,8 @@
     .cd-box{max-width:680px;margin:14px auto 0;padding:14px 20px;border-radius:22px;background:var(--card-g);backdrop-filter:blur(20px);border:1px solid var(--bd);box-shadow:var(--card-sh);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
     .cd-timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;color:var(--p);letter-spacing:.02em}
     .uzur-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:16px;background:var(--pink-l);border:1px solid rgba(236,72,153,.32);margin-bottom:14px;color:var(--h);flex-wrap:wrap}
-    .recap-poster{position:relative;overflow:hidden;border-radius:26px;padding:28px 24px;background:linear-gradient(145deg,#211B4B,#4A2C7A 55%,#9D2B6B);color:#fff;box-shadow:0 20px 50px rgba(33,27,75,.35);border:1px solid rgba(255,255,255,.25)}
-    .recap-poster::before{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:#EC4899;filter:blur(65px);opacity:.48;top:-60px;right:-50px;pointer-events:none}
+    .recap-poster{position:relative;overflow:hidden;border-radius:26px;padding:28px 24px;background:linear-gradient(145deg,#1F1A16,#5A2A14 55%,#B4501F);color:#fff;box-shadow:0 20px 50px rgba(31,26,22,.3);border:1px solid rgba(255,255,255,.25)}
+    .recap-poster::before{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:#2E7D78;filter:blur(65px);opacity:.5;top:-60px;right:-50px;pointer-events:none}
     .recap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0;position:relative;z-index:1}
     .recap-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px}
     .recap-stat small{display:block;color:rgba(255,255,255,.78);font-size:11.5px}
@@ -511,9 +511,89 @@
     @media (max-width:380px){.hd .chip .nm,.adm-tabs :is(svg,i){display:none}}
     /* layar pendek (HP miring): halaman selebar ruang yang ada, digulir */
     @media (max-height:499px){.mf-page{width:min(100cqw,560px)}.mf-spread.two .mf-page{width:min(50cqw - 2px,560px)}.mf-mid small{display:none}}
+  
+    /* Tema hangat (seluruh aplikasi): permukaan solid abu hangat, aksen terakota + hijau-biru tua, judul Playfair Display (kaca hanya di mushaf) */
+    body.u-home{--p:#B4501F;--on-p:#FFFFFF;--bg:#F5F4F1;--surf:#FFFFFF;--g:#FFFFFF;--card-g:#FFFFFF;--input-g:#FFFFFF;--s:#F0EEE9;--h:#1B1A17;--b:#4D4A44;--m:#7A766D;--bd:rgba(27,26,23,.1);--bd-s:rgba(27,26,23,.08);--pl:rgba(180,80,31,.08);--pink:#2E7D78;--pink-l:rgba(46,125,120,.1);--sh:none;--card-sh:none}
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]) body.u-home{--bg:#121110;--surf:#1B1A17;--g:#1B1A17;--card-g:#1B1A17;--input-g:#1B1A17;--s:#25241F;--h:#F1EFEA;--b:#BDB9B0;--m:#8A867D;--bd:rgba(255,255,255,.1);--bd-s:rgba(255,255,255,.08);--p:#E8895A;--on-p:#1B1A17;--pl:rgba(232,137,90,.14);--pink:#5FBFB4;--pink-l:rgba(95,191,180,.14)}}
+    :root[data-theme=dark] body.u-home{--bg:#121110;--surf:#1B1A17;--g:#1B1A17;--card-g:#1B1A17;--input-g:#1B1A17;--s:#25241F;--h:#F1EFEA;--b:#BDB9B0;--m:#8A867D;--bd:rgba(255,255,255,.1);--bd-s:rgba(255,255,255,.08);--p:#E8895A;--on-p:#1B1A17;--pl:rgba(232,137,90,.14);--pink:#5FBFB4;--pink-l:rgba(95,191,180,.14)}
+    body.u-home .orb{display:none}
+    body.u-home .shell{background:var(--surf);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:1px solid var(--bd);border-radius:20px}
+    body.u-home .lg{background:var(--p);color:var(--on-p);box-shadow:none;border-radius:12px}
+    body.u-home .brand b{font:600 20px 'Playfair Display',Georgia,serif;letter-spacing:0}
+    body.u-home .nv{transition:background-color .15s ease,color .15s ease}
+    body.u-home .nv.on{background:var(--s);color:var(--h);border-color:var(--bd);box-shadow:none}
+    body.u-home .nv:hover svg,body.u-home .nv:hover+.nv svg,body.u-home .nv:has(+.nv:hover) svg,body.u-home .nv.on svg,body.u-home .nv.on:hover svg{transform:none}
+    body.u-home .hd h1{font:600 24px/1.2 'Playfair Display',Georgia,serif;letter-spacing:0}
+    body.u-home .btn{background:var(--p);color:var(--on-p);border:1px solid var(--p);box-shadow:none;border-radius:10px;transition:background-color .15s ease,border-color .15s ease}
+    body.u-home .btn.s,body.u-home .chip{background:var(--surf);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:1px solid var(--bd);color:var(--h)}
+    body.u-home .card,body.u-home .cd-box,body.u-home .pill,body.u-home .ann{background:var(--surf);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:1px solid var(--bd);border-radius:14px}
+    body.u-home .ann{color:var(--h);max-width:none;margin:12px 0 0}
+    body.u-home .hero{text-align:left;padding:4px 0 0}
+    body.u-home .hero-img{margin:0 0 16px}
+    body.u-home .u-day{display:flex;align-items:center;gap:12px}
+    body.u-home .moon{width:28px;height:28px;flex:none;color:var(--h)}
+    body.u-home .hero h2{font:600 34px/1.15 'Playfair Display',Georgia,serif;letter-spacing:0;color:var(--h)}
+    body.u-home .hero p{margin:8px 0 0;max-width:none;color:var(--b);font-size:14px}
+    body.u-home .cd-box{max-width:none;margin:20px 0 12px;padding:20px 24px;display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:end}
+    body.u-home .cd-l{grid-column:1;grid-row:1;text-align:left}
+    body.u-home .cd-l b{display:block;font-size:14px;color:var(--h)}
+    body.u-home .cd-l small{color:var(--m)}
+    body.u-home .cd-timer{grid-column:2;grid-row:1/3;font-size:44px;line-height:1;font-weight:500;letter-spacing:0;color:var(--p);font-variant-numeric:tabular-nums}
+    body.u-home .cd-b{grid-column:1;grid-row:2;justify-self:start;padding:6px 12px;font-size:12px}
+    body.u-home .pill{max-width:none;margin:0 0 20px;padding:12px 12px 12px 20px}
+    body.u-home .pill:hover{transform:none;border-color:var(--p)}
+    body.u-home .sendb{width:36px;height:36px;border-radius:10px;background:var(--p);color:var(--on-p);box-shadow:none}
+    body.u-home .bar{height:6px;background:var(--s);border:0;border-radius:4px}
+    body.u-home .bar i{background:var(--p);border-radius:4px;transition:none}
+    body.u-home .td-card{padding:0;overflow:hidden;margin-bottom:12px}
+    body.u-home .td-row{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;padding:16px 20px}
+    body.u-home .td-row+.td-row{border-top:1px solid var(--bd)}
+    body.u-home .td-row b{display:block;margin:0;color:var(--h);font-size:14px;font-weight:600}
+    body.u-home .td-row small{display:block;margin-top:2px;color:var(--m);font-size:12.5px}
+    body.u-home .td-row .btn{padding:6px 14px;font-size:12.5px}
+    body.u-home .td-row .bar{grid-column:1/-1;min-width:0}
+    body.u-home .ml-t{display:block;margin:0 0 8px;color:var(--m);font-size:13px;font-weight:600}
+    body.u-home .ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px}
+    body.u-home .ml-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--h);font:600 13.5px 'Plus Jakarta Sans',system-ui,sans-serif;text-align:left;cursor:pointer;transition:background-color .15s ease}
+    body.u-home .ml-i:hover{background:var(--s)}
+    body.u-home .ml-i svg{width:18px;height:18px;flex:none;color:var(--b)}
+    body.u-home .ml-i span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    body.u-home .fc{padding:16px 20px;gap:16px;transition:background-color .15s ease,border-color .15s ease}
+    body.u-home .fc:hover{transform:none;background:var(--s);border-color:var(--bd)}
+    body.u-home .fc .ico{width:24px;height:24px;background:none;border:0;border-radius:0;color:var(--b)}
+    body.u-home .fc .ico svg{width:20px!important;height:20px!important}
+    body.u-home .fc b{font-weight:600}
+    @media (min-width:801px){body.u-home[data-pg=home] .hd>div:first-of-type{display:none}body.u-home .hd .r{margin-left:auto}} /* judul header sama dengan merek di sidebar */
+
+    /* warna tertanam (ungu/merah muda) diganti agar menyatu dengan tema hangat */
+    body.u-home .dc.on,body.u-home .cal-mp.on,body.u-home .mz-t.on,body.u-home .gm-seg button.on,body.u-home .gm-trophy,body.u-home .vid-play span{background:var(--p);color:var(--on-p);box-shadow:none;border-color:var(--p)}
+    body.u-home .av{background:var(--p);color:var(--on-p);border-color:var(--surf);box-shadow:none}
+    body.u-home.u-home .cd.rm{background:var(--s);border-color:var(--bd);box-shadow:none}
+    body.u-home.u-home .cd.td{border:1.5px solid var(--p);box-shadow:none}
+    body.u-home .cal-ef,body.u-home .cal-tag,body.u-home .cpill.on,body.u-home .uzur-bar{border-color:var(--bd);box-shadow:none}
+    body.u-home .ring{background:conic-gradient(var(--p) calc(var(--v)*1%),var(--s) 0);box-shadow:none}
+    body.u-home .wave-glass{background:var(--surf);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+    body.u-home .wave-glass::before,body.u-home .wave-glass::after{display:none}
+    body.u-home .gm-thumb:hover,body.u-home .gm-thumb.on,body.u-home .doa-card:hover,body.u-home .vid-card:hover{border-color:var(--p);box-shadow:none}
+    body.u-home .gm-thumb.on{background:var(--pl)}
+    body.u-home .gm-bar i{background:var(--p)}
+    body.u-home .xo-c{color:var(--p)}
+    body.u-home .mo:has(input:checked){box-shadow:none}
+    body.u-home #gm-fs{background:var(--bg)}
+    /* mushaf tetap kaca, dengan latar hangat */
+    body.u-home #mf{--g:rgba(255,255,255,.58);--card-g:rgba(255,255,255,.68);--input-g:rgba(255,255,255,.78);--s:rgba(255,255,255,.45);--bd:rgba(255,255,255,.65);--bd-s:rgba(180,80,31,.14);--sh:0 12px 36px rgba(60,40,20,.08),inset 0 1px 0 rgba(255,255,255,.8);--card-sh:0 6px 24px rgba(60,40,20,.05),inset 0 1px 0 rgba(255,255,255,.85);background:radial-gradient(circle at 18% 18%,rgba(180,80,31,.3),transparent 42%),radial-gradient(circle at 82% 80%,rgba(46,125,120,.26),transparent 44%),var(--bg)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]) body.u-home #mf{--g:rgba(27,26,23,.62);--card-g:rgba(32,30,26,.62);--input-g:rgba(22,21,18,.65);--s:rgba(255,255,255,.06);--bd:rgba(255,255,255,.11);--bd-s:rgba(255,255,255,.08);--sh:0 16px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);--card-sh:0 8px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)}}
+    :root[data-theme=dark] body.u-home #mf{--g:rgba(27,26,23,.62);--card-g:rgba(32,30,26,.62);--input-g:rgba(22,21,18,.65);--s:rgba(255,255,255,.06);--bd:rgba(255,255,255,.11);--bd-s:rgba(255,255,255,.08);--sh:0 16px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);--card-sh:0 8px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)}
+    @media (max-width:800px){
+      body.u-home .hero h2{font-size:28px}
+      body.u-home .cd-box{grid-template-columns:1fr;padding:16px 20px}
+      body.u-home .cd-l{grid-row:1}
+      body.u-home .cd-timer{grid-column:1;grid-row:2;font-size:40px}
+      body.u-home .cd-b{grid-column:1;grid-row:3}
+    }
   </style>
 </head>
-<body>
+<body class="u-home">
 <div id="app"></div>
 <div id="toast"></div>
 
@@ -856,14 +936,14 @@
         <svg viewBox="0 0 ${W} ${baseY + 4}" width="100%" preserveAspectRatio="none">
           <defs>
             <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#7B6CF6" stop-opacity=".32"/>
-              <stop offset="65%" stop-color="#EC4899" stop-opacity=".10"/>
-              <stop offset="100%" stop-color="#4F3FC9" stop-opacity="0"/>
+              <stop offset="0%" style="stop-color:var(--p)" stop-opacity=".28"/>
+              <stop offset="65%" style="stop-color:var(--p)" stop-opacity=".08"/>
+              <stop offset="100%" style="stop-color:var(--p)" stop-opacity="0"/>
             </linearGradient>
             <linearGradient id="ws" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#4F3FC9"/>
-              <stop offset="55%" stop-color="#7B6CF6"/>
-              <stop offset="100%" stop-color="#EC4899"/>
+              <stop offset="0%" style="stop-color:var(--p)"/>
+              <stop offset="55%" style="stop-color:var(--p)"/>
+              <stop offset="100%" style="stop-color:var(--p)"/>
             </linearGradient>
           </defs>
           ${grid}
@@ -1077,7 +1157,7 @@
   ];
 
   const TT = {
-    home: ['reLoad', 'Ramadhan Jurnal · Teman ibadah dan refleksi harianmu'],
+    home: ['reLoad', 'Ramadhan Jurnal'],
     cal: ['Kalender Ramadhan', 'Masehi dan Hijriah'],
     imsak: ['Jadwal Imsakiyyah', 'Seluruh wilayah Indonesia'],
     ibadah: ['Ibadah Tracker', 'Ceklis, mode uzur, dan persentase harian'],
@@ -1117,45 +1197,67 @@
 
   const V = {};
 
+  // fase bulan menurut tanggal Hijriah (1 = bulan baru, 15 = purnama); satu-satunya hiasan khas aplikasi ini
+  const moonSVG = d => {
+    const k = (1 - Math.cos(2 * Math.PI * d / 29.53)) / 2, rx = Math.abs(1 - 2 * k) * 10;
+    return `<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><g${d <= 14 ? '' : ' transform="translate(24 0) scale(-1 1)"'}><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M12 2A10 10 0 0 1 12 22A${rx.toFixed(2)} 10 0 0 ${k < .5 ? 0 : 1} 12 2Z" fill="currentColor"/></g></svg>`;
+  };
   V.home = () => {
-    const s = S.set, t = today(), i = diff(s.ramadan_start, t), h = new Date().getHours();
-    const g = h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam';
-    const st = i < 0
-      ? `${-i} hari lagi menuju Ramadhan ${s.hijri_year} H · ${fmt(s.ramadan_start)}`
+    const s = S.set, t = today(), i = diff(s.ramadan_start, t), md = hdInfo(t).day || +new Date().toLocaleDateString('en-u-ca-islamic-umalqura', { day: 'numeric' }) || 0;
+    const [ttl, sub] = i < 0
+      ? [`${-i} hari lagi menuju Ramadhan ${s.hijri_year} H`, `Dimulai ${fmt(s.ramadan_start)}`]
       : t <= s.ramadan_end
-        ? `Hari ke-${i + 1} Ramadhan ${s.hijri_year} H · ${fmt(t)}`
-        : `Ramadhan ${s.hijri_year} H telah usai. Taqabbalallahu minna wa minkum.`;
+        ? [`Hari ke-${i + 1} Ramadhan ${s.hijri_year} H`, fmt(t)]
+        : [`Ramadhan ${s.hijri_year} H telah usai`, 'Taqabbalallahu minna wa minkum'];
     const cd = computeCountdown();
+    const me = S.user && !S.admin, d = curDay(), D = days();
+    const tgt = 20 * Math.min(4, Math.max(1, S.prefs.target_khatam || 1)), fb = (Math.max(0, D.indexOf(d)) * tgt) % 604 + 1;
+    const tp = S.til.filter(r => r.day === d).reduce((n, r) => n + (+r.pages || 0), 0);
+    const hz = +S.prefs.zi_target || 5, hl = S.haf.filter(r => r.day === d), ayat = ty => hl.filter(r => r.type === ty).reduce((n, r) => n + (r.ayat_to - r.ayat_from + 1), 0), zi = ayat('ziyadah'), mu = ayat('murojaah');
+    const mk = getMark(), mkText = mk && SURAH_LIST[mk.s - 1] ? `QS. ${SURAH_LIST[mk.s - 1][1]} ayat ${mk.a} · hal. ${mk.p}` : `Mulai dari halaman ${fb}`;
+    const jd = S.jr.find(x => x.day === d), filled = !!(jd && (jd.mood || jd.gratitude || jd.reflection || jd.note));
+    const rest = me ? F.filter(f => ['cal', 'imsak', 'doa', 'kajian', 'game', 'daily', 'recap'].includes(f[0])) : F;
+    const prog = (n, m) => Math.min(100, Math.round(n / m * 100));
     return `
       <div class="hero">
-        ${AS().hero ? `<img class="hero-img" src="${esc(AS().hero)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display=''"><div class="orbh" style="display:none">${ic('moon', 48)}</div>` : `<div class="orbh">${ic('moon', 48)}</div>`}
-        <h2>Selamat ${g}.<br>Siap jurnaling <em>Ramadhan</em>?</h2>
-        <p>${st}</p>
+        ${AS().hero ? `<img class="hero-img" src="${esc(AS().hero)}" alt="" onerror="this.remove()">` : ''}
+        <div class="u-day">${md ? moonSVG(md) : ''}<h2>${ttl}</h2></div>
+        <p>${sub}</p>
       </div>
       ${noticeBanner()}${annBanner()}
       ${S.user ? `
         <div class="cd-box">
-          <div style="display:flex;align-items:center;gap:10px">
-            <div class="ico" style="width:40px;height:40px;border-radius:13px;background:var(--pl);color:var(--p);display:grid;place-items:center">${ic('timer', 20)}</div>
-            <div style="text-align:left">
-              <b style="font-size:13.5px;color:var(--h);display:block">${cd.label}</b>
-              <small style="color:var(--m)">${S.prefs.city_name ? esc(S.prefs.city_name) : '<a class="lk" onclick="go(\'imsak\')">Pilih kota di Imsakiyyah</a>'}</small>
-            </div>
-          </div>
+          <div class="cd-l"><b>${cd.label}</b><small>${S.prefs.city_name ? esc(S.prefs.city_name) : '<a class="lk" onclick="go(\'imsak\')">Pilih kota di Imsakiyyah</a>'}</small></div>
           <div id="live-cd" class="cd-timer">${cd.timer}</div>
-          <button class="btn s" style="padding:6px 12px;font-size:12px" onclick="togRemind()">${ic(remindOn() ? 'bell-ring' : 'bell-off', 14)} Pengingat ${remindOn() ? 'aktif' : 'mati'}</button>
+          <button class="btn s cd-b" onclick="togRemind()">${ic(remindOn() ? 'bell-ring' : 'bell-off', 14)} Pengingat ${remindOn() ? 'aktif' : 'mati'}</button>
         </div>` : ''}
       <div class="pill" onclick="${S.user ? "go('ibadah')" : "openM('login')"}">
         <span>${S.user ? `Ibadah hari ini: ${pct('ibadah', curDay())}%${streakInfo().cur ? ` · ${streakInfo().cur} hari beruntun` : ''} · lanjutkan ceklis` : 'Masuk atau daftar untuk mulai jurnaling di reLoad'}</span>
         <button class="sendb">${ic('arrow-right', 20)}</button>
       </div>
-      <div class="grid">
-        ${F.map(f => `
-          <div class="card fc" onclick="go('${f[0]}')">
-            <div class="ico">${ic(f[1], 22)}</div>
-            <div><b>${f[2]}</b><small>${f[3]}</small></div>
-            <span>${ic(lockedP(f[0]) ? 'lock' : 'chevron-right', 18)}</span>
-          </div>`).join('')}
+      ${me ? `
+        <div class="card td-card">
+          <div class="td-row">
+            <div><b>Lanjutkan membaca</b><small>${esc(mkText)}</small></div>
+            <button class="btn" onclick="openMushaf(0,${fb})">${ic('book-open', 14)} Lanjut</button>
+          </div>
+          <div class="td-row">
+            <div><b>Tilawah hari ini</b><small>${tp} dari ${tgt} halaman</small></div>
+            <button class="btn s" onclick="go('tilawah')">Catat</button>
+            <div class="bar"><i style="width:${prog(tp, tgt)}%"></i></div>
+          </div>
+          <div class="td-row">
+            <div><b>Ziyadah hari ini</b><small>${zi} dari ${hz} ayat${mu ? ` · muroja’ah ${mu} ayat` : ''}</small></div>
+            <button class="btn s" onclick="go('hafalan')">Catat</button>
+            <div class="bar"><i style="width:${prog(zi, hz)}%"></i></div>
+          </div>
+          ${filled ? '' : `<div class="td-row"><div><b>Jurnal hari ini</b><small>Belum diisi</small></div><button class="btn s" onclick="go('jurnal')">Isi</button></div>`}
+        </div>` : ''}
+      <div class="card">
+        <b class="ml-t">Menu lainnya</b>
+        <div class="ml">
+          ${rest.map(f => `<button class="ml-i" onclick="go('${f[0]}')">${ic(f[1], 18)}<span>${(N.find(n => n[0] === f[0]) || [0, f[2]])[1]}</span>${lockedP(f[0]) ? ic('lock', 14) : ''}</button>`).join('')}
+        </div>
       </div>`;
   };
 
@@ -1585,7 +1687,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '30nov-e';
+  const BUILD = '30nov-h';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -3729,6 +3831,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   function render(animatePage = false) {
     const appEl = $('#app');
     if (!appEl) return;
+    document.body.dataset.pg = S.page; // tema hangat berlaku di semua halaman; data-pg untuk aturan khusus halaman
     const nav = N.filter(n => !S.admin || ['home', 'cal'].includes(n[0])).concat(S.admin ? [['admin', 'Admin', 'shield'], ['users', 'Daftar User', 'users']] : []);
     const y = appEl.scrollTop, sideY = (appEl.querySelector('.side') || {}).scrollTop || 0;
     const keepX = [...appEl.querySelectorAll(SCROLLERS)].map(e => e.scrollLeft);
