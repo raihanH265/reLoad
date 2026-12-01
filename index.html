@@ -552,12 +552,19 @@
     body.u-home .td-row small{display:block;margin-top:2px;color:var(--m);font-size:12.5px}
     body.u-home .td-row .btn{padding:6px 14px;font-size:12.5px}
     body.u-home .td-row .bar{grid-column:1/-1;min-width:0}
-    body.u-home .ml-t{display:block;margin:0 0 8px;color:var(--m);font-size:13px;font-weight:600}
-    body.u-home .ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px}
-    body.u-home .ml-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--h);font:600 13.5px 'Plus Jakarta Sans',system-ui,sans-serif;text-align:left;cursor:pointer;transition:background-color .15s ease}
-    body.u-home .ml-i:hover{background:var(--s)}
-    body.u-home .ml-i svg{width:18px;height:18px;flex:none;color:var(--b)}
-    body.u-home .ml-i span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    body.u-home .cs-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+    body.u-home .cs-h b{display:block;color:var(--h);font-size:14px;font-weight:600}
+    body.u-home .cs-h small{display:block;margin-top:2px;color:var(--m);font-size:12.5px}
+    body.u-home .cs-n{text-align:right}
+    body.u-home .cs-n b{font-size:28px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+    body.u-home .cs-b{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px}
+    body.u-home .cs-b::before{content:'';position:absolute;left:0;right:0;top:19px;border-top:1px dashed var(--bd)}
+    body.u-home .cs-t{display:flex;align-items:flex-end;justify-content:center;height:64px}
+    body.u-home .cs-t i{display:block;width:100%;max-width:32px;min-height:2px;border-radius:4px;background:var(--bd)}
+    body.u-home .cs-t i.ok{background:var(--p)}
+    body.u-home .cs-t i.uz{height:100%!important;background:none;border:1px dashed var(--bd)}
+    body.u-home .cs-c>span{display:block;margin-top:8px;text-align:center;color:var(--m);font-size:12px}
+    body.u-home .cs-c.td>span{color:var(--h);font-weight:600}
     body.u-home .fc{padding:16px 20px;gap:16px;transition:background-color .15s ease,border-color .15s ease}
     body.u-home .fc:hover{transform:none;background:var(--s);border-color:var(--bd)}
     body.u-home .fc .ico{width:24px;height:24px;background:none;border:0;border-radius:0;color:var(--b)}
@@ -1173,20 +1180,6 @@
     users: ['Daftar User', 'Pengguna terdaftar dan status aktif']
   };
 
-  const F = [
-    ['cal', 'calendar-days', 'Kalender Ramadhan', 'Masehi + Hijriah, awal dan akhir sesuai ketetapan pemerintah.'],
-    ['imsak', 'clock', 'Jadwal Imsakiyyah', 'Imsak hingga isya untuk seluruh kota/kabupaten di Indonesia.'],
-    ['ibadah', 'sparkles', 'Ibadah Tracker', 'Ceklis harian, mode uzur syar\'i, dan grafik gelombang capaian.'],
-    ['tilawah', 'book-open', 'Tilawah Tracker', 'Tabel khatam 1-4x per waktu shalat atau catat manual.'],
-    ['hafalan', 'brain', 'Ziyadah & Muroja’ah', 'Rencana sesuai jumlah hafalan.'],
-    ['doa', 'heart', 'Doa Mustajab Ramadhan', 'Koleksi doa harian, niat puasa, berbuka, hingga Lailatul Qadar.'],
-    ['kajian', 'play-circle', 'Video Kajian Ramadhan', 'Kumpulan video kajian pilihan seputar puasa, fiqih & Lailatul Qadar.'],
-    ['game', 'gamepad-2', 'Games Al-Qur\'an', 'Tujuh permainan: hafalan dan pengetahuan Islam.'],
-    ['daily', 'check-circle-2', 'Daily Jurnal', 'Ceklis kegiatan baik harianmu.'],
-    ['jurnal', 'pen-line', 'Jurnaling', 'Refleksi, syukur, dan catatan.'],
-    ['recap', 'award', 'Ramadhan Recap', 'Kartu ringkasan ibadah estetik yang siap diunduh dan dibagikan.']
-  ];
-
   const MOODS = [
     ['sedih', 'frown', 'Sedih'],
     ['datar', 'meh', 'Biasa'],
@@ -1216,7 +1209,8 @@
     const hz = +S.prefs.zi_target || 5, hl = S.haf.filter(r => r.day === d), ayat = ty => hl.filter(r => r.type === ty).reduce((n, r) => n + (r.ayat_to - r.ayat_from + 1), 0), zi = ayat('ziyadah'), mu = ayat('murojaah');
     const mk = getMark(), mkText = mk && SURAH_LIST[mk.s - 1] ? `QS. ${SURAH_LIST[mk.s - 1][1]} ayat ${mk.a} · hal. ${mk.p}` : `Mulai dari halaman ${fb}`;
     const jd = S.jr.find(x => x.day === d), filled = !!(jd && (jd.mood || jd.gratitude || jd.reflection || jd.note));
-    const rest = me ? F.filter(f => ['cal', 'imsak', 'doa', 'kajian', 'game', 'daily', 'recap'].includes(f[0])) : F;
+    const ce = t > s.ramadan_end ? s.ramadan_end : t, wk = Array.from({ length: 7 }, (_, k) => addD(ce, k - 6)), si = streakInfo();
+    const showCs = me && t >= s.ramadan_start && its('ibadah').length > 0;
     const prog = (n, m) => Math.min(100, Math.round(n / m * 100));
     return `
       <div class="hero">
@@ -1225,14 +1219,14 @@
         <p>${sub}</p>
       </div>
       ${noticeBanner()}${annBanner()}
-      ${S.user ? `
+      ${S.user || (S.gimsak && S.gimsak.length) ? `
         <div class="cd-box">
-          <div class="cd-l"><b>${cd.label}</b><small>${S.prefs.city_name ? esc(S.prefs.city_name) : '<a class="lk" onclick="go(\'imsak\')">Pilih kota di Imsakiyyah</a>'}</small></div>
+          <div class="cd-l"><b>${cd.label}</b><small>${!S.user ? `${esc(GUEST_CITY[1])} · kota bawaan` : S.prefs.city_name ? esc(S.prefs.city_name) : '<a class="lk" onclick="go(\'imsak\')">Pilih kota di Imsakiyyah</a>'}</small></div>
           <div id="live-cd" class="cd-timer">${cd.timer}</div>
-          <button class="btn s cd-b" onclick="togRemind()">${ic(remindOn() ? 'bell-ring' : 'bell-off', 14)} Pengingat ${remindOn() ? 'aktif' : 'mati'}</button>
+          ${S.user ? `<button class="btn s cd-b" onclick="togRemind()">${ic(remindOn() ? 'bell-ring' : 'bell-off', 14)} Pengingat ${remindOn() ? 'aktif' : 'mati'}</button>` : ''}
         </div>` : ''}
       <div class="pill" onclick="${S.user ? "go('ibadah')" : "openM('login')"}">
-        <span>${S.user ? `Ibadah hari ini: ${pct('ibadah', curDay())}%${streakInfo().cur ? ` · ${streakInfo().cur} hari beruntun` : ''} · lanjutkan ceklis` : 'Masuk atau daftar untuk mulai jurnaling di reLoad'}</span>
+        <span>${S.user ? `Ibadah hari ini: ${pct('ibadah', curDay())}% · lanjutkan ceklis` : 'Masuk untuk membuka Ibadah, Tilawah, Hafalan, dan Jurnal'}</span>
         <button class="sendb">${ic('arrow-right', 20)}</button>
       </div>
       ${me ? `
@@ -1253,12 +1247,24 @@
           </div>
           ${filled ? '' : `<div class="td-row"><div><b>Jurnal hari ini</b><small>Belum diisi</small></div><button class="btn s" onclick="go('jurnal')">Isi</button></div>`}
         </div>` : ''}
-      <div class="card">
-        <b class="ml-t">Menu lainnya</b>
-        <div class="ml">
-          ${rest.map(f => `<button class="ml-i" onclick="go('${f[0]}')">${ic(f[1], 18)}<span>${(N.find(n => n[0] === f[0]) || [0, f[2]])[1]}</span>${lockedP(f[0]) ? ic('lock', 14) : ''}</button>`).join('')}
-        </div>
-      </div>`;
+      ${showCs ? `
+        <div class="card cs-card">
+          <div class="cs-h">
+            <div><b>Konsistensi 7 hari</b><small>Ibadah ≥70% dihitung berhasil${si.week != null ? ` · rata-rata ${si.week}%` : ''}</small></div>
+            <div class="cs-n"><b>${si.cur}</b><small>hari beruntun${si.best > si.cur ? ` · terbaik ${si.best}` : ''}</small></div>
+          </div>
+          <div class="cs-b">${wk.map(x => {
+            const uz = isUzur(x), v = pct('ibadah', x), lb = new Date(x + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short' });
+            return `<div class="cs-c${x === t ? ' td' : ''}" title="${esc(fmt(x))}: ${uz ? 'uzur' : v + '%'}"><div class="cs-t"><i class="${uz ? 'uz' : v >= 70 ? 'ok' : ''}" style="height:${v}%"></i></div><span>${lb}</span></div>`;
+          }).join('')}</div>
+        </div>` : ''}
+      ${S.user ? '' : `
+        <div class="card td-card">
+          <div class="td-row">
+            <div><b>Susun Kata Ayat</b><small>Gratis tanpa masuk</small></div>
+            <button class="btn" onclick="openGame('${FREE_GAME}')">${ic('gamepad-2', 14)} Main</button>
+          </div>
+        </div>`}`;
   };
 
   V.cal = () => {
@@ -1687,7 +1693,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '30nov-h';
+  const BUILD = '1des-a';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -3985,6 +3991,11 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     return []; // gagal dimuat: jangan simpan, coba lagi pada pencarian berikutnya
   }
 
+  // tamu: hitung mundur untuk kota bawaan; gagal dimuat = kartu tidak tampil
+  function guestCd() {
+    (S.gimsak ? Promise.resolve() : fetchJ(true)).then(() => { startCountdownTimer(); render(); });
+  }
+
   async function boot() {
     S.assets = (await loadCfg()) || {};
     applyIcon();
@@ -4031,14 +4042,14 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         const { data } = await sb.rpc('rl_recovery_code'); // hanya mengembalikan kode bila akun belum punya
         if (data) { S.recCode = data; S.modal = 'code'; }
       }
-    }
+    } else guestCd();
     render();
   }
 
   function computeCountdown() {
     const now = new Date();
     const t = iso(now);
-    const list = S.imsak || [];
+    const list = (S.user ? S.imsak : S.gimsak) || [];
     const rowToday = list.find(x => x.date === t) || list[0];
     if (!rowToday) return { label: 'Hitung Mundur Imsak & Berbuka', timer: S.prefs.city_id ? 'Memuat waktu...' : '-- : -- : --' };
     const parseTime = (dateStr, hm) => {
@@ -4074,7 +4085,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     cdT = setInterval(() => {
       if (remindDay !== today()) scheduleReminders();
       const el = $('#live-cd');
-      if (el && S.page === 'home' && S.user) {
+      if (el && S.page === 'home') {
         const cd = computeCountdown();
         el.textContent = cd.timer;
         const lbl = el.previousElementSibling?.querySelector('b');
@@ -4397,6 +4408,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       }
       clearInterval(cdT);
       Object.assign(S, { trail: [], adminTab: null, modal: null, recCode: '', user: null, admin: false, page: 'home', day: null, prefs: {}, items: [], checks: [], til: [], haf: [], jr: [], imsak: null, cities: [] });
+      guestCd();
       render();
     },
     async togUzur(d) {
@@ -4946,8 +4958,9 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     };
   }
 
-  async function fetchJ() {
-    const c = S.prefs.city_id;
+  const GUEST_CITY = ['1301', 'Kota Jakarta'];
+  async function fetchJ(guest) {
+    const c = guest ? GUEST_CITY[0] : S.prefs.city_id, key = guest ? 'gimsak' : 'imsak';
     if (!c) return;
     try {
       const set = new Set(days());
@@ -4959,13 +4972,13 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       }
       const filtered = all.filter(r => set.has(r.date));
       if (filtered.length) {
-        S.imsak = filtered;
+        S[key] = filtered;
         return;
       }
     } catch (e) {}
 
     if (IS_PREVIEW) {
-      S.imsak = days().map(d => ({
+      S[key] = days().map(d => ({
         date: d,
         imsak: '04:30',
         subuh: '04:40',
@@ -4976,8 +4989,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         isya: '19:15'
       }));
     } else {
-      S.imsak = [];
-      msg('Gagal memuat jadwal');
+      S[key] = [];
+      if (!guest) msg('Gagal memuat jadwal');
     }
   }
 
