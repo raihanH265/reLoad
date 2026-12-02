@@ -695,6 +695,17 @@ body.u-home .jw-g small{display:block;color:var(--m);font-size:12px}
 body.u-home .jw-g b{display:block;margin-top:2px;color:var(--h);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 body.u-home .jw-g .nx{border-color:var(--p);background:var(--pl)}
 body.u-home .jw-g .nx b,body.u-home .jw-g .nx small{color:var(--p)}
+.sk{border-radius:14px;background:linear-gradient(90deg,var(--bd) 0%,var(--pl) 50%,var(--bd) 100%);background-size:200% 100%;animation:skm 1.3s ease-in-out infinite}
+@keyframes skm{from{background-position:200% 0}to{background-position:-200% 0}}
+.sk-page{max-width:760px;margin:0 auto;padding:28px 18px;display:grid;gap:14px}
+.sk-h{height:56px;width:70%}.sk-l{height:16px;width:45%}.sk-c{height:110px}.sk-c.s{height:72px}
+.sk-r{display:block;height:14px;margin:12px auto;max-width:520px}.sk-ln{height:16px;margin:14px 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.ld{pointer-events:none;opacity:.85}.btn.ld svg,.btn.ld i[data-lucide]{display:none}
+.btn.ld::before{content:'';width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@media (prefers-reduced-motion:reduce){.sk,.btn.ld::before{animation:none}}
+.ad-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ad-card small{display:block;color:var(--m);font-size:12px;margin-top:2px}.ad-b{display:flex;gap:8px;flex-wrap:wrap}
 .tl-card ol{list-style:none;margin:10px 0 0;padding:0}
 .tl-card li{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:0 0 12px 22px;font-size:13px;color:var(--b)}
 .tl-card li:last-child{padding-bottom:0}
@@ -914,6 +925,11 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
     if (e >= 0 && e <= 29) return { day: e + 1, month: 'Syawal' };
     return { day: '', month: '' };
   };
+  // kalender hanya menandai Ramadhan dan 1 Syawal (hdInfo tetap utuh untuk fase bulan)
+  const hdLabel = d => { const h = hdInfo(d); return h.month === 'Ramadhan' || (h.month === 'Syawal' && h.day === 1) ? h : { day: '', month: '' }; };
+  const skelRows = n => Array.from({ length: n }, (_, k) => `<span class="sk sk-r" style="width:${92 - (k % 3) * 14}%"></span>`).join('');
+  const skelLines = n => Array.from({ length: n }, (_, k) => `<div class="sk sk-ln" style="width:${96 - (k % 4) * 12}%"></div>`).join('');
+  const skelPage = '<div class="sk-page" role="status" aria-label="Memuat"><div class="sk sk-h"></div><div class="sk sk-l"></div><div class="sk sk-c"></div><div class="sk sk-c"></div><div class="sk sk-c s"></div></div>';
   const annSort = L => L.filter(x => x.active !== false).sort((x, y) => String(y.created_at || y.id).localeCompare(String(x.created_at || x.id), undefined, { numeric: true }));
   const pickYear = L => {
     const t = today();
@@ -1342,7 +1358,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
         ? [`Hari ke-${i + 1} Ramadhan ${s.hijri_year} H`, fmt(t)]
         : [`Ramadhan ${s.hijri_year} H telah usai`, 'Taqabbalallahu minna wa minkum'];
     const cd = computeCountdown();
-    const me = S.user && !S.admin, d = curDay(), D = days();
+    const me = S.user && !S.admin, gl = !me, d = curDay(), D = days(); // gl: tampilan tamu/admin tanpa data pribadi peserta
     const tgt = 20 * Math.min(4, Math.max(1, S.prefs.target_khatam || 1)), fb = (Math.max(0, D.indexOf(d)) * tgt) % 604 + 1;
     const tp = S.til.filter(r => r.day === d).reduce((n, r) => n + (+r.pages || 0), 0);
     const hz = +S.prefs.zi_target || 5, hl = S.haf.filter(r => r.day === d), ayat = ty => hl.filter(r => r.type === ty).reduce((n, r) => n + (r.ayat_to - r.ayat_from + 1), 0), zi = ayat('ziyadah'), mu = ayat('murojaah');
@@ -1352,13 +1368,13 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
     const showCs = me && t >= s.ramadan_start && its('ibadah').length > 0;
     const prog = (n, m) => Math.min(100, Math.round(n / m * 100));
     // jadwal waktu salat hari ini (kota pengguna, atau kota bawaan untuk tamu) dan satu doa yang berganti tiap hari
-    const jl = (S.user ? S.imsak : S.gimsak) || [], jr = jl.find(x => x.date === t) || jl[0];
+    const jl = (me ? S.imsak : S.gimsak) || [], jr = jl.find(x => x.date === t) || jl[0];
     const JK = [['imsak', 'Imsak'], ['subuh', 'Subuh'], ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya']];
     const nowM = new Date().getHours() * 60 + new Date().getMinutes(), toM = v => { const [h, m] = String(v).split(':'); return +h * 60 + +m; };
     const nx = jr ? (JK.find(([k]) => toM(jr[k]) > nowM) || JK[0])[0] : '';
     const jw = jr ? `
       <div class="card jw-card">
-        <b>Jadwal hari ini <small>${S.user ? esc(S.prefs.city_name || '') : esc(GUEST_CITY[1])}</small></b>
+        <b>Jadwal hari ini <small>${me ? esc(S.prefs.city_name || '') : esc(GUEST_CITY[1])}</small></b>
         <div class="jw-g">${JK.map(([k, l]) => `<div class="${k === nx ? 'nx' : ''}"><small>${l}</small><b>${esc(jr[k])}</b></div>`).join('')}</div>
       </div>` : '';
     const dl = allDoa(), dd = dl[Math.floor(Date.now() / 864e5) % dl.length];
@@ -1383,8 +1399,13 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
         <b>Tonggak Ramadhan ${esc(s.hijri_year || '')} H</b>
         <ol>${MS.map((m, k) => `<li class="${m[1] < t ? 'ps' : k === mi ? 'nx' : ''}"><span>${esc(m[0])}</span><small>${esc(fmt(m[1]))}${m[1] === t ? ' · hari ini' : ''}</small></li>`).join('')}</ol>
       </div>` : '';
+    const admCard = `
+      <div class="card ad-card">
+        <div><b>Mode admin</b><small>Tampilan peserta tanpa data pribadi · pengumuman aktif: ${annSort(S.anns || []).length}</small></div>
+        <div class="ad-b"><button class="btn" onclick="go('admin')">${ic('shield', 14)} Panel Admin</button><button class="btn s" onclick="go('users')">${ic('users', 14)} Daftar User</button></div>
+      </div>`;
     return `
-      ${S.user ? '' : '<div class="g-home">'}
+      ${gl ? '<div class="g-home">' : ''}
       <div class="hero">
         ${AS().hero ? `<img class="hero-img" src="${esc(AS().hero)}" alt="" onerror="this.remove()">` : ''}
         <div class="u-day">${md ? moonSVG(md) : ''}<h2>${ttl}</h2></div>
@@ -1393,12 +1414,12 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
       ${noticeBanner()}${annBanner()}
       ${S.user || (S.gimsak && S.gimsak.length) ? `
         <div class="cd-box">
-          <div class="cd-l"><b>${cd.label}</b><small>${!S.user ? `${esc(GUEST_CITY[1])} · kota bawaan` : S.prefs.city_name ? esc(S.prefs.city_name) : '<a class="lk" onclick="go(\'imsak\')">Pilih kota di Imsakiyyah</a>'}</small></div>
+          <div class="cd-l"><b>${cd.label}</b><small>${gl ? `${esc(GUEST_CITY[1])} · kota bawaan` : S.prefs.city_name ? esc(S.prefs.city_name) : '<a class="lk" onclick="go(\'imsak\')">Pilih kota di Imsakiyyah</a>'}</small></div>
           <div id="live-cd" class="cd-timer">${cd.timer}</div>
-          ${S.user ? `<button class="btn s cd-b" onclick="togRemind()">${ic(remindOn() ? 'bell-ring' : 'bell-off', 14)} Pengingat ${remindOn() ? 'aktif' : 'mati'}</button>` : ''}
+          ${me ? `<button class="btn s cd-b" onclick="togRemind()">${ic(remindOn() ? 'bell-ring' : 'bell-off', 14)} Pengingat ${remindOn() ? 'aktif' : 'mati'}</button>` : ''}
         </div>` : ''}
-      ${S.user ? '' : jw}
-      ${S.user ? `<div class="pill" onclick="go('ibadah')">
+      ${S.admin ? admCard : ''}${gl ? jw : ''}
+      ${me ? `<div class="pill" onclick="go('ibadah')">
         <span>Ibadah hari ini: ${pct('ibadah', curDay())}% · lanjutkan ceklis</span>
         <button class="sendb">${ic('arrow-right', 20)}</button>
       </div>` : ''}
@@ -1431,9 +1452,9 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
             return `<div class="cs-c${x === t ? ' td' : ''}" title="${esc(fmt(x))}: ${uz ? 'uzur' : v + '%'}"><div class="cs-t"><i class="${uz ? 'uz' : v >= 70 ? 'ok' : ''}" style="height:${v}%"></i></div><span>${lb}</span></div>`;
           }).join('')}</div>
         </div>` : ''}
-      ${S.user ? jw + dh : ''}
-      ${S.user ? '' : `
-        <div class="g-act">
+      ${me ? jw + dh : ''}
+      ${gl ? `
+        ${S.admin ? '' : `<div class="g-act">
           <div class="card td-card">
             <div class="td-row">
               <div><b>Susun Kata Ayat</b><small>${GAMES[FREE_GAME].desc}</small></div>
@@ -1444,9 +1465,9 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
             <span>Masuk untuk membuka Ibadah, Tilawah, Hafalan, dan Jurnal</span>
             <button class="sendb">${ic('arrow-right', 20)}</button>
           </div>
-        </div>
+        </div>`}
         ${dh}${tl}
-      </div>`}`;
+      </div>` : ''}`;
   };
 
   V.cal = () => {
@@ -1471,7 +1492,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
     let cells = '<span></span>'.repeat(pad);
     for (let i = 1; i <= dim; i++) {
       const d = iso(new Date(c.y, c.m, i));
-      const hInfo = hdInfo(d);
+      const hInfo = hdLabel(d);
       const hijriLabel = hInfo.day ? `${hInfo.day} ${isMob ? shortHijri(hInfo.month) : hInfo.month}` : '';
       const isRm = d >= s.ramadan_start && d <= s.ramadan_end;
       const isTd = d === today();
@@ -1582,7 +1603,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
             <td>${x.date.slice(8)}/${x.date.slice(5, 7)}</td>
             ${K.map(k => `<td class="${k === 'imsak' || k === 'maghrib' ? 'hl-accent' : ''}">${esc(x[k])}</td>`).join('')}
           </tr>`).join('')}
-      </table>` : `<p class="em">${p.city_id ? (r ? 'Jadwal belum tersedia' : 'Memuat jadwal…') : 'Pilih kota atau kabupaten di atas untuk melihat jadwal imsakiyyah'}</p>`;
+      </table>` : `<p class="em">${p.city_id ? (r ? 'Jadwal belum tersedia' : skelRows(8)) : 'Pilih kota atau kabupaten di atas untuk melihat jadwal imsakiyyah'}</p>`;
   }
 
   V.imsak = () => {
@@ -2076,7 +2097,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '3des-b';
+  const BUILD = '3des-c';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -2985,7 +3006,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
   }
 
   function gameHTML() {
-    if (G.phase === 'loading') return '<div class="gm-arena-inner"><p class="em">Memuat teks ayat…</p></div>';
+    if (G.phase === 'loading') return `<div class="gm-arena-inner">${skelLines(5)}</div>`;
     if (G.phase === 'error') {
       return `
         <div class="gm-arena-inner">
@@ -3936,7 +3957,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const body = $('#mf-body'), my = ++MF.busy;
     if (!body) return;
     $('#mf-in').value = MF.page;
-    body.innerHTML = '<p class="em">Memuat halaman…</p>';
+    body.innerHTML = skelLines(12);
     try {
       const pair = mfPair(MF.page);
       const [names, ...ps] = await Promise.all([mfNames(), ...pair.map(mfPage)]);
@@ -4123,7 +4144,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
             <label class="ck"><input type="checkbox" id="rm" checked> Ingat saya</label>
             <a class="lk" onclick="openM('${reg ? 'login' : 'register'}')">${reg ? 'Sudah punya akun?' : 'Daftar akun'}</a>
           </div>
-          <button class="btn w" onclick="${reg ? 'doReg()' : `doLogin(${adm})`}">${reg ? 'Daftar' : 'Masuk'} ${ic('arrow-right', 17)}</button>
+          <button class="btn w" id="lgb" onclick="${reg ? 'doReg()' : `doLogin(${adm})`}">${reg ? 'Daftar' : 'Masuk'} ${ic('arrow-right', 17)}</button>
           ${m === 'login' ? `<a class="lk c" onclick="openM('forgot')">Lupa kata sandi?</a>` : ''}
           <a class="lk c" onclick="openM('${adm ? 'login' : 'admin'}')">${adm ? 'Masuk sebagai peserta' : 'Masuk sebagai admin'}</a>
           ${IS_PREVIEW ? `<div class="pv"><button class="btn s" onclick="quick(false)">Quick Login User</button><button class="btn s" onclick="quick(true)">Quick Login Admin</button></div>` : ''}
@@ -4493,6 +4514,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       scheduleReminders();
       startCountdownTimer();
       beat();
+      if (S.admin && !S.gimsak) guestCd(); // admin memakai kota bawaan untuk jadwal di Beranda
       if (!IS_PREVIEW) {
         const { data } = await sb.rpc('rl_recovery_code'); // hanya mengembalikan kode bila akun belum punya
         if (data) { S.recCode = data; S.modal = 'code'; }
@@ -4504,9 +4526,9 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   function computeCountdown() {
     const now = new Date();
     const t = iso(now);
-    const list = (S.user ? S.imsak : S.gimsak) || [];
+    const list = (S.user && !S.admin ? S.imsak : S.gimsak) || [];
     const rowToday = list.find(x => x.date === t) || list[0];
-    if (!rowToday) return { label: 'Hitung Mundur Imsak & Berbuka', timer: S.prefs.city_id ? 'Memuat waktu...' : '-- : -- : --' };
+    if (!rowToday) return { label: 'Hitung Mundur Imsak & Berbuka', timer: S.prefs.city_id || S.admin ? 'Memuat waktu...' : '-- : -- : --' };
     const parseTime = (dateStr, hm) => {
       const [H, M] = (hm || '00:00').split(':').map(Number);
       const d = new Date(dateStr + 'T00:00:00');
@@ -4903,15 +4925,15 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       try {
         await Promise.all(['600 40px "Playfair Display"', '500 24px "Plus Jakarta Sans"', '700 24px "Plus Jakarta Sans"'].map(f => document.fonts.load(f).catch(() => {})));
         const pgs = archivePages().map(c => { const b = atob(c.toDataURL('image/jpeg', .85).split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return { w: c.width, h: c.height, data: u }; });
-        const blob = pdfFromJpegs(pgs), file = new File([blob], `reLoad-arsip-ramadhan-${S.set.hijri_year}.pdf`, { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: 'Arsip Ramadhan reLoad' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-        }
+        const blob = pdfFromJpegs(pgs), file = { name: `reLoad-arsip-ramadhan-${S.set.hijri_year}.pdf` };
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = file.name;
+        a.style.display = 'none';
+        document.body.appendChild(a); // Firefox/Safari butuh tautan ada di dokumen
         a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
         msg('Arsip PDF diunduh. Bila tidak muncul, buka reLoad di Chrome atau Safari.');
       } catch (e) { msg('Gagal membuat arsip: ' + (e.message || e)); } finally { S.pdfBusy = false; }
     },
@@ -5479,6 +5501,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       const key = A[k].constructor.name === 'AsyncFunction' && k + JSON.stringify(a);
       if (key && busy.has(key)) return;
       if (key) busy.add(key);
+      const lb = (k === 'doLogin' || k === 'doReg') && document.getElementById('lgb'); // tanda memuat pada tombol Masuk/Daftar
+      if (lb) { lb.classList.add('ld'); lb.setAttribute('aria-busy', 'true'); }
       try { return await A[k](...a); }
       catch (e) {
         // 23505 = baris sudah ada (dicentang dari perangkat lain): muat ulang saja
@@ -5490,7 +5514,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         const m = e && e.message ? e.message : String(e);
         msg(/permission denied/i.test(m) ? m + ' (jalankan SQL GRANT di Supabase)' : m);
       }
-      finally { busy.delete(key); }
+      finally { busy.delete(key); if (lb) { lb.classList.remove('ld'); lb.removeAttribute('aria-busy'); } }
     };
   }
 
@@ -5505,7 +5529,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const key = guest ? 'gimsak' : 'imsak';
     let c = S.prefs.city_id;
     if (guest) c = await guestCityId().catch(() => null);
-    if (!c) return;
+    if (!c && !IS_PREVIEW) return;
     try {
       const set = new Set(days());
       let all = [];
@@ -5599,6 +5623,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   // ===== Inisialisasi =====
   (async () => {
     try {
+      $('#app').innerHTML = skelPage; // rangka kosong berkilau selagi data dimuat
       if (!IS_PREVIEW) {
         sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
           global: {
