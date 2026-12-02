@@ -393,15 +393,6 @@
     .xo-c.win{background:#1D9A64;color:#fff}
     .xo-q{font-size:16px;font-weight:700;color:var(--h);margin-top:4px}
     .gm-choices.xo-opts{direction:ltr}
-    .ut{display:block;width:min(100%,440px,max(240px,(100dvh - 360px) * 1.2));height:auto;margin:12px auto;padding:8px;border-radius:20px;background:linear-gradient(145deg,#0F3D3E,#1D9A64 60%,#E5A124);box-shadow:var(--card-sh)}
-    .ut.mini{width:min(100%,220px);padding:5px}
-    .ut text{font:800 11px 'Plus Jakarta Sans',system-ui,sans-serif}
-    .ut .ut-n{fill:#24453C;stroke:#fff;stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
-    .ut-tk.go{animation:utGo 1.1s ease-in-out}
-    @keyframes utGo{0%{transform:translate(var(--ax),var(--ay))}55%{transform:translate(var(--bx),var(--by))}100%{transform:none}}
-    @media (prefers-reduced-motion:reduce){.ut-tk.go{animation:none}}
-    .ut-leg{list-style:none;padding:0;margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px;font-size:12px;color:var(--b)}
-    .ut-leg b{color:var(--h)}
     .gm-blank{display:inline-block;width:3.2em;height:1em;border-bottom:3px dashed var(--p);vertical-align:middle}
     .gm-ar mark{background:var(--pl);color:var(--p);border-radius:8px;padding:0 6px}
     .gm-order{list-style:none;padding:0;display:grid;gap:6px}
@@ -625,8 +616,7 @@
   body.u-home .btn,body.u-home .dc,body.u-home .cal-mp,body.u-home .cpill,body.u-home .hd .chip{min-height:36px}
   body.u-home .cal-mp,body.u-home .cpill{display:inline-flex;align-items:center}
   /* label tabel dan slot: huruf biasa, tanpa tracking */
-  body.u-home th,body.u-home .slot-box small,body.u-home .gm-opt label{text-transform:none;letter-spacing:0}
-  body.u-home th{font-size:12px}
+  body.u-home .slot-box small,body.u-home .gm-opt label{text-transform:none;letter-spacing:0}
   /* kalender: sel datar, label tanggal terbaca */
   body.u-home .cal{gap:3px}
   body.u-home .card:has(.cal){padding-left:12px;padding-right:12px}
@@ -645,6 +635,41 @@
 @media (max-width:380px){
   body.u-home .card:has(.cal){padding-left:8px;padding-right:8px}
   body.u-home .cal{gap:2px}
+}
+
+/* --- perubahan 2 Des: beranda tamu, tabel imsak, ceklis tilawah, form admin --- */
+body.u-home .g-home{display:grid;gap:24px;padding-top:24px}
+body.u-home .g-home>*{margin-top:0;margin-bottom:0}
+body.u-home .g-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+body.u-home .g-act>*{margin:0;height:100%}
+body.u-home .g-act .td-card{display:flex;align-items:center}
+body.u-home .g-act .td-row{flex:1}
+body.u-home #imsak-table-wrap th{text-transform:uppercase;letter-spacing:.04em}
+body.u-home .adm-f{display:grid;gap:16px}
+body.u-home .adm-f label{display:grid;gap:8px;color:var(--b);font-size:13px;font-weight:600}
+body.u-home .adm-f textarea{min-height:72px}
+body.u-home .adm-f label>input,body.u-home .adm-f label>select,body.u-home .adm-f label>textarea{font-weight:400}
+body.u-home .adm-2,body.u-home .adm-3{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+body.u-home .adm-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.u-home .adm-act{display:flex;align-items:center;justify-content:space-between;gap:16px}
+body.u-home .adm-act small{color:var(--m);font-size:12.5px}
+body.u-home .adm-act .btn:only-child{margin-left:auto}
+body.u-home .badge{font-variant-numeric:tabular-nums}
+@media (max-width:800px){
+  body.u-home .g-home{padding-top:8px;gap:20px}
+  body.u-home .g-act{grid-template-columns:1fr}
+  body.u-home .slot-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  body.u-home .adm-2,body.u-home .adm-3{grid-template-columns:1fr}
+  body.u-home .adm-act{flex-direction:column-reverse;align-items:stretch}
+  body.u-home .adm-act .btn{width:100%;justify-content:center}
+}
+@media (max-width:560px){
+  body.u-home .slot-grid{grid-template-columns:1fr;gap:8px}
+  body.u-home .slot-box{display:grid;grid-template-columns:20px 1fr auto;grid-template-areas:"chk lbl btn" "chk pg btn";align-items:center;column-gap:12px;row-gap:0;padding:12px 16px;text-align:left}
+  body.u-home .slot-box input[type=checkbox]{grid-area:chk}
+  body.u-home .slot-box small{grid-area:lbl;font-size:13px;color:var(--h)}
+  body.u-home .slot-box .pg-range{grid-area:pg}
+  body.u-home .slot-box .slot-q{grid-area:btn;width:auto;margin:0;min-height:36px;padding:6px 12px}
 }
   </style>
 </head>
@@ -1220,7 +1245,7 @@
     hafalan: ['Ziyadah & Muroja’ah', 'Sesuai jumlah hafalanmu'],
     doa: ['Doa & Dzikir', 'Doa harian & koleksi doa mustajab Ramadhan'],
     kajian: ['Video Kajian', 'Tausiyah & ilmu seputar bulan suci Ramadhan'],
-    game: ['Games Al-Qur\'an', 'Tujuh permainan: hafalan dan pengetahuan Islam'],
+    game: ['Games', 'Permainan hafalan dan pengetahuan Islam'],
     daily: ['Daily Jurnal', 'Kegiatan baik harian'],
     jurnal: ['Jurnaling', 'Refleksi dan catatan hari ini'],
     recap: ['Ramadhan Recap', 'Kartu ringkasan pencapaian ibadahmu'],
@@ -1261,6 +1286,7 @@
     const showCs = me && t >= s.ramadan_start && its('ibadah').length > 0;
     const prog = (n, m) => Math.min(100, Math.round(n / m * 100));
     return `
+      ${S.user ? '' : '<div class="g-home">'}
       <div class="hero">
         ${AS().hero ? `<img class="hero-img" src="${esc(AS().hero)}" alt="" onerror="this.remove()">` : ''}
         <div class="u-day">${md ? moonSVG(md) : ''}<h2>${ttl}</h2></div>
@@ -1273,10 +1299,10 @@
           <div id="live-cd" class="cd-timer">${cd.timer}</div>
           ${S.user ? `<button class="btn s cd-b" onclick="togRemind()">${ic(remindOn() ? 'bell-ring' : 'bell-off', 14)} Pengingat ${remindOn() ? 'aktif' : 'mati'}</button>` : ''}
         </div>` : ''}
-      <div class="pill" onclick="${S.user ? "go('ibadah')" : "openM('login')"}">
-        <span>${S.user ? `Ibadah hari ini: ${pct('ibadah', curDay())}% · lanjutkan ceklis` : 'Masuk untuk membuka Ibadah, Tilawah, Hafalan, dan Jurnal'}</span>
+      ${S.user ? `<div class="pill" onclick="go('ibadah')">
+        <span>Ibadah hari ini: ${pct('ibadah', curDay())}% · lanjutkan ceklis</span>
         <button class="sendb">${ic('arrow-right', 20)}</button>
-      </div>
+      </div>` : ''}
       ${me ? `
         <div class="card td-card">
           <div class="td-row">
@@ -1307,12 +1333,19 @@
           }).join('')}</div>
         </div>` : ''}
       ${S.user ? '' : `
-        <div class="card td-card">
-          <div class="td-row">
-            <div><b>Susun Kata Ayat</b><small>Gratis tanpa masuk</small></div>
-            <button class="btn" onclick="openGame('${FREE_GAME}')">${ic('gamepad-2', 14)} Main</button>
+        <div class="g-act">
+          <div class="card td-card">
+            <div class="td-row">
+              <div><b>Susun Kata Ayat</b><small>Gratis tanpa masuk · mode solo</small></div>
+              <button class="btn" onclick="openGame('${FREE_GAME}')">${ic('gamepad-2', 14)} Main</button>
+            </div>
           </div>
-        </div>`}`;
+          <div class="pill" onclick="openM('login')">
+            <span>Masuk untuk membuka Ibadah, Tilawah, Hafalan, dan Jurnal</span>
+            <button class="sendb">${ic('arrow-right', 20)}</button>
+          </div>
+        </div>
+      </div>`}`;
   };
 
   V.cal = () => {
@@ -1803,7 +1836,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '1des-c';
+  const BUILD = '2des-a';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -1977,99 +2010,106 @@
     render();
   }
 
-  V.adminContent = () => {
-    const s = S.set;
-    return `
+  // Konten admin dibagi per bagian: satu bagian per layar, form di atas, daftar di bawah
+  const ADM_SEC = [
+    ['pengumuman', 'Pengumuman', () => annSort([...S.anns]).length],
+    ['video', 'Video Kajian', () => S.vids.length],
+    ['doa', 'Doa', () => S.doas.length],
+    ['soal', 'Soal Games'],
+    ['template', 'Template', () => S.tpls.length],
+    ['tanggal', 'Tanggal Ramadhan']
+  ];
+  const admList = (title, n, rows, empty, note) => `
+    <div class="card">
+      <b>${title} ${n ? `<span class="badge on">${n}</span>` : ''}</b>
+      ${n ? rows + (note ? `<p class="note" style="text-align:left;margin-top:8px">${note}</p>` : '') : `<p class="em">${empty}</p>`}
+    </div>`;
+  const xbtn = (fn, id, ttl = 'Hapus', icn = 'x') => `<button class="x" onclick="${fn}('${id}')" title="${ttl}" aria-label="${ttl}">${ic(icn, 16)}</button>`;
+  const ADM_BODY = {
+    pengumuman: () => {
+      const L = annSort([...S.anns]);
+      return `
+        <div class="card">
+          <b>${ic('megaphone', 17)} Tulis pengumuman</b>
+          <div class="adm-f">
+            <label>Isi pengumuman<input id="ann1" placeholder="Mis. Awal Ramadhan 1448 H jatuh pada ..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAnn()}"></label>
+            <div class="adm-act"><small>Tampil di Beranda semua pengguna.</small><button class="btn" onclick="addAnn()">${ic('send', 16)} Terbitkan</button></div>
+          </div>
+        </div>
+        ${admList('Sudah terbit', L.length, L.map(a => `<div class="it"><span>${esc(a.text)}</span>${xbtn('delAnn', a.id)}</div>`).join(''), 'Belum ada pengumuman', 'Hanya pengumuman terbaru yang tampil; pengguna dapat menutupnya.')}`;
+    },
+    video: () => `
       <div class="card">
-        <b>${ic('settings', 17)} Pengaturan Ramadhan (sesuai ketetapan pemerintah)</b>
-        <div class="row"><span class="fld"><label for="sy">Tahun H</label><input id="sy" type="number" value="${s.hijri_year}"></span></div>
-        <div class="row">
-          <span class="fld"><label for="s1">Awal</label><input id="s1" type="date" value="${s.ramadan_start}"></span>
-          <span class="fld"><label for="s2">Akhir</label><input id="s2" type="date" value="${s.ramadan_end}"></span>
-          <span class="fld"><label for="s3">1 Syawal</label><input id="s3" type="date" value="${s.eid_date}"></span>
-        </div>
-        <div class="row">
-          <input id="s4" placeholder="Keterangan sumber" value="${esc(s.source_note)}">
-          <button class="btn" onclick="saveSet()">${ic('save', 16)} Simpan</button>
-        </div>
-      </div>
-      <div class="card">
-        <b>${ic('calendar-range', 17)} Tahun Ramadhan Tersimpan (otomatis berganti)</b>
-        ${S.years.length ? [...S.years].sort((x, y) => x.ramadan_start.localeCompare(y.ramadan_start)).map(y => `
-          <div class="it">
-            <span>${esc(y.hijri_year)} H · ${esc(y.ramadan_start)} s/d ${esc(y.ramadan_end)} · Syawal ${esc(y.eid_date)}</span>
-            <button class="x" onclick="delYear('${y.id}')" title="Hapus">${ic('x', 16)}</button>
-          </div>`).join('') : '<p class="em">Belum ada. Setiap kali Anda menekan Simpan pada pengaturan di atas, tahun itu ikut tersimpan.</p>'}
-        <p class="note" style="text-align:left;margin-top:8px">Aplikasi memakai tahun yang sedang berjalan atau yang paling dekat berikutnya, tanpa perlu mengubah tanggal lagi.</p>
-      </div>
-      <div class="card">
-        <b>${ic('megaphone', 17)} Pengumuman (tampil di Beranda semua pengguna)</b>
-        <div class="row">
-          <input id="ann1" placeholder="Tulis pengumuman, mis. Awal Ramadhan 1448 H jatuh pada ..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAnn()}">
-          <button class="btn" onclick="addAnn()">${ic('send', 16)} Terbitkan</button>
-        </div>
-        ${S.anns.length ? annSort([...S.anns]).map(a => `
-          <div class="it">
-            <span>${esc(a.text)}</span>
-            <button class="x" onclick="delAnn('${a.id}')" title="Hapus">${ic('x', 16)}</button>
-          </div>`).join('') + '<p class="note" style="text-align:left;margin-top:8px">Hanya pengumuman terbaru yang tampil; pengguna dapat menutupnya.</p>' : '<p class="em">Belum ada pengumuman</p>'}
-      </div>
-      <div class="card">
-        <b>${ic('book-open', 17)} Kelola Doa</b>
-        <div class="row">
-          <input id="dck" list="dcats" placeholder="Kategori">
-          <datalist id="dcats">${[...new Set(allDoa().map(d => d.cat))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
-          <input id="dct" placeholder="Judul doa">
-        </div>
-        <textarea id="dca" dir="rtl" placeholder="Teks Arab" style="font-family:'Scheherazade New','Amiri',serif;font-size:22px"></textarea>
-        <textarea id="dcl" placeholder="Latin" style="margin-top:8px"></textarea>
-        <textarea id="dcr" placeholder="Arti" style="margin-top:8px"></textarea>
-        <div class="row">
-          <input id="dcs" placeholder="Sumber / dalil (mis. HR. Abu Dawud)">
-          <button class="btn" onclick="addDoa()">${ic('plus', 16)} Tambah doa</button>
-        </div>
-        ${S.doas.length ? S.doas.map(d => `
-          <div class="it">
-            <span>${esc(d.title)} · ${esc(d.cat)}</span>
-            <button class="x" onclick="delDoa('${d.id}')" title="Hapus">${ic('x', 16)}</button>
-          </div>`).join('') : '<p class="em">Belum ada doa tambahan</p>'}
-      </div>
-      ${quizCard()}
-      <div class="card">
-        <b>${ic('layout-template', 17)} Template Ibadah & Daily Jurnal</b>
-        <div class="row">
-          <input id="tpn" placeholder="Nama template (mis. Ibadah Pemula)">
-          <select id="tpk"><option value="ibadah">Ibadah</option><option value="daily">Daily Jurnal</option></select>
-        </div>
-        <textarea id="tpi" placeholder="Satu item per baris, mis.&#10;Shalat 5 waktu berjamaah&#10;Tarawih"></textarea>
-        <button class="btn" style="margin-top:8px" onclick="addTpl()">${ic('plus', 16)} Simpan template</button>
-        ${S.tpls.length ? S.tpls.map(t => `
-          <div class="it">
-            <span>${esc(t.name)} · ${t.kind === 'ibadah' ? 'Ibadah' : 'Daily Jurnal'} · ${(t.items || []).length} item</span>
-            <button class="x" onclick="delTpl('${t.id}')" title="Hapus">${ic('x', 16)}</button>
-          </div>`).join('') : '<p class="em">Belum ada template</p>'}
-      </div>
-      <div class="card">
-        <b>${ic('video', 17)} Video Kajian (tambah lewat link YouTube)</b>
-        <div class="row">
-          <input id="vu" placeholder="Tempel link YouTube (watch, youtu.be, shorts, live)">
-        </div>
-        <div class="row">
-          <input id="vt" placeholder="Judul (kosongkan untuk ambil otomatis)">
-          <input id="vs" placeholder="Pemateri (opsional)">
-          <input id="vc" list="vcats" placeholder="Kategori">
+        <b>${ic('video', 17)} Tambah video kajian</b>
+        <div class="adm-f">
+          <label>Link YouTube<input id="vu" placeholder="Tempel link (watch, youtu.be, shorts, live)"></label>
+          <div class="adm-2">
+            <label>Judul<input id="vt" placeholder="Kosongkan untuk ambil otomatis"></label>
+            <label>Pemateri<input id="vs" placeholder="Opsional"></label>
+          </div>
+          <label>Kategori<input id="vc" list="vcats" placeholder="Pilih atau ketik kategori baru"></label>
           <datalist id="vcats">${[...new Set(allVids().map(v => v.cat))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
-          <button class="btn" onclick="addVid()">${ic('plus', 16)} Tambah</button>
+          <div class="adm-act"><button class="btn" onclick="addVid()">${ic('plus', 16)} Tambah video</button></div>
         </div>
-        ${S.vids.length ? vidSort(S.vids).map(v => `
-          <div class="it">
-            <span>${v.pinned ? ic('pin', 14) : ''} ${esc(v.title)} · ${esc(v.cat)}</span>
-            <button class="x" onclick="moveVid('${v.id}',-1)" title="Naik">${ic('chevron-up', 16)}</button>
-            <button class="x" onclick="moveVid('${v.id}',1)" title="Turun">${ic('chevron-down', 16)}</button>
-            <button class="x" style="${v.pinned ? 'color:var(--p)' : ''}" onclick="pinVid('${v.id}')" title="Sematkan di atas">${ic('pin', 16)}</button>
-            <button class="x" onclick="delVid('${v.id}')" title="Hapus">${ic('x', 16)}</button>
-          </div>`).join('') + '<p class="note" style="text-align:left;margin-top:8px">Video yang disematkan tampil paling atas. Urutan naik/turun berlaku di antara video dengan status sama.</p>' : '<p class="em">Belum ada video tambahan</p>'}
-      </div>`;
+      </div>
+      ${admList('Video tambahan', S.vids.length, vidSort(S.vids).map(v => `<div class="it"><span>${v.pinned ? ic('pin', 14) : ''} ${esc(v.title)} · ${esc(v.cat)}</span><button class="x" onclick="moveVid('${v.id}',-1)" title="Naik" aria-label="Naik">${ic('chevron-up', 16)}</button><button class="x" onclick="moveVid('${v.id}',1)" title="Turun" aria-label="Turun">${ic('chevron-down', 16)}</button><button class="x" style="${v.pinned ? 'color:var(--p)' : ''}" onclick="pinVid('${v.id}')" title="Sematkan di atas" aria-label="Sematkan di atas">${ic('pin', 16)}</button>${xbtn('delVid', v.id)}</div>`).join(''), 'Belum ada video tambahan', 'Video yang disematkan tampil paling atas. Urutan naik/turun berlaku di antara video dengan status sama.')}`,
+    doa: () => `
+      <div class="card">
+        <b>${ic('book-open', 17)} Tambah doa</b>
+        <div class="adm-f">
+          <div class="adm-2">
+            <label>Kategori<input id="dck" list="dcats" placeholder="Pilih atau ketik kategori baru"></label>
+            <label>Judul doa<input id="dct" placeholder="Mis. Doa sebelum makan"></label>
+          </div>
+          <datalist id="dcats">${[...new Set(allDoa().map(d => d.cat))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+          <label>Teks Arab<textarea id="dca" dir="rtl" style="font-family:'Scheherazade New','Amiri',serif;font-size:22px"></textarea></label>
+          <div class="adm-2">
+            <label>Latin<textarea id="dcl"></textarea></label>
+            <label>Arti<textarea id="dcr"></textarea></label>
+          </div>
+          <label>Sumber / dalil<input id="dcs" placeholder="Mis. HR. Abu Dawud"></label>
+          <div class="adm-act"><button class="btn" onclick="addDoa()">${ic('plus', 16)} Tambah doa</button></div>
+        </div>
+      </div>
+      ${admList('Doa tambahan', S.doas.length, S.doas.map(d => `<div class="it"><span>${esc(d.title)} · ${esc(d.cat)}</span>${xbtn('delDoa', d.id)}</div>`).join(''), 'Belum ada doa tambahan')}`,
+    soal: () => quizCard(),
+    template: () => `
+      <div class="card">
+        <b>${ic('layout-template', 17)} Buat template Ibadah atau Daily Jurnal</b>
+        <div class="adm-f">
+          <div class="adm-2">
+            <label>Nama template<input id="tpn" placeholder="Mis. Ibadah Pemula"></label>
+            <label>Jenis<select id="tpk"><option value="ibadah">Ibadah</option><option value="daily">Daily Jurnal</option></select></label>
+          </div>
+          <label>Daftar item (satu per baris)<textarea id="tpi" placeholder="Shalat 5 waktu berjamaah&#10;Tarawih"></textarea></label>
+          <div class="adm-act"><button class="btn" onclick="addTpl()">${ic('plus', 16)} Simpan template</button></div>
+        </div>
+      </div>
+      ${admList('Template tersimpan', S.tpls.length, S.tpls.map(t => `<div class="it"><span>${esc(t.name)} · ${t.kind === 'ibadah' ? 'Ibadah' : 'Daily Jurnal'} · ${(t.items || []).length} item</span>${xbtn('delTpl', t.id)}</div>`).join(''), 'Belum ada template')}`,
+    tanggal: () => {
+      const st = S.set;
+      return `
+        <div class="card">
+          <b>${ic('settings', 17)} Tanggal Ramadhan (sesuai ketetapan pemerintah)</b>
+          <div class="adm-f">
+            <div class="adm-2">
+              <label>Tahun H<input id="sy" type="number" value="${st.hijri_year}"></label>
+              <label>Keterangan sumber<input id="s4" value="${esc(st.source_note)}" placeholder="Mis. Sidang Isbat Kemenag"></label>
+            </div>
+            <div class="adm-3">
+              <label>Awal Ramadhan<input id="s1" type="date" value="${st.ramadan_start}"></label>
+              <label>Akhir Ramadhan<input id="s2" type="date" value="${st.ramadan_end}"></label>
+              <label>1 Syawal<input id="s3" type="date" value="${st.eid_date}"></label>
+            </div>
+            <div class="adm-act"><small>Aplikasi memakai tahun yang sedang berjalan atau yang paling dekat berikutnya.</small><button class="btn" onclick="saveSet()">${ic('save', 16)} Simpan</button></div>
+          </div>
+        </div>
+        ${admList('Tahun tersimpan', S.years.length, [...S.years].sort((x, y) => x.ramadan_start.localeCompare(y.ramadan_start)).map(y => `<div class="it"><span>${esc(y.hijri_year)} H · ${esc(y.ramadan_start)} s/d ${esc(y.ramadan_end)} · Syawal ${esc(y.eid_date)}</span>${xbtn('delYear', y.id)}</div>`).join(''), 'Belum ada. Setiap kali Anda menekan Simpan, tahun itu ikut tersimpan.')}`;
+    }
+  };
+  V.adminContent = () => {
+    const sec = ADM_BODY[S.admSec] ? S.admSec : 'pengumuman';
+    return `<div class="strip drag-scroll" data-lenis-prevent role="tablist">${ADM_SEC.map(([k, l, n]) => { const c = n ? n() : 0; return `<button class="dc ${sec === k ? 'on' : ''}" role="tab" aria-selected="${sec === k}" onclick="admSec('${k}')">${l}${c ? ` <small>${c}</small>` : ''}</button>`; }).join('')}</div>${ADM_BODY[sec]()}`;
   };
 
   function resetCard() {
@@ -2144,7 +2184,7 @@
     timerId: null,
     rounds: 5, // soal per pemain; 0 = sampai habis (hanya solo)
     boards: 3, // XO: jumlah babak
-    xo: null, // keadaan game papan (XO dan Ular Tangga)
+    xo: null, // keadaan game papan (XO Ilmu)
     aiT: null,
     hard: {}, // per game: true = Normal
     scope: 78, // Tebak Surah: nomor surah pertama dalam cakupan
@@ -2285,7 +2325,6 @@
     surah: { name: 'Tebak Surah', desc: 'Kenali asal surah dari satu ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan.', bg: '#0B2422,#1F5C58 55%,#2E7D78', unit: 'kata', max: 20, choice: true, load: surahPool, deal: roundSurah, html: surahHTML, answer: () => `QS. ${SURAH_LIST[G.item.s - 1][1]} ayat ${G.item.a}` },
     order: { name: 'Urutkan Ayat', desc: 'Susun ayat-ayat yang diacak sesuai urutannya.', hint: 'Mudah 4 ayat · Normal 5 ayat.', bg: '#123C3A,#2E7D78 55%,#8F3F18', unit: 'kata', seq: true, max: 60, load: () => ayahPool(orderItems), deal: roundOrder, html: orderHTML, answer: () => G.target.map((t, k) => `${t} ﴿${arNum(G.idx + k + 1)}﴾`).join(' ') },
     xo: { name: 'XO Ilmu', desc: 'Jawab soal keislaman untuk merebut kotak; tiga sejajar menang.', hint: 'Mudah 3 pilihan · Normal 4 pilihan dan komputer lebih pintar.', bg: '#2A1A10,#9A421A 55%,#D98E3A', board: true, round: 'Babak', chart: 'Kotak direbut per babak', done: 'babak selesai · angka = kotak direbut, ✓ = menang', rule: 'Pilih kotak, jawab benar untuk merebutnya; salah atau waktu habis, giliran pindah. Giliran pertama bergantian tiap babak. Babak terbanyak menang; bila sama, yang salahnya lebih sedikit.', start: () => xoStart(), timeout: () => xoAnswer(-1), html: () => xoHTML() },
-    tangga: { name: 'Ular Tangga Ilmu', desc: 'Jawab soal keislaman untuk maju; tangga amal naik, ular kelalaian turun.', hint: 'Mudah 3 pilihan · Normal 4 pilihan dan komputer lebih pintar.', bg: '#0F3D3E,#2E7D78 55%,#E5A124', board: true, endless: true, round: 'Giliran', chart: 'Posisi per giliran', done: 'giliran selesai · angka = posisi kotak, ✓ = jawaban benar', rule: 'Tanpa dadu. Jawab benar untuk maju: paling lama 8 detik 3 langkah, 15 detik 2 langkah, lebih lama 1. Salah atau waktu habis: diam di tempat. Yang pertama sampai kotak 30 menang; Pemain 2 selalu mendapat giliran penutup. Bila keduanya sampai, yang salahnya lebih sedikit menang.', start: () => utStart(), timeout: () => utAnswer(-1), html: () => utHTML() }
   };
   const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const sized = (t, i) => ({ i, n: wordsOf(t).length });
@@ -2623,10 +2662,10 @@
           <button class="btn s" onclick="closeGame()">${ic('x', 14)} Keluar</button>
         </div>
         <div class="gm-cfg">
-          ${seg('Mode pemain', 'playMode', g.board ? [['solo', 'Lawan Komputer'], ['versus', '2 Pemain']] : OPT.playMode, G.playMode)}
+          ${S.user ? seg('Mode pemain', 'playMode', g.board ? [['solo', 'Lawan Komputer'], ['versus', '2 Pemain']] : OPT.playMode, G.playMode) : `<div class="gm-opt"><label>Mode pemain</label><p class="note" style="margin:0;text-align:left">Solo. Versus 2 pemain dan online tersedia setelah masuk.</p></div>`}
           ${duel() ? `<div class="gm-opt"><label>${isOnline() ? 'Nama kamu' : 'Nama pemain'}</label><div class="row" style="margin:0">
             ${(isOnline() || cpu() ? [0] : [0, 1]).map(p => `<input type="text" maxlength="14" value="${esc(G.pn[p])}" placeholder="Pemain ${p + 1}" oninput="setPName(${p},this.value)" aria-label="Nama pemain ${p + 1}">`).join('')}</div></div>` : ''}
-          ${g.board ? (g.endless ? '' : seg('Jumlah babak', 'boards', OPT.boards, G.boards)) : seg(isVs() ? 'Jumlah ronde (tiap pemain 1 soal per ronde)' : 'Jumlah ronde', 'rounds', isVs() ? OPT.rounds.filter(r => r[0]) : OPT.rounds, isVs() ? G.rounds || 5 : G.rounds)}
+          ${g.board ? seg('Jumlah babak', 'boards', OPT.boards, G.boards) : seg(isVs() ? 'Jumlah ronde (tiap pemain 1 soal per ronde)' : 'Jumlah ronde', 'rounds', isVs() ? OPT.rounds.filter(r => r[0]) : OPT.rounds, isVs() ? G.rounds || 5 : G.rounds)}
           ${seg('Waktu per soal', 'timeLimit', OPT.timeLimit, G.timeLimit)}
           ${seg('Tingkat kesulitan', 'hard', OPT.decoy, +decoyOn())}
           <small class="note" style="margin-top:-8px">${g.hint}</small>
@@ -2659,7 +2698,7 @@
     return `
       <div class="gm-topbar">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span class="chip gm-chip">${ic('flag', 14)} ${game().round || 'Ronde'} ${roundNo()}${game().endless ? '' : '/' + roundTotal()}</span>
+          <span class="chip gm-chip">${ic('flag', 14)} ${game().round || 'Ronde'} ${roundNo()}/${roundTotal()}</span>
           ${timer}
           ${duel() ? '' : `<span class="chip gm-chip">${ic('star', 14)} ${G.score}</span>${G.streak ? `<span class="chip gm-chip" style="color:var(--pink)">${ic('flame', 14)} ${G.streak}</span>` : ''}`}
         </div>
@@ -3059,7 +3098,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   }
   function quizCard() {
     const all = quizAll(), left = S.quiz ? all.filter(r => r.builtin).length : 0;
-    const head = `<b>${ic('circle-help', 17)} Bank Soal Games (XO & Ular Tangga)</b>`;
+    const head = `<b>${ic('circle-help', 17)} Bank Soal Games (XO Ilmu)</b>`;
     const csv = `<button class="btn s" onclick="csvQuiz()">${ic('download', 15)} Unduh CSV untuk ustadz</button>`;
     if (!S.quiz) return `<div class="card">${head}<p class="note" style="text-align:left">Bank soal di database belum bisa dimuat. Bila belum pernah, jalankan <b>009-bank-soal.sql</b> di Supabase lalu muat ulang. Games tetap memakai ${XO_BANK.length} soal bawaan.</p><div class="row">${csv}</div></div>`;
     const inp = (id, label, max) => `<input id="qz-${id}" placeholder="${label}" aria-label="${label}" maxlength="${max}">`;
@@ -3173,130 +3212,6 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       <button class="btn w" onclick="xoNext()">${x.over ? (x.round < x.total ? 'Lanjut' : 'Lihat hasil') : 'Giliran berikutnya'} ${ic('arrow-right', 16)}</button>` : ''}`;
   }
 
-  // --- Ular Tangga Ilmu: tanpa dadu, langkah ditentukan jawaban benar dan kecepatannya. Posisi = G.vsScores ---
-  const UT_END = 30;
-  // kotak: [tujuan, sebab]; tujuan lebih besar = tangga, lebih kecil = ular. Ujung tidak boleh bertumpuk.
-  const UT_JUMP = {
-    3: [14, 'Salat tepat waktu'], 8: [19, 'Membaca Al-Qur\'an'], 16: [24, 'Bersedekah'], 21: [27, 'Berbakti kepada orang tua'],
-    12: [2, 'Ghibah'], 18: [7, 'Berdusta'], 26: [15, 'Melalaikan salat'], 29: [20, 'Sombong']
-  };
-  const utSteps = sec => (sec <= 8 ? 3 : sec <= 15 ? 2 : 1);
-  function utMove(from, steps) {
-    const land = Math.min(UT_END, from + steps), j = steps ? UT_JUMP[land] : null;
-    return { land, to: j ? j[0] : land, why: j ? j[1] : '' };
-  }
-  // baris bawah ke atas, berkelok: ganjil ke kanan, genap ke kiri
-  const utXY = n => {
-    const r = Math.floor((n - 1) / 6), c = (n - 1) % 6;
-    return [(r % 2 ? 5 - c : c) * 50 + 25, (4 - r) * 50 + 25];
-  };
-  function utStart() {
-    resetRun();
-    G.xo = { round: 1, total: 1, deck: (G.xo && G.xo.deck) || [] };
-    G.vsScores = [1, 1];
-    G.vsTurn = 0;
-    G.phase = 'play';
-    utTurn();
-  }
-  function utTurn() {
-    stopGameTimer();
-    Object.assign(G.xo, { step: 'ready', picked: -1, q: null, move: null, over: false });
-    G.done = false;
-    G.timeLeft = G.timeLimit;
-    paintGame();
-    if (cpu() && G.vsTurn === 1) G.aiT = setTimeout(() => utAsk(true), 900);
-  }
-  function utAsk(auto) {
-    const x = G.xo, bot = cpu() && G.vsTurn === 1;
-    if (G.phase !== 'play' || x.step !== 'ready' || (bot && !auto)) return;
-    x.step = 'ask';
-    quizDraw(x);
-    x.t0 = Date.now();
-    if (!bot) startRoundTimer();
-    paintGame();
-    if (bot) G.aiT = setTimeout(() => {
-      const ok = Math.random() < (decoyOn() ? .75 : .5), steps = decoyOn() ? [1, 2, 2, 3] : [1, 1, 2];
-      utAnswer(G.tiles.findIndex(t => t.ok === ok), steps[Math.floor(Math.random() * steps.length)]);
-    }, 1800);
-  }
-  const utChoose = i => { if (!(cpu() && G.vsTurn === 1)) utAnswer(i); };
-  function utAnswer(i, botSteps) { // i = -1: waktu habis
-    const x = G.xo;
-    if (G.phase !== 'play' || x.step !== 'ask') return;
-    stopGameTimer();
-    G.done = true;
-    const p = G.vsTurn, ok = !!(G.tiles[i] && G.tiles[i].ok);
-    const steps = ok ? botSteps || utSteps((Date.now() - x.t0) / 1000) : 0;
-    const from = G.vsScores[p], mv = utMove(from, steps);
-    if (!ok) { G.vsMiss[p]++; vibe(80); }
-    G.vsScores[p] = mv.to;
-    G.history.push({ p, r: x.round, gained: mv.to, full: ok });
-    // selesai hanya sesudah giliran Pemain 2, agar jumlah giliran keduanya sama
-    Object.assign(x, { step: 'shown', picked: i, ok, move: { from, steps, ...mv }, over: p === 1 && G.vsScores.includes(UT_END) });
-    paintGame();
-    if (mv.to === UT_END) celebrate();
-  }
-  function utNext() {
-    const x = G.xo;
-    if (G.phase !== 'play' || x.step !== 'shown') return;
-    if (x.over) {
-      G.phase = 'over';
-      paintGame();
-      return celebrate();
-    }
-    if (G.vsTurn === 1) x.total = ++x.round;
-    G.vsTurn = 1 - G.vsTurn;
-    utTurn();
-  }
-  function utBoardSVG(x) {
-    const cells = Array.from({ length: UT_END }, (_, i) => {
-      const n = i + 1, [cx, cy] = utXY(n);
-      return `<rect x="${cx - 24}" y="${cy - 24}" width="48" height="48" rx="9" fill="${n === UT_END ? '#FFD97A' : n % 2 ? '#fff' : '#E9F6EF'}"/>`;
-    }).join('');
-    // nomor digambar di atas tangga/ular agar tetap terbaca
-    const nums = Array.from({ length: UT_END }, (_, i) => {
-      const n = i + 1, [cx, cy] = utXY(n);
-      return `<text class="ut-n" x="${cx - 19}" y="${cy - 11}">${n}${n === UT_END ? ' ★' : ''}</text>`;
-    }).join('');
-    const line = (a, b, c, d, color, w) => `<path d="M${a} ${b}L${c} ${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
-    const links = Object.entries(UT_JUMP).map(([a, [b]]) => {
-      const [x1, y1] = utXY(+a), [x2, y2] = utXY(b), dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
-      if (b > +a) {
-        const rail = k => line(x1 + nx * k, y1 + ny * k, x2 + nx * k, y2 + ny * k, '#B7791F', 3.5);
-        const rungs = Array.from({ length: Math.floor(len / 13) }, (_, i) => {
-          const t = (i + .7) * 13 / len, mx = x1 + dx * t, my = y1 + dy * t;
-          return line(mx + nx * 7, my + ny * 7, mx - nx * 7, my - ny * 7, '#B7791F', 2.5);
-        }).join('');
-        return `<g opacity=".85">${rail(7)}${rail(-7)}${rungs}</g>`;
-      }
-      return `<g opacity=".82"><path d="M${x1} ${y1}C${x1 + dx / 3 + nx * 26} ${y1 + dy / 3 + ny * 26} ${x1 + dx * 2 / 3 - nx * 26} ${y1 + dy * 2 / 3 - ny * 26} ${x2} ${y2}" fill="none" stroke="#D6455D" stroke-width="7" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="8" fill="#D6455D"/><circle cx="${x1 - 3}" cy="${y1 - 2}" r="1.8" fill="#fff"/><circle cx="${x1 + 3}" cy="${y1 - 2}" r="1.8" fill="#fff"/></g>`;
-    }).join('');
-    const tokens = [0, 1].map(p => {
-      const [cx, cy] = utXY(G.vsScores[p]), m = x.step === 'shown' && p === G.vsTurn && x.move.steps ? x.move : null;
-      const rel = n => utXY(n).map((v, k) => v - (k ? cy : cx));
-      const anim = m ? ` style="--ax:${rel(m.from)[0]}px;--ay:${rel(m.from)[1]}px;--bx:${rel(m.land)[0]}px;--by:${rel(m.land)[1]}px"` : '';
-      const tx = cx + (p ? 10 : -10), ty = cy + 9;
-      return `<g class="ut-tk ${m ? 'go' : ''}"${anim}><circle cx="${tx}" cy="${ty}" r="11" fill="${p ? '#2E7D78' : '#B4501F'}" stroke="#fff" stroke-width="2.5"/><text x="${tx}" y="${ty + 4}" fill="#fff" text-anchor="middle">${ini(0) === ini(1) ? p + 1 : ini(p)}</text></g>`;
-    });
-    if (G.vsTurn === 0) tokens.reverse(); // pion yang sedang jalan digambar paling atas
-    return `<svg class="ut ${x.step === 'ask' ? 'mini' : ''}" viewBox="0 0 300 250" role="img" aria-label="Papan ular tangga. ${[0, 1].map(p => `${pe(p)} di kotak ${G.vsScores[p]}`).join(', ')}">${cells}${links}${nums}${tokens.join('')}</svg>`;
-  }
-  function utHTML() {
-    const x = G.xo, bot = cpu() && G.vsTurn === 1, board = utBoardSVG(x);
-    if (x.step === 'ready') return `${board}
-      ${bot ? '<p class="note" style="text-align:center" aria-live="polite">Komputer sedang mengambil soal…</p>' : `<button class="btn w gm-go" onclick="utAsk()">${ic('play', 18)} ${pe(G.vsTurn)}: ambil soal</button>`}
-      <ul class="ut-leg">${Object.entries(UT_JUMP).map(([a, [b, why]]) => `<li><b>${b > +a ? 'Tangga' : 'Ular'} ${a}→${b}</b> ${esc(why)}</li>`).join('')}</ul>`;
-    if (x.step === 'ask') return board + quizHTML(x, bot, 'utChoose');
-    const m = x.move, me = pe(G.vsTurn);
-    const verdict = !x.ok ? `${x.picked < 0 ? 'Waktu habis' : 'Belum tepat'}, ${me} tetap di kotak ${m.to}.` : `Benar! ${me} maju ${m.steps} langkah ke kotak ${m.land}.`;
-    const jump = m.why ? `<small style="display:block">${m.to > m.land ? 'Naik tangga' : 'Kena ular'}: ${esc(m.why)} → kotak ${m.to}</small>` : '';
-    const last = !x.over && G.vsTurn === 0 && m.to === UT_END ? `<small style="display:block">Finis! ${pe(1)} mendapat satu giliran penutup.</small>` : '';
-    return `${board}
-      <div class="ann" style="margin:12px auto">${ic(x.ok ? 'trophy' : 'info', 18)}<span aria-live="polite"><b>${verdict}</b>${jump}${last}</span></div>
-      <button class="btn w" onclick="utNext()">${x.over ? 'Lihat hasil' : 'Giliran berikutnya'} ${ic('arrow-right', 16)}</button>
-      ${quizHTML(x, bot, 'utChoose')}${x.ref ? `<p class="note">${refHTML(x)}</p>` : ''}`;
-  }
-
   // --- Labirin petak ---
   const adjacent = (a, b, cols) => Math.abs(a % cols - b % cols) + Math.abs(Math.floor(a / cols) - Math.floor(b / cols)) === 1;
   // jalur acak yang tidak menyentuh dirinya sendiri, sehingga langkah berikutnya tidak pernah ambigu
@@ -3405,15 +3320,6 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       const row = (x, y, n, t, lift) => box(x, y, 160, 26, lift ? '#fff' : dim) + dot(x + 146, y + 13, lift ? ink : 'rgba(255,255,255,0.9)', n, lift ? '#fff' : ink) + ar(x + 70, y + 19, t, lift ? ink : '#fff', 15);
       return svg(row(30, 5, 1, 'قُلْ هُوَ ٱللَّهُ أَحَدٌ') + row(52, 37, 2, 'ٱللَّهُ ٱلصَّمَدُ', true) + row(30, 69, 3, 'لَمْ يَلِدْ وَلَمْ يُولَدْ')
         + `<path d="M26 40v20m-6-14l6-6 6 6m-12 8l6 6 6-6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
-    }
-    if (kind === 'tangga') {
-      const cells = Array.from({ length: 12 }, (_, i) => `<rect x="${12 + (i % 4) * 34}" y="${3 + Math.floor(i / 4) * 32}" width="30" height="28" rx="8" fill="${i % 2 === Math.floor(i / 4) % 2 ? '#fff' : dim}" stroke="rgba(255,255,255,0.5)"/>`).join('');
-      const rung = i => `<path d="M${33 + i * 9.6} ${76 - i * 9.6}l10 10" stroke="#B7791F" stroke-width="3" stroke-linecap="round"/>`;
-      return svg(cells + '<path d="M28 81L84 25M38 91L94 35" stroke="#B7791F" stroke-width="4.5" stroke-linecap="round"/>' + [0, 1, 2, 3, 4, 5].map(rung).join('')
-        + '<path d="M128 20c-34 6 2 34-24 40s-6 24-30 24" fill="none" stroke="#D6455D" stroke-width="9" stroke-linecap="round"/><circle cx="128" cy="20" r="10" fill="#D6455D"/><circle cx="125" cy="17" r="2.2" fill="#fff"/><circle cx="132" cy="18" r="2.2" fill="#fff"/>'
-        + dot(27, 81, '#B4501F', '1') + dot(129, 81, '#2E7D78', '2')
-        + '<path d="M164 14h54a12 12 0 0 1 12 12v28a12 12 0 0 1-12 12h-32l-16 14 3-14h-9a12 12 0 0 1-12-12V26a12 12 0 0 1 12-12z" fill="#fff"/>' + lat(191, 52, '?', '#0F3D3E', 34)
-        + dot(224, 68, '#1D9A64', '✓') + '<circle cx="150" cy="10" r="2" fill="#fff"/><circle cx="233" cy="9" r="2.5" fill="#fff"/><circle cx="158" cy="86" r="1.6" fill="#fff"/>');
     }
     if (kind === 'xo') {
       const cell = (c, r, m) => {
@@ -4571,7 +4477,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         TOKEN = null;
       }
       clearInterval(cdT);
-      Object.assign(S, { trail: [], adminTab: null, modal: null, recCode: '', user: null, admin: false, page: 'home', day: null, prefs: {}, items: [], checks: [], til: [], haf: [], jr: [], imsak: null, cities: [] });
+      Object.assign(S, { trail: [], adminTab: null, admSec: null, modal: null, recCode: '', user: null, admin: false, page: 'home', day: null, prefs: {}, items: [], checks: [], til: [], haf: [], jr: [], imsak: null, cities: [] });
       guestCd();
       render();
     },
@@ -4742,6 +4648,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       if (S.page === 'imsak') refreshImsakTable();
     },
     admTab(k) { S.adminTab = k; render(); },
+    admSec(k) { S.admSec = k; render(); },
     ghSave() {
       const o = ghCfg(), t = $('#gh-t').value.trim();
       localStorage.setItem('rl_gh', JSON.stringify({ repo: $('#gh-r').value.trim(), branch: $('#gh-b').value.trim() || 'main', token: t || o.token || '' }));
@@ -5033,7 +4940,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       stopGameTimer();
       netClose();
       S.gameTab = k;
-      if (GAMES[k].board && isOnline()) G.playMode = 'solo';
+      if (!S.user || (GAMES[k].board && isOnline())) G.playMode = 'solo';
       G.phase = 'idle';
       G.fullscreen = true;
       const fs = $('#gm-fs');
@@ -5080,9 +4987,6 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     xoPick: c => xoPick(c),
     xoChoose,
     xoNext,
-    utAsk: () => utAsk(),
-    utChoose,
-    utNext,
     dismissPwa() { S.pwa = null; render(); },
     async install() {
       if (S.pwa) {
