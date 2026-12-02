@@ -361,7 +361,7 @@
     .mz-t i{position:absolute;top:3px;right:6px;font-style:normal;font-size:12px;line-height:1}
     .mz-t.near{outline:2px dashed #fff;outline-offset:1px}
     .mz-t.on{background:linear-gradient(135deg,var(--p),var(--pink));color:#fff}
-    .mz-t.now{outline:3px solid #fff;animation:popIn .3s}
+    .mz-t.now{outline:3px solid #fff}
     .mz-t.ans{background:var(--pl);outline:2px solid var(--p)}
     .mz-t.bad{background:var(--er);color:#fff}
     .gm-hero{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:16px 18px;border-radius:22px;color:#fff;margin-bottom:12px;box-shadow:var(--card-sh)}
@@ -377,6 +377,21 @@
     .gm-choices{display:grid;gap:8px;direction:rtl;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:10px}
     .gm-choices .gm-tile{padding:8px 14px;min-height:52px}
     .gm-choices:has(.gm-line){grid-template-columns:1fr}
+    .am-page{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+    .am-n{min-height:64px;padding:6px;border-radius:14px;border:1.5px dashed var(--bd-s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center}
+    .am-n small{font-size:10px;color:var(--m)}
+    .am-n b{font:400 22px/1.4 'Scheherazade New','Amiri',serif;color:var(--p)}
+    .am-n i{font:600 10px/1.2 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;color:var(--m)}
+    .am-n.ok{border:1.5px solid var(--p);background:var(--pl)}
+    .am-t{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:2px 12px}
+    .am-t i{font:600 10px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;color:var(--m)}
+    .am-rv{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:6px;font-size:12px;color:var(--b)}
+    .am-rv li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--bd)}
+    .am-rv .am-ar{font:400 22px/1.4 'Scheherazade New','Amiri',serif;min-width:84px;text-align:center;color:var(--h)}
+    .am-rv li.bad{border-color:var(--er);background:rgba(229,72,77,.12);color:var(--er)}
+    .am-rv li.bad .am-ar{color:var(--er)}
+    .am-rv li.no{opacity:.55}
+    .am-rv em{font-style:normal;font-weight:700}
     .gm-tile.right{border-color:var(--ok,#1D9A64);background:rgba(29,154,100,.16);opacity:1}
     .gm-tile.wrong{border-color:var(--er);background:rgba(229,72,77,.16)}
     .gm-tile:disabled{cursor:default;transform:none}
@@ -1908,7 +1923,7 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '2des-e';
+  const BUILD = '2des-h';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -2396,6 +2411,7 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
     fill: { name: 'Lengkapi Ayat', desc: 'Pilih kata yang hilang dari ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan yang berakhiran mirip.', bg: '#3A1D10,#8F3F18 55%,#C8702F', unit: 'kata', seq: true, max: 20, choice: true, load: () => ayahPool(fillItems), deal: roundFill, html: fillHTML, answer: () => G.ay[G.idx] },
     surah: { name: 'Tebak Surah', desc: 'Kenali asal surah dari satu ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan.', bg: '#0B2422,#1F5C58 55%,#2E7D78', unit: 'kata', max: 20, choice: true, load: surahPool, deal: roundSurah, html: surahHTML, answer: () => `QS. ${SURAH_LIST[G.item.s - 1][1]} ayat ${G.item.a}` },
     order: { name: 'Urutkan Ayat', desc: 'Susun ayat-ayat yang diacak sesuai urutannya.', hint: 'Mudah 4 ayat · Normal 5 ayat.', bg: '#123C3A,#2E7D78 55%,#8F3F18', unit: 'kata', seq: true, max: 60, load: () => ayahPool(orderItems), deal: roundOrder, html: orderHTML, answer: () => G.target.map((t, k) => `${t} ﴿${arNum(G.idx + k + 1)}﴾`).join(' ') },
+    asma: { name: 'Asmaul Husna', desc: 'Susun 99 Nama Allah sesuai urutannya, satu halaman demi satu halaman.', hint: 'Mudah: Nama yang salah ditolak dan dihitung salah · Normal: Nama apa pun masuk ke halaman, yang salah urutan dihitung salah.', bg: '#0B2422,#1F5C58 55%,#E5A124', unit: 'nama', round: 'Halaman', seq: true, asma: true, rule: 'Tiap halaman berisi 9 Nama. Pilih Nama berikutnya dari 6 pilihan; Nama yang terpilih diganti Nama lain. +10 poin tiap Nama tepat urutannya, −5 tiap salah (minimal 0 per halaman). Normal: poin ×1,2 (maks 108); Nama salah tetap masuk dan ditandai merah di akhir. Mudah: Nama salah ditolak.', load: () => asmaPool(), deal: roundAsma, html: asmaHTML, answer: () => `${asmaOk()} dari ${G.target.length} Nama tepat urutannya` },
     xo: { name: 'XO Ilmu', desc: 'Jawab soal keislaman untuk merebut kotak; tiga sejajar menang.', hint: 'Mudah 3 pilihan · Normal 4 pilihan dan komputer lebih pintar.', bg: '#2A1A10,#9A421A 55%,#D98E3A', board: true, round: 'Babak', chart: 'Kotak direbut per babak', done: 'babak selesai · angka = kotak direbut, ✓ = menang', rule: 'Pilih kotak, jawab benar untuk merebutnya; salah atau waktu habis, giliran pindah. Giliran pertama bergantian tiap babak. Babak terbanyak menang; bila sama, yang salahnya lebih sedikit.', start: () => xoStart(), timeout: () => xoAnswer(-1), html: () => xoHTML() },
   };
   const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -2636,7 +2652,7 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
       x.stroke();
     };
     const vs = duel(), n = roundTotal(), soft = 'rgba(255,255,255,.8)';
-    const label = game().board ? 'Pengetahuan Islam' : S.gameTab === 'surah' ? (OPT.scope.find(o => o[0] === G.scope) || [0, ''])[1] : 'QS. ' + SURAH_LIST[G.surah - 1][1];
+    const label = game().asma ? '99 Nama Allah' : game().board ? 'Pengetahuan Islam' : S.gameTab === 'surah' ? (OPT.scope.find(o => o[0] === G.scope) || [0, ''])[1] : 'QS. ' + SURAH_LIST[G.surah - 1][1];
     T('reLoad', W / 2, 250, 64);
     T(`Ramadhan ${(S.set && S.set.hijri_year) || ''} H`.replace('  ', ' '), W / 2, 305, 32, 600, soft);
     T(game().name, W / 2, 440, 84, 800, '#fff', 900);
@@ -2741,14 +2757,14 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
           ${seg('Waktu per soal', 'timeLimit', OPT.timeLimit, G.timeLimit)}
           ${seg('Tingkat kesulitan', 'hard', OPT.decoy, +decoyOn())}
           <small class="note" style="margin-top:-8px">${g.hint}</small>
-          ${g.board ? '' : S.gameTab === 'surah' ? seg('Cakupan surah', 'scope', OPT.scope, G.scope) : `<div class="gm-opt"><label for="gsu">Surah</label>
+          ${g.board || g.asma ? '' : S.gameTab === 'surah' ? seg('Cakupan surah', 'scope', OPT.scope, G.scope) : `<div class="gm-opt"><label for="gsu">Surah</label>
             <div class="row" style="margin:0">
               <select id="gsu" onchange="gameSurah(this.value)">${SURAH_LIST.map(([no, nm, ay]) => `<option value="${no}" ${G.surah === no ? 'selected' : ''}>${no}. ${esc(nm)} (${ay} ayat)</option>`).join('')}</select>
               ${g.seq && !isVs() ? `<input id="gst" type="number" min="1" value="${G.start}" oninput="setGameStart(this.value)" aria-label="Mulai dari ayat" placeholder="Mulai dari ayat" style="max-width:120px">` : ''}
             </div>
           </div>`}
         </div>
-        <p class="note" style="margin:0 0 12px">${g.board ? `${ic('scale', 14)} ${g.rule}` : `${ic('scale', 14)} Poin = 10 × bobot (jumlah kata) × ketepatan, bonus waktu hingga 50%, Normal +20%.${g.choice ? ' Pilihan ganda hanya satu kesempatan.' : ''}${isVs() ? ' Soal diacak dan dipasangkan menurut panjang ayat, bobot tiap ronde sama; giliran pertama bergantian.' : ''}`}</p>
+        <p class="note" style="margin:0 0 12px">${g.board || g.asma ? `${ic('scale', 14)} ${g.rule}` : `${ic('scale', 14)} Poin = 10 × bobot (jumlah kata) × ketepatan, bonus waktu hingga 50%, Normal +20%.${g.choice ? ' Pilihan ganda hanya satu kesempatan.' : ''}${isVs() ? ' Soal diacak dan dipasangkan menurut panjang ayat, bobot tiap ronde sama; giliran pertama bergantian.' : ''}`}</p>
         ${isOnline() ? onlineActionsHTML() : `<button class="btn w gm-go" onclick="startGame()">${ic('play', 18)} Mulai Main</button>`}
       </div>`;
   }
@@ -2786,7 +2802,7 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
       <div class="gm-card gm-ready ${G.vsTurn ? 'p2' : ''}">
         <span class="vs-av">${ini(G.vsTurn)}</span>
         <h2>Giliran ${pe(G.vsTurn)}</h2>
-        <p>Ronde ${roundNo()} dari ${roundTotal()} · Bobot ${q.w} ${game().unit} · maks ${Math.round(basePoints(q.w, decoyOn()) * (G.timeLimit ? 1.5 : 1))} poin</p>
+        <p>Ronde ${roundNo()} dari ${roundTotal()} · Bobot ${q.w} ${game().unit} · maks ${Math.round(basePoints(q.w, decoyOn()) * (G.timeLimit && !game().asma ? 1.5 : 1))} poin</p>
         <p class="note">Serahkan perangkat. Soal dan waktu baru muncul setelah tombol ditekan.</p>
         <button class="btn gm-go" onclick="gameReady()">${ic('play', 18)} Saya siap</button>
       </div>`;
@@ -2913,8 +2929,8 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
     G.shake = -1;
     stopGameTimer();
     const given = game().given || 0; // kata pertama labirin diberikan, tidak dihitung
-    const full = G.got.length === G.target.length;
-    G.gained = turnPoints(G.queue[G.qi].w, G.got.length - given, G.target.length - given, G.miss, G.timeLimit ? G.timeLeft / G.timeLimit : 0, decoyOn());
+    const full = G.got.length === G.target.length && !(game().asma && G.miss);
+    G.gained = game().asma ? asmaScore() : turnPoints(G.queue[G.qi].w, G.got.length - given, G.target.length - given, G.miss, G.timeLimit ? G.timeLeft / G.timeLimit : 0, decoyOn());
     G.streak = full && !G.miss ? G.streak + 1 : 0;
     if (isVs()) {
       G.vsScores[G.vsTurn] += G.gained;
@@ -2942,13 +2958,13 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
     if (!G.done) {
       return `<div class="row" style="margin-top:12px"><small style="color:var(--m)">Salah ${G.miss}</small><button class="btn s" style="margin-left:auto" onclick="gameNext()">Lewati</button></div>`;
     }
-    const full = G.got.length === G.target.length, timedOut = G.timeLimit > 0 && G.timeLeft <= 0;
+    const full = G.got.length === G.target.length && !(game().asma && G.miss), timedOut = G.timeLimit > 0 && G.timeLeft <= 0;
     const last = G.qi + 1 >= G.queue.length;
     return `
       <div class="ann" style="margin:12px auto">
         ${ic(full ? 'trophy' : timedOut ? 'clock-alert' : 'info', 18)}
-        <span>${full ? 'Benar!' : timedOut ? 'Waktu habis.' : G.picked >= 0 ? 'Belum tepat.' : 'Dilewati.'} <b>+${G.gained} poin</b>
-          <span class="${S.gameTab === 'surah' ? 'gm-latin' : 'gm-ar'}" style="display:block;text-align:center">${esc(game().answer())}</span></span>
+        <span>${full ? 'Benar!' : timedOut ? 'Waktu habis.' : game().asma && G.got.length === G.target.length ? 'Halaman selesai.' : G.picked >= 0 ? 'Belum tepat.' : 'Dilewati.'} <b>+${G.gained} poin</b>
+          <span class="${S.gameTab === 'surah' || S.gameTab === 'asma' ? 'gm-latin' : 'gm-ar'}" style="display:block;text-align:center">${esc(game().answer())}</span></span>
       </div>
       <button class="btn w" onclick="gameNext()">${last ? 'Lihat hasil' : isVs() ? 'Lanjut ke giliran berikutnya' : 'Soal berikutnya'} ${ic('arrow-right', 16)}</button>`;
   }
@@ -2989,6 +3005,7 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
   function gamePick(i) {
     const t = G.tiles[i];
     if (!t || t.used || G.done || G.phase !== 'play') return;
+    if (game().asma) return asmaPick(i);
     if (game().choice) { // satu kesempatan, agar menebak semua opsi tidak menguntungkan
       G.picked = i;
       if (t.ok) G.got = [...G.target];
@@ -3005,6 +3022,158 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
     G.shake = -1;
     if (G.got.length === G.target.length) finishTurn();
     else paintGame();
+  }
+
+  // --- Asmaul Husna: tiap ronde = satu halaman 9 Nama; 6 Nama tampil, yang benar (urutan terkecil) diganti Nama berikutnya ---
+  const ASMA = `ٱلرَّحْمَٰنُ|Ar-Rahman|Yang Maha Pengasih
+ٱلرَّحِيمُ|Ar-Rahim|Yang Maha Penyayang
+ٱلْمَلِكُ|Al-Malik|Maha Merajai
+ٱلْقُدُّوسُ|Al-Quddus|Maha Suci
+ٱلسَّلَامُ|As-Salam|Maha Memberi Keselamatan
+ٱلْمُؤْمِنُ|Al-Mu’min|Maha Memberi Keamanan
+ٱلْمُهَيْمِنُ|Al-Muhaymin|Maha Memelihara
+ٱلْعَزِيزُ|Al-‘Aziz|Maha Perkasa
+ٱلْجَبَّارُ|Al-Jabbar|Maha Kuasa
+ٱلْمُتَكَبِّرُ|Al-Mutakabbir|Maha Memiliki Kebesaran
+ٱلْخَالِقُ|Al-Khaliq|Maha Pencipta
+ٱلْبَارِئُ|Al-Bari’|Maha Mengadakan
+ٱلْمُصَوِّرُ|Al-Mushawwir|Maha Membentuk Rupa
+ٱلْغَفَّارُ|Al-Ghaffar|Maha Pengampun
+ٱلْقَهَّارُ|Al-Qahhar|Maha Memaksa
+ٱلْوَهَّابُ|Al-Wahhab|Maha Pemberi Karunia
+ٱلرَّزَّاقُ|Ar-Razzaq|Maha Pemberi Rezeki
+ٱلْفَتَّاحُ|Al-Fattah|Maha Pembuka Rahmat
+ٱلْعَلِيمُ|Al-‘Alim|Maha Mengetahui
+ٱلْقَابِضُ|Al-Qabidh|Maha Menyempitkan
+ٱلْبَاسِطُ|Al-Basith|Maha Melapangkan
+ٱلْخَافِضُ|Al-Khafidh|Maha Merendahkan
+ٱلرَّافِعُ|Ar-Rafi’|Maha Meninggikan
+ٱلْمُعِزُّ|Al-Mu’izz|Maha Memuliakan
+ٱلْمُذِلُّ|Al-Mudzill|Maha Menghinakan
+ٱلسَّمِيعُ|As-Sami’|Maha Mendengar
+ٱلْبَصِيرُ|Al-Bashir|Maha Melihat
+ٱلْحَكَمُ|Al-Hakam|Maha Menetapkan
+ٱلْعَدْلُ|Al-‘Adl|Maha Adil
+ٱللَّطِيفُ|Al-Lathif|Maha Lembut
+ٱلْخَبِيرُ|Al-Khabir|Maha Mengenal
+ٱلْحَلِيمُ|Al-Halim|Maha Penyantun
+ٱلْعَظِيمُ|Al-‘Azhim|Maha Agung
+ٱلْغَفُورُ|Al-Ghafur|Maha Pengampun
+ٱلشَّكُورُ|Asy-Syakur|Maha Pembalas Budi
+ٱلْعَلِيُّ|Al-‘Aliyy|Maha Tinggi
+ٱلْكَبِيرُ|Al-Kabir|Maha Besar
+ٱلْحَفِيظُ|Al-Hafizh|Maha Menjaga
+ٱلْمُقِيتُ|Al-Muqit|Maha Pemberi Kecukupan
+ٱلْحَسِيبُ|Al-Hasib|Maha Membuat Perhitungan
+ٱلْجَلِيلُ|Al-Jalil|Maha Luhur
+ٱلْكَرِيمُ|Al-Karim|Maha Pemurah
+ٱلرَّقِيبُ|Ar-Raqib|Maha Mengawasi
+ٱلْمُجِيبُ|Al-Mujib|Maha Mengabulkan
+ٱلْوَاسِعُ|Al-Wasi’|Maha Luas
+ٱلْحَكِيمُ|Al-Hakim|Maha Bijaksana
+ٱلْوَدُودُ|Al-Wadud|Maha Mengasihi
+ٱلْمَجِيدُ|Al-Majid|Maha Mulia
+ٱلْبَاعِثُ|Al-Ba’its|Maha Membangkitkan
+ٱلشَّهِيدُ|Asy-Syahid|Maha Menyaksikan
+ٱلْحَقُّ|Al-Haqq|Maha Benar
+ٱلْوَكِيلُ|Al-Wakil|Maha Memelihara Urusan
+ٱلْقَوِيُّ|Al-Qawiyy|Maha Kuat
+ٱلْمَتِينُ|Al-Matin|Maha Kokoh
+ٱلْوَلِيُّ|Al-Waliyy|Maha Melindungi
+ٱلْحَمِيدُ|Al-Hamid|Maha Terpuji
+ٱلْمُحْصِي|Al-Muhshi|Maha Menghitung
+ٱلْمُبْدِئُ|Al-Mubdi’|Maha Memulai
+ٱلْمُعِيدُ|Al-Mu’id|Maha Mengembalikan
+ٱلْمُحْيِي|Al-Muhyi|Maha Menghidupkan
+ٱلْمُمِيتُ|Al-Mumit|Maha Mematikan
+ٱلْحَيُّ|Al-Hayy|Maha Hidup
+ٱلْقَيُّومُ|Al-Qayyum|Maha Berdiri Sendiri
+ٱلْوَاجِدُ|Al-Wajid|Maha Menemukan
+ٱلْمَاجِدُ|Al-Majid|Maha Mulia
+ٱلْوَاحِدُ|Al-Wahid|Maha Esa
+ٱلْأَحَدُ|Al-Ahad|Maha Tunggal
+ٱلصَّمَدُ|Ash-Shamad|Maha Dibutuhkan
+ٱلْقَادِرُ|Al-Qadir|Maha Berkuasa
+ٱلْمُقْتَدِرُ|Al-Muqtadir|Maha Menentukan
+ٱلْمُقَدِّمُ|Al-Muqaddim|Maha Mendahulukan
+ٱلْمُؤَخِّرُ|Al-Mu’akhkhir|Maha Mengakhirkan
+ٱلْأَوَّلُ|Al-Awwal|Maha Awal
+ٱلْآخِرُ|Al-Akhir|Maha Akhir
+ٱلظَّاهِرُ|Azh-Zhahir|Maha Nyata
+ٱلْبَاطِنُ|Al-Bathin|Maha Tersembunyi
+ٱلْوَالِي|Al-Wali|Maha Memerintah
+ٱلْمُتَعَالِي|Al-Muta’ali|Maha Tinggi
+ٱلْبَرُّ|Al-Barr|Maha Dermawan
+ٱلتَّوَّابُ|At-Tawwab|Maha Penerima Tobat
+ٱلْمُنْتَقِمُ|Al-Muntaqim|Maha Menyiksa
+ٱلْعَفُوُّ|Al-‘Afuww|Maha Pemaaf
+ٱلرَّؤُوفُ|Ar-Ra’uf|Maha Pengasih
+مَالِكُ ٱلْمُلْكِ|Malikul-Mulk|Penguasa Kerajaan
+ذُو ٱلْجَلَالِ وَٱلْإِكْرَامِ|Dzul-Jalali wal-Ikram|Pemilik Kebesaran dan Kemuliaan
+ٱلْمُقْسِطُ|Al-Muqsith|Maha Adil
+ٱلْجَامِعُ|Al-Jami’|Maha Mengumpulkan
+ٱلْغَنِيُّ|Al-Ghaniyy|Maha Kaya
+ٱلْمُغْنِي|Al-Mughni|Maha Memberi Kekayaan
+ٱلْمَانِعُ|Al-Mani’|Maha Mencegah
+ٱلضَّارُّ|Adh-Dharr|Maha Memberi Mudarat
+ٱلنَّافِعُ|An-Nafi’|Maha Memberi Manfaat
+ٱلنُّورُ|An-Nur|Maha Bercahaya
+ٱلْهَادِي|Al-Hadi|Maha Pemberi Petunjuk
+ٱلْبَدِيعُ|Al-Badi’|Maha Pencipta Tiada Bandingan
+ٱلْبَاقِي|Al-Baqi|Maha Kekal
+ٱلْوَارِثُ|Al-Warits|Maha Pewaris
+ٱلرَّشِيدُ|Ar-Rasyid|Maha Pandai
+ٱلصَّبُورُ|Ash-Shabur|Maha Sabar`.split('\n').map(l => l.split('|'));
+  const ASMA_PAGE = 9, ASMA_SHOWN = 6;
+  const asmaPool = () => Array.from({ length: Math.floor(ASMA.length / ASMA_PAGE) }, (_, p) => ({ i: p * 2, p, n: ASMA_PAGE }));
+  function roundAsma() {
+    const b = G.item.p * ASMA_PAGE;
+    Object.assign(G, { base: b, placed: [], nextShow: ASMA_SHOWN, target: ASMA.slice(b, b + ASMA_PAGE).map(a => a[0]) });
+    G.tiles = shuffle(Array.from({ length: ASMA_SHOWN }, (_, k) => ({ w: ASMA[b + k][0], k: b + k })));
+  }
+  const asmaOk = () => G.placed.filter((k, j) => k === G.base + j).length;
+  const asmaScore = () => Math.round(Math.max(0, asmaOk() * 10 - G.miss * 5) * (decoyOn() ? 1.2 : 1));
+  // Mudah: Nama salah ditolak dan dihitung salah · Normal: Nama apa pun masuk ke halaman, yang salah urutan dihitung salah
+  function asmaPick(i) {
+    const t = G.tiles[i], j = G.placed.length, right = t.k === G.base + j;
+    if (!right) {
+      G.miss++;
+      G.picked = i;
+      if (!decoyOn()) {
+        G.shake = i;
+        vibe(80);
+        return paintGame();
+      }
+    }
+    G.placed.push(t.k);
+    G.got.push(t.w);
+    G.shake = -1;
+    const nx = G.base + G.nextShow;
+    if (G.nextShow < ASMA_PAGE) {
+      G.tiles[i] = { w: ASMA[nx][0], k: nx };
+      G.nextShow++;
+    } else G.tiles.splice(i, 1);
+    if (G.got.length === G.target.length) finishTurn();
+    else paintGame();
+  }
+  function asmaHTML() {
+    const hard = decoyOn(), rows = G.target.map((_, k) => ({ a: ASMA[G.base + k], c: ASMA[G.placed[k] != null ? G.placed[k] : G.base + k], k }));
+    const slots = rows.map(r => r.k < G.placed.length ? `<div class="am-n ok"><small>${G.base + r.k + 1}</small><b>${esc(r.c[0])}</b><i>${esc(r.c[1])}</i></div>` : `<div class="am-n"><small>${G.base + r.k + 1}</small></div>`).join('');
+    const review = G.done ? `<ol class="am-rv">${rows.map(r => {
+      const no = r.k >= G.placed.length, bad = !no && r.c !== r.a;
+      return `<li class="${bad ? 'bad' : no ? 'no' : ''}"><span class="am-ar" lang="ar">${esc(r.c[0])}</span><span><b>${esc(r.c[1])}</b> · ${esc(r.c[2])}${bad ? ` <em>salah urutan, seharusnya ${esc(r.a[1])}</em>` : no ? ' <em>belum tersusun</em>' : ''}</span></li>`;
+    }).join('')}</ol>` : '';
+    return `
+      <div class="gm-prev">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <small>Halaman ${G.item.p + 1} · Nama ${G.base + 1}–${G.base + ASMA_PAGE}</small>
+          <span class="chip" style="font-size:11px;padding:3px 9px;color:${hard ? 'var(--pink)' : 'var(--p)'}">${ic('sparkles', 12)} Mode ${hard ? 'Normal' : 'Mudah'}</span>
+        </div>
+      </div>
+      <small>Pilih Nama ke-${Math.min(G.placed.length + 1, ASMA_PAGE)} dari halaman ini · poin <b>${asmaScore()}</b></small>
+      <div class="am-page" dir="rtl">${slots}</div>
+      ${G.done ? review : `<div class="gm-tiles">${G.tiles.map((t, i) => `<button class="gm-tile am-t ${G.shake === i ? 'shake' : ''}" onclick="gamePick(${i})"><span>${esc(t.w)}</span><i>${esc(ASMA[t.k][1])}</i></button>`).join('')}</div>`}
+      ${turnFootHTML()}`;
   }
 
   // --- Pilihan ganda: Lengkapi Ayat & Tebak Surah ---
@@ -3392,6 +3561,16 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       const row = (x, y, n, t, lift) => box(x, y, 160, 26, lift ? '#fff' : dim) + dot(x + 146, y + 13, lift ? ink : 'rgba(255,255,255,0.9)', n, lift ? '#fff' : ink) + ar(x + 70, y + 19, t, lift ? ink : '#fff', 15);
       return svg(row(30, 5, 1, 'قُلْ هُوَ ٱللَّهُ أَحَدٌ') + row(52, 37, 2, 'ٱللَّهُ ٱلصَّمَدُ', true) + row(30, 69, 3, 'لَمْ يَلِدْ وَلَمْ يُولَدْ')
         + `<path d="M26 40v20m-6-14l6-6 6 6m-12 8l6 6 6-6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+    }
+    if (kind === 'asma') {
+      return svg(box(14, 8, 212, 84, 'rgba(255,255,255,0.12)')
+        + box(150, 16, 66, 32, '#fff') + ar(183, 40, 'ٱلرَّحْمَٰنُ', ink, 17)
+        + box(80, 16, 62, 32, '#fff') + ar(111, 40, 'ٱلرَّحِيمُ', ink, 17)
+        + box(24, 16, 48, 32, 'rgba(255,255,255,0.1)', 'stroke-dasharray="4 3"') + lat(48, 37, '3', '#fff', 14)
+        + box(34, 58, 52, 28) + ar(60, 79, 'ٱلْمَلِكُ', '#fff', 15)
+        + box(94, 58, 52, 28) + ar(120, 79, 'ٱلْقُدُّوسُ', '#fff', 15)
+        + box(154, 58, 52, 28) + ar(180, 79, 'ٱلسَّلَامُ', '#fff', 15)
+        + dot(206, 58, '#E5A124', '✓'));
     }
     if (kind === 'xo') {
       const cell = (c, r, m) => {
