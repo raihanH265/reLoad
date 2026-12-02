@@ -1923,7 +1923,7 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '2des-h';
+  const BUILD = '2des-i';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -2411,7 +2411,7 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
     fill: { name: 'Lengkapi Ayat', desc: 'Pilih kata yang hilang dari ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan yang berakhiran mirip.', bg: '#3A1D10,#8F3F18 55%,#C8702F', unit: 'kata', seq: true, max: 20, choice: true, load: () => ayahPool(fillItems), deal: roundFill, html: fillHTML, answer: () => G.ay[G.idx] },
     surah: { name: 'Tebak Surah', desc: 'Kenali asal surah dari satu ayat.', hint: 'Mudah 3 pilihan · Normal 4 pilihan.', bg: '#0B2422,#1F5C58 55%,#2E7D78', unit: 'kata', max: 20, choice: true, load: surahPool, deal: roundSurah, html: surahHTML, answer: () => `QS. ${SURAH_LIST[G.item.s - 1][1]} ayat ${G.item.a}` },
     order: { name: 'Urutkan Ayat', desc: 'Susun ayat-ayat yang diacak sesuai urutannya.', hint: 'Mudah 4 ayat · Normal 5 ayat.', bg: '#123C3A,#2E7D78 55%,#8F3F18', unit: 'kata', seq: true, max: 60, load: () => ayahPool(orderItems), deal: roundOrder, html: orderHTML, answer: () => G.target.map((t, k) => `${t} ﴿${arNum(G.idx + k + 1)}﴾`).join(' ') },
-    asma: { name: 'Asmaul Husna', desc: 'Susun 99 Nama Allah sesuai urutannya, satu halaman demi satu halaman.', hint: 'Mudah: Nama yang salah ditolak dan dihitung salah · Normal: Nama apa pun masuk ke halaman, yang salah urutan dihitung salah.', bg: '#0B2422,#1F5C58 55%,#E5A124', unit: 'nama', round: 'Halaman', seq: true, asma: true, rule: 'Tiap halaman berisi 9 Nama. Pilih Nama berikutnya dari 6 pilihan; Nama yang terpilih diganti Nama lain. +10 poin tiap Nama tepat urutannya, −5 tiap salah (minimal 0 per halaman). Normal: poin ×1,2 (maks 108); Nama salah tetap masuk dan ditandai merah di akhir. Mudah: Nama salah ditolak.', load: () => asmaPool(), deal: roundAsma, html: asmaHTML, answer: () => `${asmaOk()} dari ${G.target.length} Nama tepat urutannya` },
+    asma: { name: 'Asmaul Husna', desc: 'Susun 99 Nama Allah sesuai urutannya, satu halaman demi satu halaman.', hint: 'Mudah: Nama yang salah ditolak dan dihitung salah · Normal: Nama apa pun masuk ke halaman, yang salah urutan dihitung salah.', bg: '#0B2422,#1F5C58 55%,#E5A124', unit: 'nama', round: 'Halaman', seq: true, asma: true, rule: 'Tiap halaman berisi 9 Nama. Pilih Nama berikutnya dari 6 pilihan; Nama yang terpilih diganti Nama lain. +10 poin tiap Nama tepat urutannya, −5 tiap salah (minimal 0 per halaman). Normal: poin ×1,2 (maks 108); Nama salah tetap masuk dan ditandai merah di akhir. Mudah: Nama salah ditolak. Versus: Nama pertama tiap halaman diberikan.', load: () => asmaPool(), deal: roundAsma, html: asmaHTML, answer: () => `${asmaOk()} dari ${G.target.length - G.free} Nama tepat urutannya` },
     xo: { name: 'XO Ilmu', desc: 'Jawab soal keislaman untuk merebut kotak; tiga sejajar menang.', hint: 'Mudah 3 pilihan · Normal 4 pilihan dan komputer lebih pintar.', bg: '#2A1A10,#9A421A 55%,#D98E3A', board: true, round: 'Babak', chart: 'Kotak direbut per babak', done: 'babak selesai · angka = kotak direbut, ✓ = menang', rule: 'Pilih kotak, jawab benar untuk merebutnya; salah atau waktu habis, giliran pindah. Giliran pertama bergantian tiap babak. Babak terbanyak menang; bila sama, yang salahnya lebih sedikit.', start: () => xoStart(), timeout: () => xoAnswer(-1), html: () => xoHTML() },
   };
   const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -3125,13 +3125,15 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
 ٱلرَّشِيدُ|Ar-Rasyid|Maha Pandai
 ٱلصَّبُورُ|Ash-Shabur|Maha Sabar`.split('\n').map(l => l.split('|'));
   const ASMA_PAGE = 9, ASMA_SHOWN = 6;
-  const asmaPool = () => Array.from({ length: Math.floor(ASMA.length / ASMA_PAGE) }, (_, p) => ({ i: p * 2, p, n: ASMA_PAGE }));
+  const asmaPool = () => Array.from({ length: Math.floor(ASMA.length / ASMA_PAGE) }, (_, p) => ({ i: p * 2, p, n: ASMA_PAGE - (isVs() ? 1 : 0) })); // versus: Nama pertama diberikan, tidak dihitung
   function roundAsma() {
     const b = G.item.p * ASMA_PAGE;
-    Object.assign(G, { base: b, placed: [], nextShow: ASMA_SHOWN, target: ASMA.slice(b, b + ASMA_PAGE).map(a => a[0]) });
-    G.tiles = shuffle(Array.from({ length: ASMA_SHOWN }, (_, k) => ({ w: ASMA[b + k][0], k: b + k })));
+    const free = isVs() ? 1 : 0, shown = Math.min(ASMA_SHOWN, ASMA_PAGE - free);
+    Object.assign(G, { base: b, free, placed: Array.from({ length: free }, (_, k) => b + k), nextShow: free + shown, target: ASMA.slice(b, b + ASMA_PAGE).map(a => a[0]) });
+    G.got = G.target.slice(0, free);
+    G.tiles = shuffle(Array.from({ length: shown }, (_, k) => ({ w: ASMA[b + free + k][0], k: b + free + k })));
   }
-  const asmaOk = () => G.placed.filter((k, j) => k === G.base + j).length;
+  const asmaOk = () => G.placed.filter((k, j) => k === G.base + j).length - G.free;
   const asmaScore = () => Math.round(Math.max(0, asmaOk() * 10 - G.miss * 5) * (decoyOn() ? 1.2 : 1));
   // Mudah: Nama salah ditolak dan dihitung salah · Normal: Nama apa pun masuk ke halaman, yang salah urutan dihitung salah
   function asmaPick(i) {
@@ -3170,7 +3172,7 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
           <span class="chip" style="font-size:11px;padding:3px 9px;color:${hard ? 'var(--pink)' : 'var(--p)'}">${ic('sparkles', 12)} Mode ${hard ? 'Normal' : 'Mudah'}</span>
         </div>
       </div>
-      <small>Pilih Nama ke-${Math.min(G.placed.length + 1, ASMA_PAGE)} dari halaman ini · poin <b>${asmaScore()}</b></small>
+      <small>Pilih Nama ke-${Math.min(G.placed.length + 1, ASMA_PAGE)} dari halaman ini · poin <b>${asmaScore()}</b>${G.free ? ' · Nama pertama diberikan sebagai petunjuk' : ''}</small>
       <div class="am-page" dir="rtl">${slots}</div>
       ${G.done ? review : `<div class="gm-tiles">${G.tiles.map((t, i) => `<button class="gm-tile am-t ${G.shake === i ? 'shake' : ''}" onclick="gamePick(${i})"><span>${esc(t.w)}</span><i>${esc(ASMA[t.k][1])}</i></button>`).join('')}</div>`}
       ${turnFootHTML()}`;
@@ -4321,7 +4323,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       await loadData();
       if (IS_PREVIEW && !S.prefs.city_id) {
         S.prefs.city_id = '1301';
-        S.prefs.city_name = 'KOTA JAKARTA';
+        S.prefs.city_name = 'KAB. KUNINGAN';
       }
       if (S.prefs.city_id && !S.imsak) await fetchJ();
       scheduleReminders();
@@ -5289,9 +5291,17 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     };
   }
 
-  const GUEST_CITY = ['1301', 'Kota Jakarta'];
+  const GUEST_CITY = [null, 'Kabupaten Kuningan']; // id dicari lewat API sekali, lalu disimpan di memori
+  async function guestCityId() {
+    if (GUEST_CITY[0]) return GUEST_CITY[0];
+    const r = await (await fetch('https://api.myquran.com/v2/sholat/kota/cari/kuningan')).json(), L = (r.data || []).filter(x => /kuningan/i.test(x.lokasi));
+    const k = L.find(x => /^kab/i.test(x.lokasi)) || L.find(x => !/^kota/i.test(x.lokasi));
+    return (GUEST_CITY[0] = k ? k.id : null);
+  }
   async function fetchJ(guest) {
-    const c = guest ? GUEST_CITY[0] : S.prefs.city_id, key = guest ? 'gimsak' : 'imsak';
+    const key = guest ? 'gimsak' : 'imsak';
+    let c = S.prefs.city_id;
+    if (guest) c = await guestCityId().catch(() => null);
     if (!c) return;
     try {
       const set = new Set(days());
