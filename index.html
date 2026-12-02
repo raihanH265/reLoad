@@ -644,7 +644,7 @@ body.u-home .g-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));ga
 body.u-home .g-act>*{margin:0;height:100%}
 body.u-home .g-act .td-card{display:flex;align-items:center}
 body.u-home .g-act .td-row{flex:1}
-body.u-home #imsak-table-wrap th{text-transform:uppercase;letter-spacing:.04em}
+body.u-home #imsak-table-wrap th{text-transform:none;letter-spacing:0}
 body.u-home .adm-f{display:grid;gap:16px}
 body.u-home .adm-f label{display:grid;gap:8px;color:var(--b);font-size:13px;font-weight:600}
 body.u-home .adm-f textarea{min-height:72px}
@@ -670,6 +670,43 @@ body.u-home .badge{font-variant-numeric:tabular-nums}
   body.u-home .slot-box small{grid-area:lbl;font-size:13px;color:var(--h)}
   body.u-home .slot-box .pg-range{grid-area:pg}
   body.u-home .slot-box .slot-q{grid-area:btn;width:auto;margin:0;min-height:36px;padding:6px 12px}
+}
+
+/* --- 2 Des (b): jadwal & doa di beranda, bilah bawah 4+Menu --- */
+body.u-home .card>b small{margin-left:auto;color:var(--m);font-size:12.5px;font-weight:500}
+body.u-home .jw-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
+body.u-home .jw-g>div{text-align:center;padding:12px 4px;border:1px solid var(--bd);border-radius:12px}
+body.u-home .jw-g small{display:block;color:var(--m);font-size:12px}
+body.u-home .jw-g b{display:block;margin-top:2px;color:var(--h);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+body.u-home .jw-g .nx{border-color:var(--p);background:var(--pl)}
+body.u-home .jw-g .nx b,body.u-home .jw-g .nx small{color:var(--p)}
+.tl-card ol{list-style:none;margin:10px 0 0;padding:0}
+.tl-card li{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:0 0 12px 22px;font-size:13px;color:var(--b)}
+.tl-card li:last-child{padding-bottom:0}
+.tl-card li::before{content:'';position:absolute;left:0;top:4px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bd,#d9d6cf);background:var(--surf)}
+.tl-card li::after{content:'';position:absolute;left:4px;top:16px;bottom:-2px;width:2px;background:var(--bd,#d9d6cf)}
+.tl-card li:last-child::after{display:none}
+.tl-card li.ps{opacity:.6}.tl-card li.ps::before{background:var(--ok);border-color:var(--ok)}
+.tl-card li.nx{color:var(--h);font-weight:600}.tl-card li.nx::before{border-color:var(--p);background:var(--p)}
+.tl-card li small{white-space:nowrap}.tl-card li>span{flex:1 1 150px}
+body.u-home .dh-t{margin:0 0 8px;color:var(--b);font-size:13px}
+body.u-home .dh-ar{margin:0 0 8px;color:var(--h);font-family:'Scheherazade New','Amiri',serif;font-size:26px;line-height:2;text-align:right;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.u-home .dh-id{margin:0;color:var(--b);font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.u-home .dh-f{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px}
+body.u-home .dh-f small{color:var(--m);font-size:12.5px}
+.nsheet{display:none}
+@media (max-width:800px){
+  body.u-home .jw-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.u-home .bn{gap:4px}
+  body.u-home .bn a{flex:1 1 0;min-width:0;padding:8px 2px}
+  body.u-home .nsheet{display:block;position:fixed;inset:0;z-index:40;background:rgba(27,26,23,.4)}
+  body.u-home .nsheet-p{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;background:var(--bg);border:1px solid var(--bd);border-radius:20px}
+  body.u-home .nsheet-p a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:76px;border:1px solid var(--bd);border-radius:12px;color:var(--h);font-size:12px;font-weight:600;cursor:pointer}
+  body.u-home .nsheet-p{max-height:calc(100dvh - 90px);overflow-y:auto}
+  body.u-home .nsheet-p .nsh{grid-column:1/-1;margin:8px 2px 0;font-size:12px;font-weight:700;color:var(--m)}
+  body.u-home .nsheet-p .nsh:first-child{margin-top:0}
+  body.u-home .nsheet-p a.on{background:var(--pl);border-color:var(--p);color:var(--p)}
+  body.u-home .nsheet-p a .lki{position:absolute;top:6px;right:8px}
 }
   </style>
 </head>
@@ -1285,6 +1322,38 @@ body.u-home .badge{font-variant-numeric:tabular-nums}
     const ce = t > s.ramadan_end ? s.ramadan_end : t, wk = Array.from({ length: 7 }, (_, k) => addD(ce, k - 6)), si = streakInfo();
     const showCs = me && t >= s.ramadan_start && its('ibadah').length > 0;
     const prog = (n, m) => Math.min(100, Math.round(n / m * 100));
+    // jadwal waktu salat hari ini (kota pengguna, atau kota bawaan untuk tamu) dan satu doa yang berganti tiap hari
+    const jl = (S.user ? S.imsak : S.gimsak) || [], jr = jl.find(x => x.date === t) || jl[0];
+    const JK = [['imsak', 'Imsak'], ['subuh', 'Subuh'], ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya']];
+    const nowM = new Date().getHours() * 60 + new Date().getMinutes(), toM = v => { const [h, m] = String(v).split(':'); return +h * 60 + +m; };
+    const nx = jr ? (JK.find(([k]) => toM(jr[k]) > nowM) || JK[0])[0] : '';
+    const jw = jr ? `
+      <div class="card jw-card">
+        <b>Jadwal hari ini <small>${S.user ? esc(S.prefs.city_name || '') : esc(GUEST_CITY[1])}</small></b>
+        <div class="jw-g">${JK.map(([k, l]) => `<div class="${k === nx ? 'nx' : ''}"><small>${l}</small><b>${esc(jr[k])}</b></div>`).join('')}</div>
+      </div>` : '';
+    const dl = allDoa(), dd = dl[Math.floor(Date.now() / 864e5) % dl.length];
+    const dh = dd ? `
+      <div class="card dh-card">
+        <b>Doa hari ini <small>${esc(dd.cat)}</small></b>
+        <p class="dh-t">${esc(dd.title)}</p>
+        <p class="dh-ar" dir="rtl" lang="ar">${esc(dd.arab)}</p>
+        <p class="dh-id">${esc(dd.arti)}</p>
+        <div class="dh-f"><small>${esc(dd.dalil)}</small><button class="btn s" onclick="go('doa')">Buka Doa ${ic('arrow-right', 14)}</button></div>
+      </div>` : '';
+    // tonggak dari app_settings; hari ke-N = ramadan_start + N-1 (kartu disembunyikan bila tanggal tidak valid)
+    const MS = /^\d{4}-\d\d-\d\d$/.test(s.ramadan_start || '') ? [
+      ['Awal Ramadhan', s.ramadan_start],
+      ['Nuzulul Qur’an (17 Ramadhan)', addD(s.ramadan_start, 16)],
+      ['10 malam terakhir (malam ke-21)', addD(s.ramadan_start, 19)],
+      ['Idul Fitri', s.eid_date || (s.ramadan_end ? addD(s.ramadan_end, 1) : '')]
+    ].filter(m => m[1]) : [];
+    const mi = MS.findIndex(m => m[1] >= t);
+    const tl = MS.length ? `
+      <div class="card tl-card">
+        <b>Tonggak Ramadhan ${esc(s.hijri_year || '')} H</b>
+        <ol>${MS.map((m, k) => `<li class="${m[1] < t ? 'ps' : k === mi ? 'nx' : ''}"><span>${esc(m[0])}</span><small>${esc(fmt(m[1]))}${m[1] === t ? ' · hari ini' : ''}</small></li>`).join('')}</ol>
+      </div>` : '';
     return `
       ${S.user ? '' : '<div class="g-home">'}
       <div class="hero">
@@ -1299,6 +1368,7 @@ body.u-home .badge{font-variant-numeric:tabular-nums}
           <div id="live-cd" class="cd-timer">${cd.timer}</div>
           ${S.user ? `<button class="btn s cd-b" onclick="togRemind()">${ic(remindOn() ? 'bell-ring' : 'bell-off', 14)} Pengingat ${remindOn() ? 'aktif' : 'mati'}</button>` : ''}
         </div>` : ''}
+      ${S.user ? '' : jw}
       ${S.user ? `<div class="pill" onclick="go('ibadah')">
         <span>Ibadah hari ini: ${pct('ibadah', curDay())}% · lanjutkan ceklis</span>
         <button class="sendb">${ic('arrow-right', 20)}</button>
@@ -1332,11 +1402,12 @@ body.u-home .badge{font-variant-numeric:tabular-nums}
             return `<div class="cs-c${x === t ? ' td' : ''}" title="${esc(fmt(x))}: ${uz ? 'uzur' : v + '%'}"><div class="cs-t"><i class="${uz ? 'uz' : v >= 70 ? 'ok' : ''}" style="height:${v}%"></i></div><span>${lb}</span></div>`;
           }).join('')}</div>
         </div>` : ''}
+      ${S.user ? jw + dh : ''}
       ${S.user ? '' : `
         <div class="g-act">
           <div class="card td-card">
             <div class="td-row">
-              <div><b>Susun Kata Ayat</b><small>Gratis tanpa masuk · mode solo</small></div>
+              <div><b>Susun Kata Ayat</b><small>${GAMES[FREE_GAME].desc}</small></div>
               <button class="btn" onclick="openGame('${FREE_GAME}')">${ic('gamepad-2', 14)} Main</button>
             </div>
           </div>
@@ -1345,6 +1416,7 @@ body.u-home .badge{font-variant-numeric:tabular-nums}
             <button class="sendb">${ic('arrow-right', 20)}</button>
           </div>
         </div>
+        ${dh}${tl}
       </div>`}`;
   };
 
@@ -1474,7 +1546,7 @@ body.u-home .badge{font-variant-numeric:tabular-nums}
     const K = ['imsak', 'subuh', 'terbit', 'dzuhur', 'ashar', 'maghrib', 'isya'];
     return r && r.length ? `
       <table>
-        <tr><th>Hari</th><th>Tgl</th>${K.map(k => `<th>${k}</th>`).join('')}</tr>
+        <tr><th>Hari</th><th>Tgl</th>${K.map(k => `<th>${k[0].toUpperCase() + k.slice(1)}</th>`).join('')}</tr>
         ${r.map(x => `
           <tr class="${x.date === activeDate ? 'hl' : ''}">
             <td>${days().indexOf(x.date) + 1}</td>
@@ -1836,7 +1908,7 @@ body.u-home .badge{font-variant-numeric:tabular-nums}
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '2des-a';
+  const BUILD = '2des-e';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -2662,7 +2734,7 @@ body.u-home .badge{font-variant-numeric:tabular-nums}
           <button class="btn s" onclick="closeGame()">${ic('x', 14)} Keluar</button>
         </div>
         <div class="gm-cfg">
-          ${S.user ? seg('Mode pemain', 'playMode', g.board ? [['solo', 'Lawan Komputer'], ['versus', '2 Pemain']] : OPT.playMode, G.playMode) : `<div class="gm-opt"><label>Mode pemain</label><p class="note" style="margin:0;text-align:left">Solo. Versus 2 pemain dan online tersedia setelah masuk.</p></div>`}
+          ${S.user ? seg('Mode pemain', 'playMode', g.board ? [['solo', 'Lawan Komputer'], ['versus', '2 Pemain']] : OPT.playMode, G.playMode) : `<div class="gm-opt"><label>Mode pemain</label><div class="gm-seg">${OPT.playMode.map(([v, l]) => v === 'solo' ? `<button type="button" class="on" aria-pressed="true">${l}</button>` : `<button type="button" onclick="openM('login')" aria-label="${l} (terkunci)">${ic('lock', 13)} ${l}</button>`).join('')}</div></div>`}
           ${duel() ? `<div class="gm-opt"><label>${isOnline() ? 'Nama kamu' : 'Nama pemain'}</label><div class="row" style="margin:0">
             ${(isOnline() || cpu() ? [0] : [0, 1]).map(p => `<input type="text" maxlength="14" value="${esc(G.pn[p])}" placeholder="Pemain ${p + 1}" oninput="setPName(${p},this.value)" aria-label="Nama pemain ${p + 1}">`).join('')}</div></div>` : ''}
           ${g.board ? seg('Jumlah babak', 'boards', OPT.boards, G.boards) : seg(isVs() ? 'Jumlah ronde (tiap pemain 1 soal per ronde)' : 'Jumlah ronde', 'rounds', isVs() ? OPT.rounds.filter(r => r[0]) : OPT.rounds, isVs() ? G.rounds || 5 : G.rounds)}
@@ -3354,7 +3426,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
           </div>
         </div>`).join('')}
       </div>
-      <p class="note" style="margin-top:12px">${S.user ? 'Pengaturan permainan muncul di dalam game setelah Anda memilihnya.' : 'Susun Kata Ayat bisa dimainkan tanpa masuk. Game lain terbuka setelah masuk.'}</p>
+      ${S.user ? '<p class="note" style="margin-top:12px">Pengaturan permainan muncul di dalam game setelah Anda memilihnya.</p>' : ''}
     </div>`;
 
   // ===== Mushaf Madinah (15 baris, 604 halaman). Sumber data: Quran.com API v4 =====
@@ -3867,6 +3939,14 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const t = TT[S.page] || TT.home;
     if (S.page === 'home') curDay();
 
+    // bilah bawah: empat menu utama + Menu; sisanya di lembar Menu (admin hanya punya empat menu)
+    const mainK = S.admin ? nav.map(n => n[0]) : S.user ? ['home', 'ibadah', 'tilawah', 'imsak'] : ['home', 'cal', 'doa', 'game'];
+    const barNav = nav.filter(n => mainK.includes(n[0])), moreNav = nav.filter(n => !mainK.includes(n[0]));
+    // lembar Menu dikelompokkan; menu di luar kelompok (halaman admin) ditaruh di akhir tanpa judul
+    const GRP = [['Waktu & ibadah', ['cal', 'imsak', 'ibadah', 'tilawah', 'hafalan']], ['Belajar', ['doa', 'kajian', 'game']], ['Jurnal', ['daily', 'jurnal', 'recap']]];
+    const sheetA = n => `<a class="${S.page === n[0] ? 'on' : ''}" onclick="go('${n[0]}')">${ic(n[2], 22)}<span>${n[1]}</span>${lockedP(n[0]) ? `<em class="lki">${ic('lock', 12)}</em>` : ''}</a>`;
+    const sheetHTML = GRP.map(([t, ks]) => { const it = moreNav.filter(n => ks.includes(n[0])); return it.length ? `<p class="nsh">${t}</p>${it.map(sheetA).join('')}` : ''; }).join('') + moreNav.filter(n => !GRP.some(g => g[1].includes(n[0]))).map(sheetA).join('');
+
     appEl.innerHTML = `
       ${IS_PREVIEW ? `<div class="bar2">${ic('flask-conical', 16)} <b>Mode Preview Aktif</b> · data hanya di memori browser <button class="btn s" onclick="quick(false)">Quick User</button><button class="btn s" onclick="quick(true)">Quick Admin</button></div>` : ''}
       ${S.pwa ? `<div class="bar2">Pasang aplikasi reLoad di layar utama <button class="btn" onclick="install()">Pasang</button><a class="lk" onclick="dismissPwa()">Nanti</a></div>` : ''}
@@ -3890,9 +3970,11 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
           ${(V[S.page] || V.home)()}
         </main>
       </div>
-      <nav class="bn drag-scroll" data-lenis-prevent>
-        ${nav.map(n => `<a class="${S.page === n[0] ? 'on' : ''}" data-p="${n[0]}" onclick="go('${n[0]}')">${ic(n[2], 20)}<span>${n[1]}</span>${lockedP(n[0]) ? `<em class="lki">${ic('lock', 12)}</em>` : ''}</a>`).join('')}
+      <nav class="bn" data-lenis-prevent>
+        ${barNav.map(n => `<a class="${S.page === n[0] ? 'on' : ''}" data-p="${n[0]}" onclick="go('${n[0]}')">${ic(n[2], 20)}<span>${n[1]}</span>${lockedP(n[0]) ? `<em class="lki">${ic('lock', 12)}</em>` : ''}</a>`).join('')}
+        ${moreNav.length ? `<a class="${moreNav.some(n => n[0] === S.page) ? 'on' : ''}" role="button" aria-haspopup="dialog" onclick="navMore(true)">${ic('layout-grid', 20)}<span>Menu</span></a>` : ''}
       </nav>
+      ${S.navMore && moreNav.length ? `<div class="nsheet" onclick="navMore(false)"><div class="nsheet-p" role="dialog" aria-label="Menu" onclick="event.stopPropagation()">${sheetHTML}</div></div>` : ''}
       ${modalH()}`;
 
     if (window.lucide) lucide.createIcons();
@@ -4189,7 +4271,9 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   }
 
   const A = {
+    navMore(v) { S.navMore = !!v; render(); },
     async go(p, back) {
+      S.navMore = false;
       if (lockedP(p)) {
         S.modal = 'login';
         return render();
@@ -5083,6 +5167,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       stopGameTimer();
       A.gameBack();
     }],
+    [S.navMore ? 1 : 0, () => A.navMore(false)],
     [!S.modal ? 0 : ['register', 'admin', 'forgot', 'contact'].includes(S.modal) ? 2 : 1, () => (S.modal === 'code' ? A.closeCode() : S.modal === 'issued' ? A.closeIssued() : A.openM(['register', 'admin', 'forgot', 'contact'].includes(S.modal) ? 'login' : null))],
     [S.page === 'admin' && S.adminTab && S.adminTab !== 'ringkasan' ? 1 : 0, () => A.admTab('ringkasan')],
     [S.page === 'kajian' && S.activeVid ? 1 : 0, () => A.playKajian(null)],
