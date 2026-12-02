@@ -612,6 +612,40 @@
       body.u-home .cd-timer{grid-column:1;grid-row:2;font-size:40px}
       body.u-home .cd-b{grid-column:1;grid-row:3}
     }
+/* unslop · mobile (<=800px). Tempel di akhir <style>, setelah blok @media (max-width:800px) terakhir. */
+@media (max-width:800px){
+  /* ritme 4px */
+  body.u-home .main{padding:16px 16px 108px}
+  body.u-home .hd{margin-bottom:16px}
+  body.u-home .pill{padding:12px 16px}
+  body.u-home .gm-thumb-body{padding:8px 12px}
+  body.u-home .hero h2,body.u-home .hd h1{text-wrap:balance}
+  /* teks >= 11px, target sentuh >= 36px */
+  body.u-home .bn a{font-size:11px;gap:4px;padding:8px 12px}
+  body.u-home .btn,body.u-home .dc,body.u-home .cal-mp,body.u-home .cpill,body.u-home .hd .chip{min-height:36px}
+  body.u-home .cal-mp,body.u-home .cpill{display:inline-flex;align-items:center}
+  /* label tabel dan slot: huruf biasa, tanpa tracking */
+  body.u-home th,body.u-home .slot-box small,body.u-home .gm-opt label{text-transform:none;letter-spacing:0}
+  body.u-home th{font-size:12px}
+  /* kalender: sel datar, label tanggal terbaca */
+  body.u-home .cal{gap:3px}
+  body.u-home .card:has(.cal){padding-left:12px;padding-right:12px}
+  body.u-home .cd{padding:8px 0 8px 4px;border-radius:12px;box-shadow:none}
+  body.u-home .cd.out{box-shadow:none}
+  body.u-home .cd.rm{background:var(--pl);box-shadow:none}
+  body.u-home .cd.eid{background:#E5A124;box-shadow:none}
+  body.u-home .cd small{font-size:11px;letter-spacing:0;text-overflow:clip}
+  body.u-home .cd .cdot{top:4px;right:4px}
+  /* keterangan: tag di kiri, tanggal dan nama bertumpuk, tidak lagi menabrak tepi */
+  body.u-home .cal-info-card{padding:16px}
+  body.u-home .cal-info-row{display:grid;grid-template-columns:64px 1fr;column-gap:12px;row-gap:0;align-items:start}
+  body.u-home .cal-info-row .cal-tag{grid-row:span 2;font-size:11px}
+  body.u-home .cal-info-date{min-width:0}
+}
+@media (max-width:380px){
+  body.u-home .card:has(.cal){padding-left:8px;padding-right:8px}
+  body.u-home .cal{gap:2px}
+}
   </style>
 </head>
 <body class="u-home">
@@ -1769,7 +1803,7 @@
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '1des-b';
+  const BUILD = '1des-c';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
