@@ -723,6 +723,7 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
   body.u-home .nsheet-p a.on{background:var(--pl);border-color:var(--p);color:var(--p)}
   body.u-home .nsheet-p a .lki{position:absolute;top:6px;right:8px}
 }
+      .btn.danger{background:#B3261E;border-color:#B3261E;color:#fff}
   </style>
 </head>
 <body class="u-home">
@@ -1883,6 +1884,145 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
       </div>`;
   };
 
+  // ===== Arsip PDF: halaman digambar di canvas (A4, 150 dpi) lalu disusun jadi PDF tanpa pustaka =====
+  const PW = 1240, PH = 1754, PM = 96, PC = { paper: '#FBFAF7', ink: '#1B1A17', mute: '#6B675E', line: '#E4E0D6', acc: '#B4501F', teal: '#2E7D78', gold: '#E5A124' };
+  const PF = "'Plus Jakarta Sans', system-ui, sans-serif", PS = "'Playfair Display', Georgia, serif";
+  function archivePages() {
+    const pages = [], D = days(), yr = S.set.hijri_year, who = S.user.full_name || S.user.username;
+    const dl = d => new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }), dn = d => D.indexOf(d) + 1;
+    const sum = (a, f) => a.reduce((n, r) => n + f(r), 0);
+    const tp = sum(S.til, r => +r.pages || 0), ay = ty => sum(S.haf.filter(r => r.type === ty), r => Math.max(0, r.ayat_to - r.ayat_from + 1));
+    const jr = S.jr.filter(j => j.mood || j.gratitude || j.reflection || j.note).sort((a, b) => a.day.localeCompare(b.day));
+    let c, x, y;
+    const page = () => { c = document.createElement('canvas'); c.width = PW; c.height = PH; x = c.getContext('2d'); x.fillStyle = PC.paper; x.fillRect(0, 0, PW, PH); pages.push(c); y = PM; };
+    const T = (t, px, py, w, s, col, al = 'left', f = PF) => { x.font = `${w} ${s}px ${f}`; x.fillStyle = col; x.textAlign = al; x.fillText(t, px, py); };
+    const need = h => { if (y + h > PH - PM - 30) { page(); return true; } return false; };
+    const section = (title, sub) => { page(); T(title, PM, y + 56, 600, 64, PC.ink, 'left', PS); x.fillStyle = PC.acc; x.fillRect(PM, y + 84, 96, 6); if (sub) T(sub, PM, y + 140, 500, 26, PC.mute); y += 190; };
+    const wrap = (t, w, s) => { x.font = `500 ${s}px ${PF}`; const out = []; String(t || '').split('\n').forEach(p => { let l = ''; p.split(/\s+/).filter(Boolean).forEach(wd => { const n = l ? l + ' ' + wd : wd; if (l && x.measureText(n).width > w) { out.push(l); l = wd; } else l = n; }); out.push(l); }); return out; };
+    const para = (t, s = 28, col = PC.ink, ind = 0) => wrap(t, PW - 2 * PM - ind, s).forEach(l => { need(s * 1.55); T(l, PM + ind, y + s, 500, s, col); y += s * 1.55; });
+    const empty = t => { T(t, PM, y + 30, 500, 28, PC.mute); y += 60; };
+    const fit = (t, w, s, wt) => { x.font = `${wt} ${s}px ${PF}`; if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+    const bars = (vals, color, label) => {
+      const top = Math.max(1, ...vals), cw = (PW - 2 * PM) / vals.length, H = 200;
+      need(H + 110);
+      T(label, PM, y + 28, 700, 26, PC.mute);
+      vals.forEach((v, i) => { const h = Math.max(4, v / top * H); x.fillStyle = typeof color === 'function' ? color(i) : color; x.beginPath(); x.roundRect(PM + i * cw + 3, y + 60 + H - h, cw - 6, h, 4); x.fill(); if (vals.length <= 31) T(String(i + 1), PM + i * cw + cw / 2, y + 60 + H + 28, 500, 15, PC.mute, 'center'); });
+      y += H + 120;
+    };
+
+    // sampul
+    page();
+    x.fillStyle = PC.acc; x.fillRect(0, 0, PW, PH);
+    T('reLoad', PM, 150, 600, 44, '#fff', 'left', PS);
+    T(`Ramadhan ${yr} H`, PM, 202, 500, 28, 'rgba(255,255,255,.8)');
+    T('Arsip', PM, 640, 600, 150, '#fff', 'left', PS);
+    T('Ramadhan', PM, 790, 600, 150, '#fff', 'left', PS);
+    T(fit(who, PW - 2 * PM, 54, 500), PM, 890, 500, 54, '#fff');
+    const st = [[`${overall('ibadah')}%`, 'Capaian ibadah'], [String(streakInfo().best), 'Runtutan terbaik (hari)'], [String(tp), 'Halaman tilawah'], [String(ay('ziyadah')), 'Ayat ziyadah'], [String(ay('murojaah')), 'Ayat muroja’ah'], [`${jr.length}`, `Hari jurnal terisi dari ${D.length}`]];
+    const bw = (PW - 2 * PM - 48) / 3;
+    st.forEach(([n, l], i) => { const bx = PM + (i % 3) * (bw + 24), by = 1010 + Math.floor(i / 3) * 234; x.fillStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.roundRect(bx, by, bw, 210, 24); x.fill(); T(n, bx + 28, by + 98, 600, 78, '#fff', 'left', PS); T(fit(l, bw - 56, 24, 500), bx + 28, by + 156, 500, 24, 'rgba(255,255,255,.85)'); });
+    T(`Dibuat di perangkatmu pada ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`, PM, PH - 96, 500, 24, 'rgba(255,255,255,.75)');
+
+    // ibadah: grid ceklis + persentase harian
+    const ib = its('ibadah');
+    section('Ibadah', `${D.length} hari · rata-rata ${overall('ibadah')}%`);
+    if (!ib.length) empty('Belum ada daftar ibadah.');
+    else {
+      const L = 300, cw = (PW - 2 * PM - L) / D.length, rh = 36;
+      const head = () => { D.forEach((d, i) => T(String(i + 1), PM + L + i * cw + cw / 2, y + 20, 600, 13, isUzur(d) ? PC.gold : PC.mute, 'center')); y += 34; };
+      head();
+      ib.forEach(it => {
+        if (need(rh + 8)) head();
+        T(fit(it.name, L - 20, 22, 600), PM, y + 25, 600, 22, PC.ink);
+        D.forEach((d, i) => {
+          x.beginPath(); x.roundRect(PM + L + i * cw + 2, y + 4, cw - 4, rh - 8, 5);
+          if (isDone(it.id, d)) { x.fillStyle = PC.teal; x.fill(); } else { x.strokeStyle = PC.line; x.lineWidth = 2; x.stroke(); }
+        });
+        y += rh;
+      });
+      y += 40;
+      bars(D.map(d => pct('ibadah', d)), i => (isUzur(D[i]) ? PC.gold : PC.acc), 'Persentase harian (kuning = hari uzur)');
+    }
+
+    // tilawah
+    section('Tilawah', `${tp} halaman · ${(tp / 604).toFixed(2)} khatam`);
+    bars(D.map(d => sum(S.til.filter(r => r.day === d), r => +r.pages || 0)), PC.teal, 'Halaman per hari');
+    const tn = S.til.filter(r => r.note || (r.mode === 'manual' && r.surah)).sort((a, b) => a.day.localeCompare(b.day));
+    if (!tn.length) empty('Belum ada catatan tilawah manual.');
+    tn.forEach(r => { need(80); T(`Hari ${dn(r.day)} · ${dl(r.day)}${r.surah ? ' · ' + r.surah : ''} · ${+r.pages || 0} hal`, PM, y + 28, 700, 26, PC.acc); y += 42; if (r.note) para(r.note, 26, PC.ink, 0); y += 14; });
+
+    // hafalan
+    section('Hafalan', `Ziyadah ${ay('ziyadah')} ayat · muroja’ah ${ay('murojaah')} ayat`);
+    const hf = [...S.haf].sort((a, b) => a.day.localeCompare(b.day));
+    if (!hf.length) empty('Belum ada catatan hafalan.');
+    hf.forEach(r => {
+      need(52);
+      T(`Hari ${dn(r.day)}`, PM, y + 28, 700, 26, PC.ink); T(dl(r.day), PM + 140, y + 28, 500, 26, PC.mute);
+      T(r.type === 'ziyadah' ? 'Ziyadah' : 'Muroja’ah', PM + 300, y + 28, 700, 26, r.type === 'ziyadah' ? PC.acc : PC.teal);
+      T(fit(`${r.surah} · ayat ${r.ayat_from}–${r.ayat_to}${r.quality ? ' · ' + r.quality : ''}`, PW - 2 * PM - 480, 26, 500), PM + 480, y + 28, 500, 26, PC.ink);
+      x.fillStyle = PC.line; x.fillRect(PM, y + 44, PW - 2 * PM, 1); y += 52;
+    });
+
+    // jurnaling
+    section('Jurnal', `${jr.length} hari terisi`);
+    if (!jr.length) empty('Belum ada isi jurnal.');
+    jr.forEach(j => {
+      need(150);
+      T(`Hari ${dn(j.day)} · ${dl(j.day)}`, PM, y + 32, 700, 32, PC.acc);
+      if (j.mood) T(fit(j.mood, 320, 26, 600), PW - PM, y + 32, 600, 26, PC.mute, 'right');
+      y += 56;
+      [['Syukur', j.gratitude], ['Refleksi', j.reflection], ['Catatan', j.note]].forEach(([lb, tx]) => { if (!tx) return; need(80); T(lb, PM, y + 22, 700, 22, PC.mute); y += 34; para(tx, 28); y += 8; });
+      need(40); x.fillStyle = PC.line; x.fillRect(PM, y + 8, PW - 2 * PM, 1); y += 40;
+    });
+
+    // daily jurnal
+    const dly = its('daily'), dd = D.filter(d => dly.some(i => isDone(i.id, d)));
+    if (dd.length) {
+      section('Daily Jurnal', `${dd.length} hari ada catatan`);
+      dd.forEach(d => { const L = dly.filter(i => isDone(i.id, d)); need(90); T(`Hari ${dn(d)} · ${dl(d)} · ${L.length}/${dly.length}`, PM, y + 28, 700, 26, PC.acc); y += 42; para(L.map(i => i.name).join(', '), 26, PC.ink); y += 14; });
+    }
+
+    // agenda
+    const ag = Object.entries(agAll()).filter(([, l]) => Array.isArray(l) && l.length).sort((a, b) => a[0].localeCompare(b[0]));
+    if (ag.length) {
+      section('Agenda', `${ag.length} tanggal berjadwal`);
+      ag.forEach(([d, l]) => { need(80); T(new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }), PM, y + 28, 700, 26, PC.acc); y += 42; l.forEach(e => para(`${e.t ? e.t + '  ' : ''}${e.x || ''}`, 26)); y += 14; });
+    }
+
+    // kaki halaman
+    pages.forEach((p, i) => {
+      if (!i) return;
+      x = p.getContext('2d');
+      T(`reLoad · Ramadhan ${yr} H · ${fit(who, 480, 20, 500)}`, PM, PH - 52, 500, 20, PC.mute);
+      T(`${i + 1} / ${pages.length}`, PW - PM, PH - 52, 500, 20, PC.mute, 'right');
+    });
+    return pages;
+  }
+  // penulis PDF minimal: tiap halaman = satu gambar JPEG A4
+  function pdfFromJpegs(pgs) {
+    const enc = new TextEncoder(), chunks = [], off = [], n = pgs.length, W = 595.28, H = 841.89;
+    let len = 0;
+    const add = b => { const u = typeof b === 'string' ? enc.encode(b) : b; chunks.push(u); len += u.length; };
+    const obj = (i, body) => { off[i] = len; add(`${i} 0 obj\n${body}\nendobj\n`); };
+    add('%PDF-1.4\n');
+    obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+    obj(2, `<</Type/Pages/Count ${n}/Kids[${pgs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`);
+    pgs.forEach((p, i) => {
+      const pg = 3 + i * 3, ct = pg + 1, im = pg + 2, cs = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+      obj(pg, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 ${im} 0 R>>>>/Contents ${ct} 0 R>>`);
+      obj(ct, `<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+      off[im] = len;
+      add(`${im} 0 obj\n<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.data.length}>>\nstream\n`);
+      add(p.data);
+      add('\nendstream\nendobj\n');
+    });
+    const total = 3 + n * 3, xr = len;
+    add(`xref\n0 ${total}\n0000000000 65535 f \n`);
+    for (let i = 1; i < total; i++) add(String(off[i]).padStart(10, '0') + ' 00000 n \n');
+    add(`trailer\n<</Size ${total}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
   V.recap = () => {
     const ibPct = overall('ibadah'), dlPct = overall('daily');
     const totalTilawahPages = S.til.reduce((sum, r) => sum + (+r.pages || 0), 0);
@@ -1923,7 +2063,7 @@ body.u-home .dh-f small{color:var(--m);font-size:12.5px}
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '2des-i';
+  const BUILD = '3des-a';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -3941,7 +4081,18 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     if (m === 'account' && S.user) {
       return box('user', esc(S.user.full_name || S.user.username), 'Kode pemulihan dipakai untuk mengganti kata sandi bila lupa. Membuat kode baru membatalkan kode lama.', `
             <button class="btn w" onclick="newCode()">Buat kode pemulihan baru ${ic('shield', 17)}</button>
+            ${S.admin ? '' : `<button class="btn s w" onclick="exportPdf()">${ic('file-down', 17)} Unduh arsip PDF</button>
+            <div class="row" style="justify-content:center;gap:18px"><a class="lk" onclick="openM('wipe')">Kosongkan data saya</a><a class="lk" onclick="openM('delacc')">Hapus akun</a></div>`}
             <a class="lk c" onclick="openM(null)">Tutup</a>`);
+    }
+    if ((m === 'wipe' || m === 'delacc') && S.user) {
+      const all = m === 'delacc';
+      return box('trash-2', all ? 'Hapus akun permanen' : 'Kosongkan data saya', all ? 'Akun, username, dan semua catatanmu dihapus dari database dan tidak bisa dikembalikan. Unduh arsip PDF dulu bila ingin menyimpannya.' : 'Ceklis ibadah, tilawah, hafalan, jurnal, agenda, dan pengaturanmu dihapus. Akun tetap ada. Tidak bisa dikembalikan; unduh arsip PDF dulu bila perlu.', `
+            <button class="btn s w" onclick="exportPdf()">${ic('file-down', 17)} Unduh arsip PDF dulu</button>
+            <label>Masukkan password untuk konfirmasi</label>
+            <div class="in"><span>${ic('lock', 17)}</span><input id="dp" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();doWipe(${all})}"></div>
+            <button class="btn danger w" onclick="doWipe(${all})">${all ? 'Hapus akun dan semua data' : 'Kosongkan data'} ${ic('trash-2', 17)}</button>
+            <a class="lk c" onclick="openM('account')">Batal</a>`);
     }
     const reg = m === 'register', adm = m === 'admin';
     return `
@@ -4730,6 +4881,45 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       S.recCode = '';
       S.modal = S.user ? null : 'login';
       render();
+    },
+    async exportPdf() {
+      if (!S.user || S.admin) return msg('Arsip hanya untuk akun peserta');
+      if (S.pdfBusy) return;
+      S.pdfBusy = true;
+      msg('Menyiapkan arsip PDF…');
+      try {
+        await Promise.all(['600 40px "Playfair Display"', '500 24px "Plus Jakarta Sans"', '700 24px "Plus Jakarta Sans"'].map(f => document.fonts.load(f).catch(() => {})));
+        const pgs = archivePages().map(c => { const b = atob(c.toDataURL('image/jpeg', .85).split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return { w: c.width, h: c.height, data: u }; });
+        const blob = pdfFromJpegs(pgs), file = new File([blob], `reLoad-arsip-ramadhan-${S.set.hijri_year}.pdf`, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'Arsip Ramadhan reLoad' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        msg('Arsip PDF diunduh. Bila tidak muncul, buka reLoad di Chrome atau Safari.');
+      } catch (e) { msg('Gagal membuat arsip: ' + (e.message || e)); } finally { S.pdfBusy = false; }
+    },
+    async doWipe(all) {
+      const pw = ($('#dp') || {}).value || '';
+      if (!pw) return msg('Masukkan password untuk konfirmasi');
+      if (S.delBusy) return;
+      S.delBusy = true;
+      try {
+        const uid = String(S.user.id);
+        if (IS_PREVIEW) {
+          ['checks', 'tilawah_log', 'hafalan_log', 'journal', 'items', 'prefs'].forEach(t => { mem[t] = (mem[t] || []).filter(r => String(r.user_id) !== uid); });
+          if (all) mem.users = mem.users.filter(u => String(u.id) !== uid);
+        } else {
+          const { error } = await sb.rpc(all ? 'rl_delete_account' : 'rl_delete_my_data', { p_password: pw });
+          if (error) throw new Error(/salah/i.test(error.message) ? 'Password salah' : error.message);
+        }
+        ['rl_mark_', 'rl_agenda_', 'rl_uzur_'].forEach(k => { try { localStorage.removeItem(k + uid); } catch (e) {} });
+        if (all) { await A.logout(); msg('Akun dan semua datanya sudah dihapus'); }
+        else { S.modal = null; await loadData(); render(); msg('Semua data catatanmu dikosongkan'); }
+      } catch (e) { msg(e.message || 'Gagal menghapus'); } finally { S.delBusy = false; }
     },
     async logout() {
       if (!IS_PREVIEW) {
