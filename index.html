@@ -93,6 +93,8 @@
     .adm-st{background:var(--input-g);border:1px solid var(--bd);border-radius:18px;padding:14px;display:grid;gap:2px}
     .adm-st span{color:var(--p)}.adm-st b{font-size:26px;color:var(--h);font-weight:800}.adm-st small{color:var(--m);font-size:12px}
     .adm-bars{display:flex;align-items:flex-end;gap:4px;height:72px;margin-top:10px}.adm-bars i{flex:1;background:var(--p);opacity:.75;border-radius:4px 4px 0 0;min-height:3px}
+    .adm-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center}.adm-wk>div{display:grid;gap:4px}.adm-wk b{color:var(--h);font-size:13px}.adm-wk span{display:flex;align-items:flex-end;height:64px}.adm-wk i{width:100%;background:var(--pf);border-radius:4px 4px 0 0}.adm-wk small{color:var(--m);font-size:11px}
+    .main .tap .btn,.main .btn.tap{min-height:44px}
     .as-row{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
     .as-row img{width:56px;height:56px;object-fit:cover;border-radius:12px;border:1px solid var(--bd);background:var(--input-g)}
     .as-row label{flex:1;min-width:120px;font-weight:600;color:var(--h)}
@@ -1398,6 +1400,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
     const mk = getMark(), mkText = mk && SURAH_LIST[mk.s - 1] ? `QS. ${SURAH_LIST[mk.s - 1][1]} ayat ${mk.a} · hal. ${mk.p}` : `Mulai dari halaman ${fb}`;
     const jd = S.jr.find(x => x.day === d), filled = !!(jd && (jd.mood || jd.gratitude || jd.reflection || jd.note));
     const ce = t > s.ramadan_end ? s.ramadan_end : t, wk = Array.from({ length: 7 }, (_, k) => addD(ce, k - 6)), si = streakInfo();
+    const blk = me && tilBlocked(t); // haid/nifas + batasan aktif
     const showCs = me && t >= s.ramadan_start && its('ibadah').length > 0;
     const prog = (n, m) => Math.min(100, Math.round(n / m * 100));
     // jadwal waktu salat hari ini (kota pengguna, atau kota bawaan untuk tamu) dan satu doa yang berganti tiap hari
@@ -1453,12 +1456,15 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
         </div>` : ''}
       ${S.admin ? admCard : ''}${gl ? jw : ''}
       ${me ? `<div class="pill" onclick="go('ibadah')">
-        <span>Ibadah hari ini: ${pct('ibadah', curDay())}% · lanjutkan ceklis</span>
+        <span>${isUzur(t) ? 'Hari uzur · lihat amalan yang dianjurkan' : `Ibadah hari ini: ${pct('ibadah', curDay())}% · lanjutkan ceklis`}</span>
         <button class="sendb">${ic('arrow-right', 20)}</button>
       </div>` : ''}
       ${me ? `
         <div class="card td-card">
-          <div class="td-row">
+          ${blk ? `<div class="td-row">
+            <div><b>Tilawah ditangguhkan</b><small>Haid/nifas. Dzikir dan doa tetap dianjurkan.</small></div>
+            <button class="btn s tap" onclick="go('tilawah')">Lihat amalan</button>
+          </div>` : `<div class="td-row">
             <div><b>Lanjutkan membaca</b><small>${esc(mkText)}</small></div>
             <button class="btn" onclick="openMushaf(0,${fb})">${ic('book-open', 14)} Lanjut</button>
           </div>
@@ -1466,7 +1472,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
             <div><b>Tilawah hari ini</b><small>${tp} dari ${tgt} halaman</small></div>
             <button class="btn s" onclick="go('tilawah')">Catat</button>
             <div class="bar"><i style="width:${prog(tp, tgt)}%"></i></div>
-          </div>
+          </div>`}
           <div class="td-row">
             <div><b>Ziyadah hari ini</b><small>${zi} dari ${hz} ayat${mu ? ` · muroja’ah ${mu} ayat` : ''}</small></div>
             <button class="btn s" onclick="go('hafalan')">Catat</button>
@@ -2163,7 +2169,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '3des-f';
+  const BUILD = '4des-a';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -2187,6 +2193,24 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
       + (tab === 'konten' ? V.adminContent() : tab === 'setelan' ? adminSet() : adminDash());
   };
   const SEC_KIND = { kode_diterbitkan: 'Kode pemulihan diterbitkan', sandi_direset: 'Sandi diatur ulang' };
+  function admTodo() {
+    const t = today(), nw = (S.rreq || []).filter(r => r.status === 'baru').length, L = [];
+    const act = (fn, label) => `<button class="btn s" onclick="${fn}">${label}</button>`;
+    if (nw) L.push([`${nw} permintaan kode pemulihan baru`, act("go('users')", 'Buka daftar')]);
+    if (!annSort(S.anns || []).length) L.push(['Tidak ada pengumuman aktif', act("admGo('pengumuman')", 'Tulis')]);
+    if (!(S.years || []).some(y => y.ramadan_end >= t) && !(S.set.ramadan_end >= t)) L.push(['Tanggal Ramadhan berikutnya belum diisi', act("admGo('tanggal')", 'Isi tanggal')]);
+    if (S.usersOld) L.push(['Daftar user memakai cara lama: jalankan supabase-akun.sql', '']);
+    if (S.rreqOff) L.push(['Permintaan kode belum aktif: jalankan supabase-pemulihan.sql', '']);
+    return `<div class="card tap"><b>${ic('list-checks', 17)} Perlu tindakan</b>${L.length ? L.map(([x, b]) => `<div class="it"><span>${x}</span>${b}</div>`).join('') : '<p class="em">Tidak ada yang perlu ditindak.</p>'}</div>`;
+  }
+  function admWeek() {
+    const W = S.stat, head = `<div class="card tap"><b>${ic('activity', 17)} Peserta yang mencatat, 7 hari</b><p class="note" style="text-align:left">Jumlah peserta yang punya ceklis, tilawah, hafalan, atau jurnal untuk tanggal itu. Isi catatan tidak ditampilkan.</p>`;
+    if (W === undefined) return head + '<p class="em" role="status">Memuat…</p></div>';
+    if (W === null) return head + `<p class="em" role="alert">Data tidak dapat dimuat. Pastikan 016-statistik-admin.sql sudah dijalankan.</p><div class="row"><button class="btn s" onclick="reloadStats()">Coba lagi</button></div></div>`;
+    if (!W.some(r => r.peserta)) return head + '<p class="em">Belum ada catatan dalam 7 hari terakhir.</p></div>';
+    const mx = Math.max(...W.map(r => r.peserta));
+    return head + `<div class="adm-wk">${W.map(r => `<div><b>${r.peserta}</b><span><i style="height:${r.peserta / mx * 100}%"></i></span><small>${new Date(r.day + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short' })}</small></div>`).join('')}</div></div>`;
+  }
   function adminDash() {
     const U = S.users || [], now = Date.now(), age = u => u.seen ? now - u.seen : Infinity;
     const tile = (n, l, i) => `<div class="adm-st"><span>${ic(i, 18)}</span><b>${n}</b><small>${l}</small></div>`;
@@ -2200,7 +2224,11 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
         ${tile(U.length, 'Peserta', 'users')}${tile(U.filter(u => u.online).length, 'Online sekarang', 'activity')}${tile(U.filter(u => age(u) < 864e5).length, 'Aktif 24 jam', 'clock')}${tile(U.filter(u => u.active === false).length, 'Nonaktif', 'user-x')}
         ${tile((S.anns || []).filter(a => a.active).length, 'Pengumuman aktif', 'megaphone')}${tile((S.doas || []).length, 'Doa buatan', 'heart')}${tile((S.vids || []).length, 'Video kajian', 'play-circle')}${tile((S.tpls || []).length, 'Template', 'layout-template')}
       </div>
-      ${(S.rreq || []).some(r => r.status === 'baru') ? `<div class="card"><b>${ic('key-round', 17)} ${(S.rreq || []).filter(r => r.status === 'baru').length} permintaan kode pemulihan baru</b><div class="row"><button class="btn s" onclick="go('users')">${ic('users', 15)} Buka Kelola user</button></div></div>` : ''}
+      ${admTodo()}
+      <div class="card tap"><b>${ic('zap', 17)} Pintasan</b>
+        <div class="row">${[['pengumuman', 'Tulis pengumuman'], ['video', 'Tambah video'], ['doa', 'Tambah doa'], ['soal', 'Kelola soal']].map(([k, l]) => `<button class="btn s" onclick="admGo('${k}')">${l}</button>`).join('')}</div>
+      </div>
+      ${admWeek()}
       <div class="card"><b>${ic('trending-up', 17)} Pendaftar 14 hari terakhir</b><div class="adm-bars">${bars.map(v => `<i style="height:${Math.max(4, v / mx * 100)}%" title="${v}"></i>`).join('')}</div></div>
       <div class="card"><b>${ic('user-plus', 17)} Pendaftar terbaru</b>
         ${recent.length ? recent.map(u => `<div class="it"><span>${esc(u.full_name || u.username)} <small>@${esc(u.username)}</small></span><small>${ago(u.created_at)}</small></div>`).join('') : '<p class="em">Belum ada peserta.</p>'}
@@ -4377,7 +4405,9 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const barNav = nav.filter(n => mainK.includes(n[0])), moreNav = nav.filter(n => !mainK.includes(n[0]));
     // lembar Menu dikelompokkan; menu di luar kelompok (halaman admin) ditaruh di akhir tanpa judul
     const GRP = [['Waktu & ibadah', ['cal', 'imsak', 'ibadah', 'tilawah', 'hafalan']], ['Belajar', ['doa', 'kajian', 'game']], ['Jurnal', ['daily', 'jurnal', 'recap']]];
-    const sheetA = n => `<a class="${S.page === n[0] ? 'on' : ''}" onclick="go('${n[0]}')">${ic(n[2], 22)}<span>${n[1]}</span>${lockedP(n[0]) ? `<em class="lki">${ic('lock', 12)}</em>` : ''}</a>`;
+    const blkNow = !!(S.user && !S.admin && tilBlocked(today()));
+    const navMark = (p, z) => lockedP(p) ? `<em class="lki">${ic('lock', z)}</em>` : p === 'tilawah' && blkNow ? `<em class="lki" role="img" aria-label="ditangguhkan hari ini" title="Ditangguhkan hari ini">${ic('pause', z)}</em>` : '';
+    const sheetA = n => `<a class="${S.page === n[0] ? 'on' : ''}" onclick="go('${n[0]}')">${ic(n[2], 22)}<span>${n[1]}</span>${navMark(n[0], 12)}</a>`;
     const sheetHTML = GRP.map(([t, ks]) => { const it = moreNav.filter(n => ks.includes(n[0])); return it.length ? `<p class="nsh">${t}</p>${it.map(sheetA).join('')}` : ''; }).join('') + moreNav.filter(n => !GRP.some(g => g[1].includes(n[0]))).map(sheetA).join('');
 
     appEl.innerHTML = `
@@ -4390,7 +4420,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
             <div class="lg">${logoHTML()}</div>
             <div><b>reLoad</b><small>Ramadhan Jurnal</small></div>
           </div>
-          ${nav.map(n => `<a class="nv ${S.page === n[0] ? 'on' : ''}" data-p="${n[0]}" onclick="go('${n[0]}')">${ic(n[2], 19)}<span>${n[1]}</span>${lockedP(n[0]) ? `<em class="lki">${ic('lock', 14)}</em>` : ''}</a>`).join('')}
+          ${nav.map(n => `<a class="nv ${S.page === n[0] ? 'on' : ''}" data-p="${n[0]}" onclick="go('${n[0]}')">${ic(n[2], 19)}<span>${n[1]}</span>${navMark(n[0], 14)}</a>`).join('')}
         </aside>
         <main class="main ${animatePage === true ? 'page-enter' : ''}">
           <header class="hd">
@@ -4404,7 +4434,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         </main>
       </div>
       <nav class="bn" data-lenis-prevent>
-        ${barNav.map(n => `<a class="${S.page === n[0] ? 'on' : ''}" data-p="${n[0]}" onclick="go('${n[0]}')">${ic(n[2], 20)}<span>${n[1]}</span>${lockedP(n[0]) ? `<em class="lki">${ic('lock', 12)}</em>` : ''}</a>`).join('')}
+        ${barNav.map(n => `<a class="${S.page === n[0] ? 'on' : ''}" data-p="${n[0]}" onclick="go('${n[0]}')">${ic(n[2], 20)}<span>${n[1]}</span>${navMark(n[0], 12)}</a>`).join('')}
         ${moreNav.length ? `<a class="${moreNav.some(n => n[0] === S.page) ? 'on' : ''}" role="button" aria-haspopup="dialog" onclick="navMore(true)">${ic('layout-grid', 20)}<span>Menu</span></a>` : ''}
       </nav>
       ${S.navMore && moreNav.length ? `<div class="nsheet" onclick="navMore(false)"><div class="nsheet-p" role="dialog" aria-label="Menu" onclick="event.stopPropagation()">${sheetHTML}</div></div>` : ''}
@@ -4497,7 +4527,18 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const { data, error } = await sb.rpc('rl_admin_events');
     S.sec = error ? [] : data;
   }
+  async function loadStats() {
+    if (!S.admin) return;
+    if (IS_PREVIEW) {
+      const rows = ['checks', 'tilawah_log', 'hafalan_log', 'journal'].flatMap(k => mem[k]);
+      S.stat = Array.from({ length: 7 }, (_, i) => { const day = addD(today(), i - 6); return { day, peserta: new Set(rows.filter(r => r.day === day).map(r => r.user_id)).size }; });
+      return;
+    }
+    const { data, error } = await sb.rpc('rl_admin_stats');
+    S.stat = error ? null : data;
+  }
   async function loadUsers() {
+    await loadStats().catch(() => { S.stat = null; });
     await loadReqs().catch(() => { S.rreq = []; });
     await loadSec().catch(() => { S.sec = []; });
     if (!IS_PREVIEW) {
@@ -5240,6 +5281,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     },
     admTab(k) { S.adminTab = k; render(); },
     admSec(k) { S.admSec = k; render(); },
+    admGo(k) { S.adminTab = 'konten'; S.admSec = k; render(); },
+    async reloadStats() { S.stat = undefined; render(); await loadStats().catch(() => { S.stat = null; }); render(); },
     ghSave() {
       const o = ghCfg(), t = $('#gh-t').value.trim();
       localStorage.setItem('rl_gh', JSON.stringify({ repo: $('#gh-r').value.trim(), branch: $('#gh-b').value.trim() || 'main', token: t || o.token || '' }));
