@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <script>if (!location.pathname.endsWith('/') && !/\.\w+$/.test(location.pathname)) document.write('<base href="' + location.pathname + '/">'); // /reload tanpa garis miring: jalur relatif (config.json, ikon, sw.js) tetap benar</script>
+  <script>if (!location.pathname.endsWith('/') && !/\.\w+$/.test(location.pathname)) { var b = document.createElement('base'); b.href = location.pathname + '/'; document.head.insertBefore(b, document.head.firstChild); } // /reload tanpa garis miring: jalur relatif (config.json, ikon, sw.js) tetap benar</script>
   <title>reLoad - Ramadhan Jurnal</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -630,7 +630,8 @@
   body.u-home .hero h2,body.u-home .hd h1{text-wrap:balance}
   /* teks >= 11px, target sentuh >= 36px */
   body.u-home .bn a{font-size:11px;gap:4px;padding:8px 12px}
-  body.u-home .btn,body.u-home .dc,body.u-home .cal-mp,body.u-home .cpill,body.u-home .hd .chip{min-height:36px}
+  body.u-home .btn{min-height:44px}
+  body.u-home .dc,body.u-home .cal-mp,body.u-home .cpill,body.u-home .hd .chip{min-height:36px}
   body.u-home .cal-mp,body.u-home .cpill{display:inline-flex;align-items:center}
   /* label tabel dan slot: huruf biasa, tanpa tracking */
   body.u-home .slot-box small,body.u-home .gm-opt label{text-transform:none;letter-spacing:0}
@@ -752,6 +753,10 @@ body.u-home .cs-t i.ok{background:var(--pf)}
 body.u-home .lg{background:var(--pf)}
 body.u-home .cd.rm{background:var(--pl);border-color:transparent}
 body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:var(--h)}
+      .btn.s{min-height:44px}
+    @media (pointer:coarse){.btn{min-height:44px}}
+    a[role=button]:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+    .nv:focus-visible{outline:2px solid var(--p);outline-offset:-2px}
   </style>
 </head>
 <body class="u-home">
@@ -765,6 +770,10 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
   try { Object.keys(localStorage).filter(k => k.startsWith('rj_')).forEach(k => { const n = 'rl_' + k.slice(3); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); }); } catch (e) {}
 
   // KONFIGURASI APLIKASI
+  // aksesibilitas: <a onclick> tanpa href (menu, tautan modal) dapat difokus dengan Tab dan dijalankan dengan Enter/Spasi
+  const a11yLinks = () => document.querySelectorAll('a[onclick]:not([href]):not([tabindex])').forEach(a => { a.tabIndex = 0; a.setAttribute('role', 'button'); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('a[role=button]:not([href])')) { e.preventDefault(); e.target.click(); } });
+  new MutationObserver(() => requestAnimationFrame(a11yLinks)).observe(document.body || document.documentElement, { childList: true, subtree: true });
   const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & data dummy hilang dan terhubung 100% ke Supabase
   const SUPABASE_URL = "https://qaogqkltcgjaycazmlym.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_xBZJe9R_-R4SdqlpycO4Qw_nA6V3lYc";
@@ -2169,7 +2178,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '4des-a';
+  const BUILD = '4des-b';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -4917,6 +4926,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       } else {
         const { data, error } = await sb.rpc('login_user', { p_username: u, p_password: p });
         if (error) throw error;
+        if (data && data.error) throw new Error(data.error); // salah/terkunci: server mengembalikan pesan sebagai data (agar percobaan tercatat)
         TOKEN = data.token;
         S.admin = false;
         S.user = data.user;
@@ -4950,6 +4960,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       let { data, error } = await sb.rpc('rl_reset_any', args); // kode pribadi atau kode kiriman admin
       if (error && error.code === 'PGRST202') ({ data, error } = await sb.rpc('rl_reset_password', args));
       if (error) throw error.code === 'PGRST202' ? new Error('Fitur belum aktif, hubungi admin') : /admin/i.test(error.message || '') ? new Error('Server belum diperbarui: jalankan supabase-pemulihan.sql di Supabase') : error;
+      if (typeof data === 'string' && data.startsWith('!')) throw new Error(data.slice(1));
       if (data) { // kode pribadi baru
         S.recCode = data;
         S.modal = 'code';
