@@ -953,9 +953,9 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
   const isDone = (id, d) => S.checks.find(c => same(c.item_id, id) && c.day === d);
   const getUzurDays = () => Array.isArray(S.prefs.uzur_days) ? S.prefs.uzur_days : [];
   const isUzur = d => getUzurDays().includes(d);
-  // jenis uzur + pengaturan disimpan di prefs.uzur_cfg = { haid: [tanggal], bebas: bool, amal: { tanggal: [amalan] } }
+  // mode uzur = HANYA haid/nifas. prefs.uzur_days = tanggal haid/nifas; prefs.uzur_cfg = { bebas: bool, amal: { tanggal: [amalan] } } (daftar `haid` lama diabaikan)
   const ucfg = () => (S.prefs.uzur_cfg && typeof S.prefs.uzur_cfg === 'object' ? S.prefs.uzur_cfg : {});
-  const isHaid = d => isUzur(d) && (ucfg().haid || []).includes(d);
+  const isHaid = d => isUzur(d); // semua hari uzur adalah haid/nifas (data lama berjenis "lainnya" otomatis ikut)
   const tilBlocked = d => isHaid(d) && !ucfg().bebas; // batasan tilawah/mushaf (mazhab Syafi'i) pada hari haid/nifas
   const UZUR_AMAL = ['Sedekah / infak', 'Dzikir pagi dan petang', 'Istighfar', 'Shalawat', 'Berdoa (doa pilihan dan hajat)', 'Menyimak murottal atau kajian', 'Membaca terjemah, tafsir, atau buku keislaman', 'Memberi takjil / makanan berbuka', 'Silaturahmi dan berbuat baik kepada keluarga'];
   const uzurAmal = () => { const L = [...new Set(S.tpls.filter(t => t.kind === 'uzur').flatMap(t => t.items || []))]; return L.length ? L : UZUR_AMAL; };
@@ -967,30 +967,29 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
     await A.savePref({ uzur_cfg: c, ...extra });
   }
   function uzurBox(d) {
-    const uz = isUzur(d), hd = isHaid(d);
+    const uz = isUzur(d);
     return `
       <div class="uzur-bar">
         <div style="display:flex;align-items:center;gap:9px">
           ${ic('heart-handshake', 18)}
           <div>
-            <b style="font-size:13.5px;display:block">Mode Uzur Syar'i</b>
-            <small style="color:var(--b)">${uz ? 'Hari ini ditandai uzur & otomatis tercatat di daftar Qadha puasa.' : 'Aktifkan saat berhalangan; grafik tetap terjaga.'}</small>
+            <b style="font-size:13.5px;display:block">Mode Haid / Nifas</b>
+            <small style="color:var(--b)">${uz ? 'Ibadah dan tilawah menyesuaikan otomatis; hari ini tercatat di daftar Qadha puasa.' : 'Aktifkan saat haid atau nifas; ibadah dan tilawah menyesuaikan otomatis.'}</small>
           </div>
         </div>
-        <label class="ck"><input type="checkbox" ${uz ? 'checked' : ''} onchange="togUzur('${d}')"> Uzur hari ini</label>
+        <label class="ck"><input type="checkbox" ${uz ? 'checked' : ''} onchange="togUzur('${d}')"> Haid/nifas hari ini</label>
         ${uz ? `<div class="uz-x">
-          <select onchange="setUzurJenis('${d}',this.value)" aria-label="Jenis uzur"><option value="haid" ${hd ? 'selected' : ''}>Haid / nifas</option><option value="lain" ${hd ? '' : 'selected'}>Sakit, safar, atau lainnya</option></select>
-          ${hd ? `<label class="ck"><input type="checkbox" ${ucfg().bebas ? '' : 'checked'} onchange="setUzurBatas(this.checked)"> Terapkan batasan mazhab Syafi'i (tilawah &amp; mushaf)</label>` : ''}
+          <label class="ck"><input type="checkbox" ${ucfg().bebas ? '' : 'checked'} onchange="setUzurBatas(this.checked)"> Terapkan batasan mazhab Syafi'i (tilawah &amp; mushaf)</label>
         </div>
-        ${hd ? '<small class="uz-n">Pembatasan hanya pada hari haid/nifas. Sesuaikan dengan pegangan Anda dan tanyakan ke ustadz bila ragu.</small>' : ''}` : ''}
+        <small class="uz-n">Sesuaikan dengan pegangan Anda dan tanyakan ke ustadz bila ragu.</small>` : ''}
       </div>`;
   }
   function uzurAmalCard(d) {
     const L = uzurAmal(), got = (ucfg().amal || {})[d] || [], n = L.filter(x => got.includes(x)).length;
     return `
       <div class="card">
-        <div class="row"><b style="margin:0">${ic('heart', 17)} Amalan saat uzur</b><span class="chip" style="font-size:11px;padding:3px 9px">${n}/${L.length}</span></div>
-        <p style="font-size:13px;margin:6px 0 8px">Amalan yang tetap dianjurkan. Sifatnya bonus: persentase hari uzur tidak berubah.</p>
+        <div class="row"><b style="margin:0">${ic('heart', 17)} Amalan saat haid/nifas</b><span class="chip" style="font-size:11px;padding:3px 9px">${n}/${L.length}</span></div>
+        <p style="font-size:13px;margin:6px 0 8px">Amalan yang tetap dianjurkan. Sifatnya bonus: persentase hari haid/nifas tidak berubah.</p>
         ${L.map((x, i) => `<label class="it"><input type="checkbox" ${got.includes(x) ? 'checked' : ''} onchange="togAmal('${d}',${i})"><span>${esc(x)}</span></label>`).join('')}
       </div>`;
   }
@@ -1030,7 +1029,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
       <div class="card">
         <b>${ic('flame', 17)} Streak & Lencana</b>
         <p style="margin-bottom:10px"><b style="color:var(--p);font-size:20px">${cur}</b> hari beruntun (ibadah ≥70%) · terbaik ${best} hari${now != null ? `<br>Hari ini <b>${now}%</b>${now >= 70 ? ' · streak aman ✓' : ' · capai 70% agar streak bertambah'}` : ''}${week != null ? `<br>Minggu ini rata-rata <b>${week}%</b>${delta}` : ''}</p>
-        <p class="note" style="text-align:left;margin:0 0 10px">Sehari dihitung bila ceklis ibadah ≥70%. Hari uzur dilewati: tidak menambah dan tidak memutus.</p>
+        <p class="note" style="text-align:left;margin:0 0 10px">Sehari dihitung bila ceklis ibadah ≥70%. Hari haid/nifas dilewati: tidak menambah dan tidak memutus.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           ${B.map(([i, n, ok]) => `<span class="chip" style="font-size:12px;${ok ? '' : 'opacity:.4'}">${ic(i, 14)} ${n}</span>`).join('')}
         </div>
@@ -1178,10 +1177,10 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
       ${k === 'ibadah' ? uzurBox(d) + (uz ? uzurAmalCard(d) : '') : ''}
       <div class="card">
         <div class="row">
-          <b style="margin:0">Hari ke-${days().indexOf(d) + 1} · ${uz ? 'Uzur Syar\'i (100%)' : p + '%'}</b>
+          <b style="margin:0">Hari ke-${days().indexOf(d) + 1} · ${uz ? 'Haid/Nifas (100%)' : p + '%'}</b>
           <div class="bar"><i style="width:${p}%"></i></div>
         </div>
-        ${uz ? `<p class="em" style="padding:12px 0">Sedang dalam masa uzur syar'i. Semoga Allah menerima niat dan amal kebaikanmu.</p>` : ''}
+        ${uz ? `<p class="em" style="padding:12px 0">Sedang haid/nifas, daftar ibadah ditangguhkan. Semoga Allah menerima niat dan amal kebaikanmu.</p>` : ''}
         ${a.length ? a.map(i => `
           <label class="it" style="${uz ? 'opacity:.55' : ''}">
             <input type="checkbox" ${isDone(i.id, d) ? 'checked' : ''} onchange="tog('${i.id}','${d}')">
@@ -1366,7 +1365,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
     home: ['reLoad', 'Ramadhan Jurnal'],
     cal: ['Kalender Ramadhan', 'Masehi dan Hijriah'],
     imsak: ['Jadwal Imsakiyyah', 'Seluruh wilayah Indonesia'],
-    ibadah: ['Ibadah Tracker', 'Ceklis, mode uzur, dan persentase harian'],
+    ibadah: ['Ibadah Tracker', 'Ceklis, mode haid/nifas, dan persentase harian'],
     tilawah: ['Tilawah Tracker', 'Tabel khatam 1-4x dan catatan manual'],
     hafalan: ['Ziyadah & Muroja’ah', 'Sesuai jumlah hafalanmu'],
     doa: ['Doa & Dzikir', 'Doa harian & koleksi doa mustajab Ramadhan'],
@@ -1465,7 +1464,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
         </div>` : ''}
       ${S.admin ? admCard : ''}${gl ? jw : ''}
       ${me ? `<div class="pill" onclick="go('ibadah')">
-        <span>${isUzur(t) ? 'Hari uzur · lihat amalan yang dianjurkan' : `Ibadah hari ini: ${pct('ibadah', curDay())}% · lanjutkan ceklis`}</span>
+        <span>${isUzur(t) ? 'Haid/nifas · lihat amalan yang dianjurkan' : `Ibadah hari ini: ${pct('ibadah', curDay())}% · lanjutkan ceklis`}</span>
         <button class="sendb">${ic('arrow-right', 20)}</button>
       </div>` : ''}
       ${me ? `
@@ -1497,7 +1496,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
           </div>
           <div class="cs-b">${wk.map(x => {
             const uz = isUzur(x), v = pct('ibadah', x), lb = new Date(x + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short' });
-            return `<div class="cs-c${x === t ? ' td' : ''}" title="${esc(fmt(x))}: ${uz ? 'uzur' : v + '%'}"><div class="cs-t"><i class="${uz ? 'uz' : v >= 70 ? 'ok' : ''}" style="height:${v}%"></i></div><span>${lb}</span></div>`;
+            return `<div class="cs-c${x === t ? ' td' : ''}" title="${esc(fmt(x))}: ${uz ? 'haid/nifas' : v + '%'}"><div class="cs-t"><i class="${uz ? 'uz' : v >= 70 ? 'ok' : ''}" style="height:${v}%"></i></div><span>${lb}</span></div>`;
           }).join('')}</div>
         </div>` : ''}
       ${me ? jw + dh : ''}
@@ -1690,7 +1689,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
       ${uzurList.length ? `
         <div class="card">
           <b>${ic('calendar-off', 17)} Catatan Utang Puasa (Qadha) · ${uzurList.length} Hari</b>
-          <p style="font-size:13px;margin-bottom:8px">Daftar hari Ramadhan yang ditandai uzur syar'i dan perlu di-qadha setelah bulan Ramadhan:</p>
+          <p style="font-size:13px;margin-bottom:8px">Daftar hari Ramadhan yang ditandai haid/nifas dan perlu di-qadha setelah bulan Ramadhan:</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             ${uzurList.map(ud => `<span class="chip" style="font-size:12px">Hari ke-${days().indexOf(ud) + 1} (${ud.slice(8)}/${ud.slice(5, 7)})</span>`).join('')}
           </div>
@@ -1721,12 +1720,12 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
     const startPageBase = pl ? pl.base + D.filter(x => x >= pl.from && x < d && !isUzur(x)).length * pl.per + 1 : dayIdx * pagesPerDay + 1;
     const WAKTU = ['Shubuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
     const ki = ki0, kp = ki.pct, blk = tilBlocked(d);
-    const pace = today() < S.set.ramadan_start ? '' : ki.rem === 0 ? 'Target khatam tercapai. Alhamdulillah.' : !ki.left ? `Ramadhan telah usai · terbaca ${ki.read} dari ${ki.goal} halaman.` : `${ki.behind ? `Tertinggal ${ki.behind} halaman dari jadwal · ` : 'Sesuai jadwal · '}butuh <b>${ki.need} halaman/hari</b> selama ${ki.left} hari tersisa${ki.uz ? ` (${ki.uz} hari uzur tidak dihitung)` : ''}.`;
+    const pace = today() < S.set.ramadan_start ? '' : ki.rem === 0 ? 'Target khatam tercapai. Alhamdulillah.' : !ki.left ? `Ramadhan telah usai · terbaca ${ki.read} dari ${ki.goal} halaman.` : `${ki.behind ? `Tertinggal ${ki.behind} halaman dari jadwal · ` : 'Sesuai jadwal · '}butuh <b>${ki.need} halaman/hari</b> selama ${ki.left} hari tersisa${ki.uz ? ` (${ki.uz} hari haid/nifas tidak dihitung)` : ''}.`;
     const man = S.til.filter(r => r.mode === 'manual').sort((a, b) => b.day.localeCompare(a.day));
     const blkCard = `
       <div class="card">
         <b>${ic('book-open', 17)} Tilawah ditangguhkan hari ini</b>
-        <p style="margin:6px 0 0">Hari ini ditandai haid/nifas. Menurut pegangan mazhab Syafi'i, tilawah Al-Qur'an dan menyentuh mushaf ditangguhkan. Dzikir, doa, shalawat, sedekah, menyimak murottal atau kajian, dan membaca terjemah atau tafsir tetap dianjurkan. Hari uzur tidak dihitung dalam target khatam.</p>
+        <p style="margin:6px 0 0">Hari ini ditandai haid/nifas. Menurut pegangan mazhab Syafi'i, tilawah Al-Qur'an dan menyentuh mushaf ditangguhkan. Dzikir, doa, shalawat, sedekah, menyimak murottal atau kajian, dan membaca terjemah atau tafsir tetap dianjurkan. Hari haid/nifas tidak dihitung dalam target khatam.</p>
         ${pace ? `<p style="margin:8px 0 0;font-size:13px">${pace}</p>` : ''}
       </div>
       ${uzurAmalCard(d)}`;
@@ -2045,13 +2044,13 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
         y += rh;
       });
       y += 40;
-      bars(D.map(d => pct('ibadah', d)), i => (isUzur(D[i]) ? PC.gold : PC.acc), 'Persentase harian (kuning = hari uzur)');
+      bars(D.map(d => pct('ibadah', d)), i => (isUzur(D[i]) ? PC.gold : PC.acc), 'Persentase harian (kuning = hari haid/nifas)');
     }
 
     // tilawah
     const ki = khatamInfo();
     section('Tilawah', `${tp} halaman · ${(tp / 604).toFixed(2)} khatam`);
-    para(`Target ${ki.t}x khatam (${ki.goal} halaman): terbaca ${ki.read} halaman (${ki.pct}%). Hari dengan bacaan mencapai ${ki.per0} halaman: ${ki.ok} dari ${ki.n} hari${ki.uz ? ` (${ki.uz} hari uzur tidak dihitung)` : ''}.${ki.rem ? ` Sisa ${ki.rem} halaman.` : ' Target tercapai.'}`, 28, PC.ink, 0);
+    para(`Target ${ki.t}x khatam (${ki.goal} halaman): terbaca ${ki.read} halaman (${ki.pct}%). Hari dengan bacaan mencapai ${ki.per0} halaman: ${ki.ok} dari ${ki.n} hari${ki.uz ? ` (${ki.uz} hari haid/nifas tidak dihitung)` : ''}.${ki.rem ? ` Sisa ${ki.rem} halaman.` : ' Target tercapai.'}`, 28, PC.ink, 0);
     y += 16;
     bars(D.map(d => sum(S.til.filter(r => r.day === d), r => +r.pages || 0)), PC.teal, 'Halaman per hari');
     const tn = S.til.filter(r => r.note || (r.mode === 'manual' && r.surah)).sort((a, b) => a.day.localeCompare(b.day));
@@ -2062,8 +2061,8 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
     const uzd = D.filter(isUzur);
     if (uzd.length) {
       const am = d => (ucfg().amal || {})[d] || [];
-      section('Hari uzur & amalan', `${uzd.length} hari uzur · ${sum(uzd, d => am(d).length)} amalan tercatat`);
-      uzd.forEach(d => { need(80); T(`Hari ${dn(d)} · ${dl(d)} · ${isHaid(d) ? 'Haid/nifas' : 'Uzur'}`, PM, y + 28, 700, 26, PC.acc); y += 42; if (am(d).length) para(am(d).join(', '), 26, PC.ink, 0); y += 14; });
+      section('Hari haid/nifas & amalan', `${uzd.length} hari haid/nifas · ${sum(uzd, d => am(d).length)} amalan tercatat`);
+      uzd.forEach(d => { need(80); T(`Hari ${dn(d)} · ${dl(d)} · Haid/nifas`, PM, y + 28, 700, 26, PC.acc); y += 42; if (am(d).length) para(am(d).join(', '), 26, PC.ink, 0); y += 14; });
     }
 
     // hafalan
@@ -2178,7 +2177,7 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '4des-b';
+  const BUILD = '4des-c';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -2439,17 +2438,17 @@ body.u-home .nsheet-p a.on{background:var(--lv);border-color:var(--lav);color:va
     soal: () => quizCard(),
     template: () => `
       <div class="card">
-        <b>${ic('layout-template', 17)} Buat template Ibadah, Daily Jurnal, atau Amalan Saat Uzur</b>
+        <b>${ic('layout-template', 17)} Buat template Ibadah, Daily Jurnal, atau Amalan Saat Haid/Nifas</b>
         <div class="adm-f">
           <div class="adm-2">
             <label>Nama template<input id="tpn" placeholder="Mis. Ibadah Pemula"></label>
-            <label>Jenis<select id="tpk"><option value="ibadah">Ibadah</option><option value="daily">Daily Jurnal</option><option value="uzur">Amalan Saat Uzur</option></select></label>
+            <label>Jenis<select id="tpk"><option value="ibadah">Ibadah</option><option value="daily">Daily Jurnal</option><option value="uzur">Amalan Saat Haid/Nifas</option></select></label>
           </div>
           <label>Daftar item (satu per baris)<textarea id="tpi" placeholder="Shalat 5 waktu berjamaah&#10;Tarawih"></textarea></label>
           <div class="adm-act"><button class="btn" onclick="addTpl()">${ic('plus', 16)} Simpan template</button></div>
         </div>
       </div>
-      ${admList('Template tersimpan', S.tpls.length, S.tpls.map(t => `<div class="it"><span>${esc(t.name)} · ${t.kind === 'ibadah' ? 'Ibadah' : t.kind === 'uzur' ? 'Amalan uzur' : 'Daily Jurnal'} · ${(t.items || []).length} item</span>${xbtn('delTpl', t.id)}</div>`).join(''), 'Belum ada template')}`,
+      ${admList('Template tersimpan', S.tpls.length, S.tpls.map(t => `<div class="it"><span>${esc(t.name)} · ${t.kind === 'ibadah' ? 'Ibadah' : t.kind === 'uzur' ? 'Amalan haid/nifas' : 'Daily Jurnal'} · ${(t.items || []).length} item</span>${xbtn('delTpl', t.id)}</div>`).join(''), 'Belum ada template')}`,
     tanggal: () => {
       const st = S.set;
       return `
@@ -5103,11 +5102,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       if (cur.has(d)) cur.delete(d); else cur.add(d);
       const arr = [...cur];
       try { localStorage.setItem('rl_uzur_' + S.user.id, JSON.stringify(arr)); } catch (e) {}
-      await setUcfg(c => { // jenis bawaan saat diaktifkan: haid/nifas; saat dibatalkan: hapus jenis dan amalan hari itu
-        c.haid = c.haid.filter(x => x !== d);
-        if (cur.has(d)) c.haid.push(d); else delete c.amal[d];
-      }, { uzur_days: arr });
-      msg(cur.has(d) ? 'Hari ditandai uzur syar\'i & masuk daftar Qadha' : 'Status uzur hari ini dihapus');
+      await setUcfg(c => { if (!cur.has(d)) delete c.amal[d]; }, { uzur_days: arr }); // dibatalkan: amalan hari itu ikut dihapus
+      msg(cur.has(d) ? 'Mode haid/nifas aktif: ibadah dan tilawah menyesuaikan, masuk daftar Qadha' : 'Mode haid/nifas hari ini dimatikan');
     },
     async downloadRecap() {
       const node = $('#recap-card');
@@ -5185,9 +5181,6 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     async clearTilPlan() {
       await setTilPlan(null);
       msg('Kembali ke jadwal awal');
-    },
-    async setUzurJenis(d, v) {
-      await setUcfg(c => { c.haid = c.haid.filter(x => x !== d); if (v === 'haid') c.haid.push(d); });
     },
     async setUzurBatas(on) {
       await setUcfg(c => { c.bebas = !on; });
