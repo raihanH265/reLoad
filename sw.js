@@ -1,10 +1,12 @@
-const C = 'reload-v5';
+const C = 'reload-v6';
+// Cache milik aplikasi/push-sw.js (daftar pengingat), bukan cache halaman: jangan dihapus saat versi SW naik.
+const KEEP = new Set([C, 'rl-remind']);
 const API = /(^|\.)(quran\.com|alquran\.cloud)$/;
 // Ikon, manifest, dan folder assets/ bisa diganti admin: selalu cek jaringan (revalidasi), cache hanya cadangan offline.
 const FRESH = /\/(icon-\d+\.png|manifest\.json|assets\/.+)$/;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())
+  caches.keys().then(k => Promise.all(k.filter(x => !KEEP.has(x)).map(x => caches.delete(x)))).then(() => self.clients.claim())
 ));
 // Supabase selalu online (data pribadi tidak di-cache). Halaman dan API Al-Qur'an: jaringan dulu, cache sebagai cadangan offline.
 // Aset lain (font, pustaka): cache dulu. Ikon/manifest/assets: jaringan dulu (lihat FRESH). Permintaan ?_=/?probe= (anti-cache) tidak diurus SW.
