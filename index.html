@@ -736,6 +736,19 @@ body.u-home .badge.on{color:#10663F}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) body.u-home .badge.on{color:#5FD3A0}}
 :root[data-theme=dark] body.u-home .badge.on{color:#5FD3A0}
 body.u-home :is(button,select,label:has(input),a[onclick],[role=button],[onclick]:not(.mb,.nsheet,.nsheet-p)):not(:disabled){cursor:pointer}
+.til-tg{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--m);margin:0 0 0 auto;white-space:nowrap}
+@media (max-width:520px){.til-head:has(.til-tg) b{flex-basis:100%}}
+.til-head{align-items:center}
+.til-head b svg{vertical-align:-3px}
+.mf-bar,.mf-nav{position:relative;z-index:2}
+.mf-cb{position:relative}
+.mf-cb input{width:190px;padding:7px 10px;border-radius:12px}
+#mf-sl{position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:max(100%,250px);max-height:min(50vh,320px);overflow:auto;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--bd);border-radius:14px;box-shadow:0 12px 36px rgba(60,40,20,.18)}
+#mf-sl[hidden]{display:none}
+#mf-sl li{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;cursor:pointer;color:var(--b)}
+#mf-sl li.on{background:var(--pl)}
+#mf-sl li.none{color:var(--m);cursor:default}
+@media (max-width:420px){.mf-cb input{width:140px}}
   </style>
 </head>
 <body class="u-home">
@@ -1751,9 +1764,9 @@ body.u-home :is(button,select,label:has(input),a[onclick],[role=button],[onclick
         <div class="row til-head">
           <b style="margin:0">${ic('book-open', 17)} Sesuai Target Khatam</b>
           <button class="btn s" onclick="openMushaf(0,${((startPageBase - 1) % 604) + 1})">${ic('book-open-text', 15)} Buka Qur'an</button>
-          <select aria-label="Target khatam" style="max-width:155px" onchange="savePref({target_khatam:+this.value${S.prefs.til_plan ? ',til_plan:null' : ''}})">
+          <label class="til-tg"><span>Target</span><select style="max-width:140px" onchange="savePref({target_khatam:+this.value${S.prefs.til_plan ? ',til_plan:null' : ''}})">
             ${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === t ? 'selected' : ''}>${n}x Khatam</option>`).join('')}
-          </select>
+          </select></label>
         </div>
         <p style="margin:6px 0 0">${ic('bookmark', 14)} <span class="mark-info">${esc(markText())}</span></p>
         <p style="margin:6px 0 10px">Hari ke-${dayIdx + 1} · Target <b>${pagesPerPrayer} halaman</b> per waktu shalat (${pagesPerDay} hal/hari) · Progres total <b>${kp}%</b> (termasuk catatan manual)</p>
@@ -4056,23 +4069,81 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   }
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => mfFit());
 
+  const surahLabel = n => (n ? `${n}. ${SURAH_LIST[n - 1][1]}` : '');
+  const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  // pencarian surah: ketik nama (tanpa "Al-", tanda baca, atau huruf besar) atau nomornya
+  function mfCombo() {
+    const inp = $('#mf-surah'), ul = $('#mf-sl');
+    let items = [], act = -1;
+    const close = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
+    const mark = () => {
+      ul.querySelectorAll('li[data-n]').forEach((li, i) => { li.classList.toggle('on', i === act); li.setAttribute('aria-selected', i === act); if (i === act) { inp.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } });
+    };
+    const draw = all => {
+      const q = norm(inp.value);
+      items = SURAH_LIST.filter(x => all || !q || norm(x[1]).includes(q) || String(x[0]).startsWith(q));
+      ul.innerHTML = items.length ? items.map(x => `<li role="option" id="mf-o${x[0]}" data-n="${x[0]}">${esc(surahLabel(x[0]))}</li>`).join('') : '<li class="none">Surah tidak ditemukan</li>';
+      act = all ? items.findIndex(x => x[0] === MF.surah) : 0;
+      if (!items.length) act = -1;
+      ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); mark();
+    };
+    const pick = n => { close(); inp.value = surahLabel(n); inp.blur(); mushafSurah(n); };
+    inp.addEventListener('focus', () => { inp.select(); draw(true); });
+    inp.addEventListener('input', () => draw(false));
+    inp.addEventListener('blur', () => setTimeout(() => { close(); inp.value = surahLabel(MF.surah); }, 120));
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (ul.hidden) return draw(false); if (items.length) { act = (act + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; mark(); } }
+      else if (e.key === 'Enter') { e.preventDefault(); if (items[act]) pick(items[act][0]); }
+      else if (e.key === 'Escape' && !ul.hidden) { e.stopPropagation(); close(); inp.value = surahLabel(MF.surah); }
+    });
+    ul.addEventListener('mousedown', e => e.preventDefault());
+    ul.addEventListener('click', e => { const li = e.target.closest('li[data-n]'); if (li) pick(+li.dataset.n); });
+  }
+
+  // animasi membalik halaman: halaman kiri berputar pada punggung buku (sisi kanan), seperti mushaf asli
+  function mfTurn(body, old, html, dir, my) {
+    const pages = [...old.querySelectorAll('.mf-page')], rects = pages.map(p => p.getBoundingClientRect());
+    if (!pages.length) { body.innerHTML = html; return; }
+    const idx = rects.reduce((m, r, i) => (r.left < rects[m].left ? i : m), 0), er = mfEl.getBoundingClientRect(), pr = rects[idx], two = pages.length > 1;
+    let el;
+    if (dir > 0) el = pages[idx];
+    else { const t = document.createElement('template'); t.innerHTML = html; const np = [...t.content.querySelectorAll('.mf-page')]; el = np[Math.min(idx, np.length - 1)]; }
+    Object.assign(el.style, { position: 'absolute', left: pr.left - er.left + 'px', top: pr.top - er.top + 'px', width: pr.width + 'px', height: pr.height + 'px', aspectRatio: 'auto', margin: '0', borderRadius: two ? '20px 4px 4px 20px' : '', boxShadow: '0 10px 30px rgba(60,40,20,.28)', transformOrigin: '100% 50%', pointerEvents: 'none', zIndex: 1 });
+    el.classList.add('mf-flip');
+    mfEl.append(el);
+    const tr = a => `perspective(1600px) rotateY(${a}deg)`, F = [{ transform: tr(0), filter: 'brightness(1)' }, { transform: tr(90), filter: 'brightness(.7)' }];
+    if (dir < 0) F.reverse();
+    if (dir < 0) mfFit();
+    const a = el.animate(F, { duration: 440, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+    if (dir > 0) { body.innerHTML = html; a.finished.then(() => el.remove(), () => el.remove()); return; }
+    return a.finished.then(() => { if (my === MF.busy) body.innerHTML = html; }).catch(() => {}).finally(() => el.remove());
+  }
+
   async function mfShow(n) {
+    const was = MF.cur || 0;
     MF.page = Math.min(604, Math.max(1, Math.round(+n) || 1));
     try { localStorage.setItem('rl_mf', MF.page); } catch (e) {}
     const body = $('#mf-body'), my = ++MF.busy;
     if (!body) return;
     $('#mf-in').value = MF.page;
-    body.innerHTML = skelLines(12);
+    const old = body.querySelector('.mf-spread');
+    mfEl.querySelectorAll('.mf-flip').forEach(x => x.remove());
+    if (!old) body.innerHTML = skelLines(12);
     try {
       const pair = mfPair(MF.page);
       const [names, ...ps] = await Promise.all([mfNames(), ...pair.map(mfPage)]);
       if (my !== MF.busy) return;
-      body.innerHTML = `<div class="mf-spread ${ps.length > 1 ? 'two' : ''}">${ps.map(p => mfRender(p, names)).join('')}</div>`;
+      const html = `<div class="mf-spread ${ps.length > 1 ? 'two' : ''}">${ps.map(p => mfRender(p, names)).join('')}</div>`;
+      const dir = old && was ? Math.sign(pair[0] - mfPair(was)[0]) : 0;
+      if (dir && !matchMedia('(prefers-reduced-motion: reduce)').matches) await mfTurn(body, old, html, dir, my);
+      else body.innerHTML = html;
+      if (my !== MF.busy) return;
+      MF.cur = MF.page;
       const juz = upTo(JUZ_PAGE, MF.page);
       // surah pilihan dipertahankan bila memang tampil; selain itu surah pertama di halaman yang diminta
       const shown = MF.surah >= upTo(SURAH_PAGE, pair[0] - 1) && MF.surah <= upTo(SURAH_PAGE, pair[pair.length - 1]);
       if (!shown || !MF.surah) MF.surah = SURAH_PAGE.indexOf(MF.page) + 1 || upTo(SURAH_PAGE, MF.page);
-      $('#mf-surah').value = MF.surah;
+      if (document.activeElement !== $('#mf-surah')) $('#mf-surah').value = surahLabel(MF.surah);
       $('#mf-juz').value = juz;
       $('#mf-title').textContent = `Juz ${juz} · Hal ${pair.join('–')}`;
       body.scrollTop = 0;
@@ -4105,7 +4176,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         <button class="btn s" onclick="closeMushaf()">${ic('x', 15)} Tutup</button>
         <b id="mf-title">Mushaf</b>
         <div class="mf-pick">
-          <select id="mf-surah" aria-label="Pilih surah" onchange="mushafSurah(this.value)">${SURAH_LIST.map(s => `<option value="${s[0]}">${s[0]}. ${esc(s[1])}</option>`).join('')}</select>
+          <div class="mf-cb"><input id="mf-surah" role="combobox" aria-label="Pilih surah" aria-expanded="false" aria-controls="mf-sl" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Cari surah"><ul id="mf-sl" role="listbox" aria-label="Daftar surah" hidden></ul></div>
           <select id="mf-juz" aria-label="Pilih juz" onchange="mushafJuz(this.value)">${JUZ_PAGE.map((_, i) => `<option value="${i + 1}">Juz ${i + 1}</option>`).join('')}</select>
           <span class="mf-jump"><input id="mf-in" type="number" min="1" max="604" aria-label="Nomor halaman" value="${MF.page}" onkeydown="if(event.key==='Enter')mushafJump(this.value)"> / 604</span>
         </div>
@@ -4126,6 +4197,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     mfEl.classList.add('on'); $('#app').inert = true; mfEl.focus();
     syncBack();
     if (window.lucide) lucide.createIcons();
+    MF.cur = 0;
+    mfCombo();
     mfShow(MF.page);
     MF.from = MF.page;
   }
