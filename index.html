@@ -740,7 +740,8 @@ body.u-home :is(button,select,label:has(input),a[onclick],[role=button],[onclick
 @media (max-width:520px){.til-head:has(.til-tg) b{flex-basis:100%}}
 .til-head{align-items:center}
 .til-head b svg{vertical-align:-3px}
-.mf-bar,.mf-nav{position:relative;z-index:2}
+.mf-bar,.mf-nav{position:relative;z-index:3}
+.mf-body{touch-action:pan-y}
 .mf-cb{position:relative}
 .mf-cb input{width:190px;padding:7px 10px;border-radius:12px}
 #mf-sl{position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:max(100%,250px);max-height:min(50vh,320px);overflow:auto;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--bd);border-radius:14px;box-shadow:0 12px 36px rgba(60,40,20,.18)}
@@ -4100,23 +4101,164 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     ul.addEventListener('click', e => { const li = e.target.closest('li[data-n]'); if (li) pick(+li.dataset.n); });
   }
 
-  // animasi membalik halaman: halaman kiri berputar pada punggung buku (sisi kanan), seperti mushaf asli
-  function mfTurn(body, old, html, dir, my) {
-    const pages = [...old.querySelectorAll('.mf-page')], rects = pages.map(p => p.getBoundingClientRect());
-    if (!pages.length) { body.innerHTML = html; return; }
-    const idx = rects.reduce((m, r, i) => (r.left < rects[m].left ? i : m), 0), er = mfEl.getBoundingClientRect(), pr = rects[idx], two = pages.length > 1;
-    let el;
-    if (dir > 0) el = pages[idx];
-    else { const t = document.createElement('template'); t.innerHTML = html; const np = [...t.content.querySelectorAll('.mf-page')]; el = np[Math.min(idx, np.length - 1)]; }
-    Object.assign(el.style, { position: 'absolute', left: pr.left - er.left + 'px', top: pr.top - er.top + 'px', width: pr.width + 'px', height: pr.height + 'px', aspectRatio: 'auto', margin: '0', borderRadius: two ? '20px 4px 4px 20px' : '', boxShadow: '0 10px 30px rgba(60,40,20,.28)', transformOrigin: '100% 50%', pointerEvents: 'none', zIndex: 1 });
-    el.classList.add('mf-flip');
-    mfEl.append(el);
-    const tr = a => `perspective(1600px) rotateY(${a}deg)`, F = [{ transform: tr(0), filter: 'brightness(1)' }, { transform: tr(90), filter: 'brightness(.7)' }];
-    if (dir < 0) F.reverse();
-    if (dir < 0) mfFit();
-    const a = el.animate(F, { duration: 440, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
-    if (dir > 0) { body.innerHTML = html; a.finished.then(() => el.remove(), () => el.remove()); return; }
-    return a.finished.then(() => { if (my === MF.busy) body.innerHTML = html; }).catch(() => {}).finally(() => el.remove());
+  // ===== efek page curl =====
+  // Halaman yang dibalik dipotong jadi strip tipis. Tiap strip dibengkokkan mengikuti silinder yang bergerak,
+  // jadi ujung kertas melengkung dan punggung kertas terlihat. Bisa digerakkan jari/kursor atau berjalan sendiri.
+  const CURL_N = 48;
+  const mfSpread = (ps, names) => `<div class="mf-spread ${ps.length > 1 ? 'two' : ''}">${ps.map(p => mfRender(p, names)).join('')}</div>`;
+  function mfCurl(body, old, html, dir) {
+    const pages = [...old.querySelectorAll('.mf-page')];
+    if (!pages.length) return null;
+    const rects = pages.map(p => p.getBoundingClientRect());
+    let li = 0;
+    rects.forEach((q, i) => { if (dir > 0 ? q.left < rects[li].left : q.left > rects[li].left) li = i; });
+    const er = mfEl.getBoundingClientRect(), lr = rects[li], W = lr.width, H = lr.height, two = pages.length > 1, oldHtml = old.outerHTML, leaf = pages[li];
+    const box = (el, q, z) => { Object.assign(el.style, { position: 'absolute', left: q.left - er.left + 'px', top: q.top - er.top + 'px', width: q.width + 'px', height: q.height + 'px', aspectRatio: 'auto', margin: '0', borderRadius: '0', pointerEvents: 'none', zIndex: z }); el.classList.add('mf-flip'); return el; };
+    const place = (n, l, t, wd, ht) => { Object.assign(n.style, { position: 'absolute', left: l + 'px', top: t + 'px', width: wd + 'px', height: ht + 'px', aspectRatio: 'auto', margin: '0', borderRadius: '0', boxShadow: 'none' }); return n; };
+    // halaman pasangan tetap terlihat sampai tertutup kertas yang dibalik
+    const cover = two ? box(pages[1 - li].cloneNode(true), rects[1 - li], 1) : null;
+    const flat = place(leaf.cloneNode(true), 0, 0, W, H);   // satu salinan untuk bagian kertas yang belum ditekuk
+    body.innerHTML = html;
+    mfFit();
+    let tgt = null, tq = null;
+    const np = [...body.querySelectorAll('.mf-page')];
+    if (two && np.length) {
+      const nq = np.map(p => p.getBoundingClientRect());
+      let ti = 0;
+      nq.forEach((q, i) => { if (dir > 0 ? q.left > nq[ti].left : q.left < nq[ti].left) ti = i; });
+      tgt = np[ti]; tq = nq[ti];
+    }
+    const N = Math.min(44, Math.ceil(W / 12)), w = W / N, strips = new Array(N).fill(null), sg = dir > 0 ? 1 : -1;
+    const root = document.createElement('div');
+    root.className = 'mf-flip';
+    Object.assign(root.style, { position: 'absolute', left: lr.left - er.left + 'px', top: lr.top - er.top + 'px', width: W + 'px', height: H + 'px', zIndex: 2, pointerEvents: 'none', perspective: '1800px', transformStyle: 'preserve-3d' });
+    const layer = (css, kids) => { const d = document.createElement('div'); d.style.cssText = css; kids.forEach(k => d.append(k)); return d; };
+    const hide = 'position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;';
+    const shade = () => layer('position:absolute;inset:0;pointer-events:none', []);
+    // strip dibuat baru ketika kertas di bagian itu mulai terangkat
+    const mk = i => {
+      const left = dir > 0 ? i * w : W - (i + 1) * w, fs = shade(), bs = shade();
+      const fr = layer(hide, [place(leaf.cloneNode(true), -left, 0, W, H), fs]);
+      const bk = layer(hide + 'background:var(--bg);transform:rotateY(180deg)', []);
+      const el = layer(`position:absolute;top:0;left:${left - .6}px;width:${w + 1.2}px;height:${H}px;transform-style:preserve-3d;will-change:transform`, [fr, bk]);
+      return { el, fs, bs, bk, left, back: false };
+    };
+    const addBack = (st, i) => {
+      st.back = true;
+      if (tgt) {
+        const xf = dir > 0 ? 2 * W - (i + .5) * w : -(W - (i + .5) * w);   // pusat strip setelah terbalik penuh
+        st.bk.append(place(tgt.cloneNode(true), tq.left - lr.left - (xf - w / 2), tq.top - lr.top, tq.width, tq.height));
+      } else { const g = place(leaf.cloneNode(true), -st.left, 0, W, H); g.style.opacity = '.2'; st.bk.append(g); }
+      st.bk.append(st.bs);
+    };
+    const cast = layer(`position:absolute;top:0;height:${H}px;transform:translateZ(1px);pointer-events:none;opacity:0;background:linear-gradient(${dir > 0 ? 'to right' : 'to left'},rgba(0,0,0,0),rgba(0,0,0,.34) 40%,rgba(0,0,0,0))`, []);
+    root.append(flat, cast);
+    if (cover) mfEl.append(cover);
+    mfEl.append(root);
+    const R0 = Math.min(W * .12, 70);
+    const edge = (s, r) => (s / r <= Math.PI ? s - r * Math.sin(s / r) : 2 * s - Math.PI * r);
+    let cur = 0;
+    const set = e => {
+      cur = e = Math.max(0, Math.min(2 * W - 1, e));
+      const p = e / (2 * W), r = Math.max(3, R0 * (1 - p * .9));
+      let lo = 0, hi = W;
+      for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (edge(m, r) < e) lo = m; else hi = m; }
+      const s = (lo + hi) / 2, i0 = Math.max(0, Math.min(N, Math.ceil(s / w - .5)));
+      flat.style.clipPath = dir > 0 ? `inset(0 0 0 ${i0 * w}px)` : `inset(0 ${i0 * w}px 0 0)`;
+      for (let i = 0; i < N; i++) {
+        let st = strips[i];
+        if (i >= i0) { if (st) st.el.style.display = 'none'; continue; }
+        if (!st) { st = strips[i] = mk(i); root.append(st.el); }
+        st.el.style.display = '';
+        const c = (i + .5) * w, d = s - c, over = d / r > Math.PI, f = Math.min(d / r, Math.PI);
+        if (f > 1.5 && !st.back) addBack(st, i);
+        const x = over ? s + d - Math.PI * r : s - r * Math.sin(f), z = over ? 2 * r : r * (1 - Math.cos(f));
+        st.el.style.transform = `translate3d(${sg * (x - c)}px,0,${z}px) rotateY(${-sg * f}rad)`;
+        const fa = q => .36 * Math.sin(Math.min(Math.max(q, 0) / r, Math.PI)), ba = q => .06 + .24 * Math.sin(Math.min(Math.max(q, 0) / r, Math.PI));
+        const g = (fn, flip) => { const a1 = fn(d + w / 2), a2 = fn(d - w / 2); return `linear-gradient(to right,rgba(0,0,0,${flip ? a2 : a1}),rgba(0,0,0,${flip ? a1 : a2}))`; };
+        st.fs.style.background = g(fa, dir < 0);
+        if (st.back) st.bs.style.background = g(ba, dir < 0);
+      }
+      cast.style.left = (dir > 0 ? s - r : W - s - 3 * r) + 'px';
+      cast.style.width = 4 * r + 'px';
+      cast.style.opacity = Math.min(1, e / 30) * (1 - p);
+    };
+    const anim = (to, ms) => new Promise(res => {
+      const a = cur, t0 = performance.now();
+      const tick = t => {
+        if (!root.isConnected) return res();
+        const k = Math.min(1, (t - t0) / Math.max(1, ms)), q = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        set(a + (to - a) * q);
+        if (k < 1) requestAnimationFrame(tick); else res();
+      };
+      requestAnimationFrame(tick);
+    });
+    const ctl = {
+      W, dir, alive: true, set, get e() { return cur; },
+      clean() { ctl.alive = false; root.remove(); if (cover) cover.remove(); },
+      run(ms) { return anim(2 * W - 1, ms).then(ctl.clean); },
+      async finish(commit) {
+        if (commit) await anim(2 * W - 1, 120 + 460 * (1 - cur / (2 * W)));
+        else { await anim(0, 140 + 200 * (cur / (2 * W))); if (root.isConnected) body.innerHTML = oldHtml; }
+        ctl.clean();
+      }
+    };
+    set(0);
+    return ctl;
+  }
+  function mfTurn(body, old, html, dir) {
+    const c = mfCurl(body, old, html, dir);
+    if (!c) { body.innerHTML = html; return; }
+    return c.run(680);
+  }
+  // spread berikutnya/sebelumnya siap dipakai (sudah ada di cache)? kalau belum, tarik jari tidak memulai curl
+  function mfPeek(dir) {
+    const pair = mfPair(MF.cur || MF.page), n = dir > 0 ? pair[pair.length - 1] + 1 : pair[0] - 1;
+    if (n < 1 || n > 604 || !MF.names) return null;
+    const ps = mfPair(n).map(x => MF.cache.get(x));
+    return ps.every(Boolean) ? mfSpread(ps, MF.names) : null;
+  }
+  // tarik dari tepi halaman: kiri untuk maju, kanan untuk mundur
+  function mfDrag() {
+    const body = $('#mf-body');
+    let dr = null, vx = 0, lx = 0, lt = 0;
+    body.addEventListener('pointerdown', e => {
+      if (dr || !e.isPrimary || e.button > 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const sp = body.querySelector('.mf-spread');
+      if (!sp) return;
+      const q = sp.getBoundingClientRect(), fx = (e.clientX - q.left) / q.width, dir = fx < .4 ? 1 : fx > .6 ? -1 : 0;
+      if (dir) dr = { x: e.clientX, y: e.clientY, dir, id: e.pointerId, ctl: null };
+      lx = e.clientX; lt = e.timeStamp; vx = 0;
+    });
+    body.addEventListener('pointermove', e => {
+      if (!dr || e.pointerId !== dr.id) return;
+      const dx = (e.clientX - dr.x) * dr.dir;
+      vx = (e.clientX - lx) * dr.dir / Math.max(1, e.timeStamp - lt); lx = e.clientX; lt = e.timeStamp;
+      if (!dr.ctl) {
+        const ax = Math.abs(e.clientX - dr.x), ay = Math.abs(e.clientY - dr.y);
+        if (ax < 8 && ay < 8) return;
+        const html = ax > ay && dx > 0 && !MF.pre ? mfPeek(dr.dir) : null;
+        const old = body.querySelector('.mf-spread');
+        dr.ctl = html && old ? mfCurl(body, old, html, dr.dir) : null;
+        if (!dr.ctl) { dr = null; return; }
+        MF.dragged = true;
+        body.style.userSelect = 'none';
+        try { body.setPointerCapture(e.pointerId); } catch (x) {}
+      }
+      dr.ctl.set(Math.max(0, dx));
+    });
+    const up = e => {
+      if (!dr || e.pointerId !== dr.id) return;
+      const d = dr; dr = null;
+      body.style.userSelect = '';
+      if (!d.ctl) return;
+      setTimeout(() => { MF.dragged = false; }, 80);
+      if (d.ctl.e > Math.min(d.ctl.W * .3, 90) || vx > .6) { MF.pre = d.ctl; mushafStep(d.dir); }
+      else d.ctl.finish(false);
+    };
+    body.addEventListener('pointerup', up);
+    body.addEventListener('pointercancel', e => { if (dr && dr.ctl && e.pointerId === dr.id) { const d = dr; dr = null; d.ctl.finish(false); } else dr = null; });
+    body.addEventListener('click', e => { if (MF.dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
   async function mfShow(n) {
@@ -4127,16 +4269,19 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     if (!body) return;
     $('#mf-in').value = MF.page;
     const old = body.querySelector('.mf-spread');
-    mfEl.querySelectorAll('.mf-flip').forEach(x => x.remove());
+    if (!MF.pre) mfEl.querySelectorAll('.mf-flip').forEach(x => x.remove());
     if (!old) body.innerHTML = skelLines(12);
     try {
       const pair = mfPair(MF.page);
       const [names, ...ps] = await Promise.all([mfNames(), ...pair.map(mfPage)]);
       if (my !== MF.busy) return;
-      const html = `<div class="mf-spread ${ps.length > 1 ? 'two' : ''}">${ps.map(p => mfRender(p, names)).join('')}</div>`;
+      const html = mfSpread(ps, names);
       const dir = old && was ? Math.sign(pair[0] - mfPair(was)[0]) : 0;
-      if (dir && !matchMedia('(prefers-reduced-motion: reduce)').matches) await mfTurn(body, old, html, dir, my);
-      else body.innerHTML = html;
+      const pre = MF.pre;
+      MF.pre = null;
+      if (pre && pre.alive && pre.dir === dir) await pre.finish(true);   // curl yang sudah ditarik jari: selesaikan saja
+      else if (dir && !matchMedia('(prefers-reduced-motion: reduce)').matches) { if (pre && pre.alive) pre.clean(); await mfTurn(body, old, html, dir); }
+      else { if (pre && pre.alive) pre.clean(); body.innerHTML = html; }
       if (my !== MF.busy) return;
       MF.cur = MF.page;
       const juz = upTo(JUZ_PAGE, MF.page);
@@ -4153,6 +4298,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       if (marked) marked.scrollIntoView({ block: 'nearest' });
       const next = pair[pair.length - 1] + 1;
       if (next <= 604) mfPair(next).forEach(x => mfPage(x).catch(() => {}));
+      if (pair[0] > 1) mfPair(pair[0] - 1).forEach(x => mfPage(x).catch(() => {}));
     } catch (e) {
       if (my === MF.busy) body.innerHTML = `<p class="em">Gagal memuat halaman mushaf (${esc(e && e.message ? e.message : e)}). ${NET_HINT}</p><div class="row" style="justify-content:center"><button class="btn" onclick="mushafJump(${MF.page})">Coba Lagi</button></div>`;
     }
@@ -4199,6 +4345,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     if (window.lucide) lucide.createIcons();
     MF.cur = 0;
     mfCombo();
+    mfDrag();
     mfShow(MF.page);
     MF.from = MF.page;
   }
@@ -4215,9 +4362,9 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     else if (e.key === 'ArrowRight') mushafStep(-1);
   });
   let mfX = null;
-  mfEl.addEventListener('touchstart', e => { mfX = e.touches[0].clientX; }, { passive: true });
+  mfEl.addEventListener('touchstart', e => { mfX = e.touches[0].clientX; MF.dragged = false; }, { passive: true });
   mfEl.addEventListener('touchend', e => {
-    if (mfX == null) return;
+    if (mfX == null || MF.dragged) { mfX = null; return; }
     const dx = e.changedTouches[0].clientX - mfX;
     mfX = null;
     if (Math.abs(dx) > 70) mushafStep(dx > 0 ? 1 : -1);
