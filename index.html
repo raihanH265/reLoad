@@ -4128,7 +4128,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       nq.forEach((q, i) => { if (dir > 0 ? q.left > nq[ti].left : q.left < nq[ti].left) ti = i; });
       tgt = np[ti]; tq = nq[ti];
     }
-    const N = Math.min(44, Math.ceil(W / 12)), w = W / N, strips = new Array(N).fill(null), sg = dir > 0 ? 1 : -1;
+    const N = Math.min(26, Math.ceil(W / 16)), w = W / N, strips = new Array(N).fill(null), sg = dir > 0 ? 1 : -1;
     const root = document.createElement('div');
     root.className = 'mf-flip';
     Object.assign(root.style, { position: 'absolute', left: lr.left - er.left + 'px', top: lr.top - er.top + 'px', width: W + 'px', height: H + 'px', zIndex: 2, pointerEvents: 'none', perspective: '1800px', transformStyle: 'preserve-3d' });
@@ -4209,7 +4209,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   function mfTurn(body, old, html, dir) {
     const c = mfCurl(body, old, html, dir);
     if (!c) { body.innerHTML = html; return; }
-    return c.run(680);
+    return c.run(480);
   }
   // spread berikutnya/sebelumnya siap dipakai (sudah ada di cache)? kalau belum, tarik jari tidak memulai curl
   function mfPeek(dir) {
@@ -4276,7 +4276,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       const [names, ...ps] = await Promise.all([mfNames(), ...pair.map(mfPage)]);
       if (my !== MF.busy) return;
       const html = mfSpread(ps, names);
-      const dir = old && was ? Math.sign(pair[0] - mfPair(was)[0]) : 0;
+      const far = Math.abs(pair[0] - mfPair(was || pair[0])[0]) > 4;   // lompatan jauh (cari surah, juz): tanpa animasi
+      const dir = old && was && !far ? Math.sign(pair[0] - mfPair(was)[0]) : 0;
       const pre = MF.pre;
       MF.pre = null;
       if (pre && pre.alive && pre.dir === dir) await pre.finish(true);   // curl yang sudah ditarik jari: selesaikan saja
