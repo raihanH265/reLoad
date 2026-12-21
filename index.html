@@ -4101,23 +4101,30 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     ul.addEventListener('click', e => { const li = e.target.closest('li[data-n]'); if (li) pick(+li.dataset.n); });
   }
 
-  // ===== efek page curl =====
-  // Halaman yang dibalik dipotong jadi strip tipis. Tiap strip dibengkokkan mengikuti silinder yang bergerak,
-  // jadi ujung kertas melengkung dan punggung kertas terlihat. Bisa digerakkan jari/kursor atau berjalan sendiri.
-  const CURL_N = 48;
+  // ===== efek lipatan halaman (page peel) =====
+  // Garis lipat = garis tengah antara titik pegangan di tepi halaman dan posisi jari. Bagian kertas di sisi pegangan
+  // dipantulkan ke atas halaman, jadi tampak punggung kertasnya. Tanpa strip: hanya dua potongan, dan lipatannya
+  // miring mengikuti gerakan jari naik-turun.
   const mfSpread = (ps, names) => `<div class="mf-spread ${ps.length > 1 ? 'two' : ''}">${ps.map(p => mfRender(p, names)).join('')}</div>`;
-  function mfCurl(body, old, html, dir) {
+  function mfCurl(body, old, html, dir, cy) {
     const pages = [...old.querySelectorAll('.mf-page')];
     if (!pages.length) return null;
     const rects = pages.map(p => p.getBoundingClientRect());
     let li = 0;
     rects.forEach((q, i) => { if (dir > 0 ? q.left < rects[li].left : q.left > rects[li].left) li = i; });
     const er = mfEl.getBoundingClientRect(), lr = rects[li], W = lr.width, H = lr.height, two = pages.length > 1, oldHtml = old.outerHTML, leaf = pages[li];
-    const box = (el, q, z) => { Object.assign(el.style, { position: 'absolute', left: q.left - er.left + 'px', top: q.top - er.top + 'px', width: q.width + 'px', height: q.height + 'px', aspectRatio: 'auto', margin: '0', borderRadius: '0', pointerEvents: 'none', zIndex: z }); el.classList.add('mf-flip'); return el; };
     const place = (n, l, t, wd, ht) => { Object.assign(n.style, { position: 'absolute', left: l + 'px', top: t + 'px', width: wd + 'px', height: ht + 'px', aspectRatio: 'auto', margin: '0', borderRadius: '0', boxShadow: 'none' }); return n; };
+    const layer = (css, kids) => { const d = document.createElement('div'); d.style.cssText = css; (kids || []).forEach(k => d.append(k)); return d; };
     // halaman pasangan tetap terlihat sampai tertutup kertas yang dibalik
-    const cover = two ? box(pages[1 - li].cloneNode(true), rects[1 - li], 1) : null;
-    const flat = place(leaf.cloneNode(true), 0, 0, W, H);   // satu salinan untuk bagian kertas yang belum ditekuk
+    let cover = null;
+    if (two) {
+      const q = rects[1 - li];
+      cover = pages[1 - li].cloneNode(true);
+      place(cover, q.left - er.left, q.top - er.top, q.width, q.height);
+      Object.assign(cover.style, { pointerEvents: 'none', zIndex: 1 });
+      cover.classList.add('mf-flip');
+    }
+    const flat = place(leaf.cloneNode(true), 0, 0, W, H);
     body.innerHTML = html;
     mfFit();
     let tgt = null, tq = null;
@@ -4128,67 +4135,60 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       nq.forEach((q, i) => { if (dir > 0 ? q.left > nq[ti].left : q.left < nq[ti].left) ti = i; });
       tgt = np[ti]; tq = nq[ti];
     }
-    const N = Math.min(26, Math.ceil(W / 16)), w = W / N, strips = new Array(N).fill(null), sg = dir > 0 ? 1 : -1;
-    const root = document.createElement('div');
+    const hx = dir > 0 ? W : 0, gx = dir > 0 ? 0 : W, y0 = Math.max(.15 * H, Math.min(.88 * H, cy == null ? .85 * H : cy - lr.top));
+    const root = layer(`position:absolute;left:${lr.left - er.left}px;top:${lr.top - er.top}px;width:${W}px;height:${H}px;z-index:2;pointer-events:none`);
     root.className = 'mf-flip';
-    Object.assign(root.style, { position: 'absolute', left: lr.left - er.left + 'px', top: lr.top - er.top + 'px', width: W + 'px', height: H + 'px', zIndex: 2, pointerEvents: 'none', perspective: '1800px', transformStyle: 'preserve-3d' });
-    const layer = (css, kids) => { const d = document.createElement('div'); d.style.cssText = css; kids.forEach(k => d.append(k)); return d; };
-    const hide = 'position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;';
-    const shade = () => layer('position:absolute;inset:0;pointer-events:none', []);
-    // strip dibuat baru ketika kertas di bagian itu mulai terangkat
-    const mk = i => {
-      const left = dir > 0 ? i * w : W - (i + 1) * w, fs = shade(), bs = shade();
-      const fr = layer(hide, [place(leaf.cloneNode(true), -left, 0, W, H), fs]);
-      const bk = layer(hide + 'background:var(--bg);transform:rotateY(180deg)', []);
-      const el = layer(`position:absolute;top:0;left:${left - .6}px;width:${w + 1.2}px;height:${H}px;transform-style:preserve-3d;will-change:transform`, [fr, bk]);
-      return { el, fs, bs, bk, left, back: false };
-    };
-    const addBack = (st, i) => {
-      st.back = true;
-      if (tgt) {
-        const xf = dir > 0 ? 2 * W - (i + .5) * w : -(W - (i + .5) * w);   // pusat strip setelah terbalik penuh
-        st.bk.append(place(tgt.cloneNode(true), tq.left - lr.left - (xf - w / 2), tq.top - lr.top, tq.width, tq.height));
-      } else { const g = place(leaf.cloneNode(true), -st.left, 0, W, H); g.style.opacity = '.2'; st.bk.append(g); }
-      st.bk.append(st.bs);
-    };
-    const cast = layer(`position:absolute;top:0;height:${H}px;transform:translateZ(1px);pointer-events:none;opacity:0;background:linear-gradient(${dir > 0 ? 'to right' : 'to left'},rgba(0,0,0,0),rgba(0,0,0,.34) 40%,rgba(0,0,0,0))`, []);
-    root.append(flat, cast);
+    // bagian yang masih datar
+    const flatShade = layer('position:absolute;inset:0');
+    const flatWrap = layer(`position:absolute;inset:0;clip-path:none`, [flat, flatShade]);
+    // bagian yang terlipat (kanvas 3x lebih besar supaya bisa keluar dari halaman)
+    const back = tgt ? place(tgt.cloneNode(true), tq.left - lr.left, tq.top - lr.top, tq.width, tq.height) : (() => { const g = place(leaf.cloneNode(true), 0, 0, W, H); g.style.opacity = '.18'; return g; })();
+    const flapBox = layer(`position:absolute;left:${W}px;top:${H}px;width:0;height:0;transform-origin:0 0`, [back]);
+    const flapShade = layer('position:absolute;inset:0');
+    const wrap = layer(`position:absolute;left:${-W}px;top:${-H}px;width:${3 * W}px;height:${3 * H}px;background:var(--bg);display:none`, [flapBox, flapShade]);
+    root.append(flatWrap, wrap);
     if (cover) mfEl.append(cover);
     mfEl.append(root);
-    const R0 = Math.min(W * .12, 70);
-    const edge = (s, r) => (s / r <= Math.PI ? s - r * Math.sin(s / r) : 2 * s - Math.PI * r);
-    let cur = 0;
-    const set = e => {
-      cur = e = Math.max(0, Math.min(2 * W - 1, e));
-      const p = e / (2 * W), r = Math.max(3, R0 * (1 - p * .9));
-      let lo = 0, hi = W;
-      for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (edge(m, r) < e) lo = m; else hi = m; }
-      const s = (lo + hi) / 2, i0 = Math.max(0, Math.min(N, Math.ceil(s / w - .5)));
-      flat.style.clipPath = dir > 0 ? `inset(0 0 0 ${i0 * w}px)` : `inset(0 ${i0 * w}px 0 0)`;
-      for (let i = 0; i < N; i++) {
-        let st = strips[i];
-        if (i >= i0) { if (st) st.el.style.display = 'none'; continue; }
-        if (!st) { st = strips[i] = mk(i); root.append(st.el); }
-        st.el.style.display = '';
-        const c = (i + .5) * w, d = s - c, over = d / r > Math.PI, f = Math.min(d / r, Math.PI);
-        if (f > 1.5 && !st.back) addBack(st, i);
-        const x = over ? s + d - Math.PI * r : s - r * Math.sin(f), z = over ? 2 * r : r * (1 - Math.cos(f));
-        st.el.style.transform = `translate3d(${sg * (x - c)}px,0,${z}px) rotateY(${-sg * f}rad)`;
-        const fa = q => .36 * Math.sin(Math.min(Math.max(q, 0) / r, Math.PI)), ba = q => .06 + .24 * Math.sin(Math.min(Math.max(q, 0) / r, Math.PI));
-        const g = (fn, flip) => { const a1 = fn(d + w / 2), a2 = fn(d - w / 2); return `linear-gradient(to right,rgba(0,0,0,${flip ? a2 : a1}),rgba(0,0,0,${flip ? a1 : a2}))`; };
-        st.fs.style.background = g(fa, dir < 0);
-        if (st.back) st.bs.style.background = g(ba, dir < 0);
-      }
-      cast.style.left = (dir > 0 ? s - r : W - s - 3 * r) + 'px';
-      cast.style.width = 4 * r + 'px';
-      cast.style.opacity = Math.min(1, e / 30) * (1 - p);
+    const grad = (bw, bh, nx, ny, mx, my, stops) => {
+      const th = Math.atan2(nx, -ny), L = Math.abs(bw * Math.sin(th)) + Math.abs(bh * Math.cos(th));
+      const p0 = (mx - (bw / 2 - nx * L / 2)) * nx + (my - (bh / 2 - ny * L / 2)) * ny;
+      return `linear-gradient(${th * 180 / Math.PI}deg,${stops.map(([o, c]) => `${c} ${(p0 + o).toFixed(1)}px`).join(',')})`;
     };
-    const anim = (to, ms) => new Promise(res => {
-      const a = cur, t0 = performance.now();
+    const rect = [[0, 0], [W, 0], [W, H], [0, H]];
+    let cur = 0, curDy = 0;
+    const set = (e, dy) => {
+      cur = e = Math.max(0, Math.min(2 * W, e)); curDy = dy = dy || 0;
+      const vx = dir * e, len = Math.hypot(vx, dy);
+      if (len < 1.5) { flatWrap.style.clipPath = 'none'; wrap.style.display = 'none'; flatShade.style.background = 'none'; return; }
+      const nx = vx / len, ny = dy / len, mx = gx + vx / 2, my = y0 + dy / 2;
+      const side = (x, y) => (x - mx) * nx + (y - my) * ny;
+      const clip = sgn => {   // rect dipotong setengah bidang
+        const out = [];
+        rect.forEach((a, i) => {
+          const b = rect[(i + 1) % 4], da = sgn * side(a[0], a[1]), db = sgn * side(b[0], b[1]);
+          if (da >= 0) out.push(a);
+          if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+        });
+        return out;
+      };
+      const poly = (pts, ox, oy) => (pts.length < 3 ? 'polygon(0 0)' : `polygon(${pts.map(q => `${(q[0] + ox).toFixed(1)}px ${(q[1] + oy).toFixed(1)}px`).join(',')})`);
+      const fl = clip(1), fp = clip(-1), k = Math.pow(1 - e / (2 * W), .6);
+      flatWrap.style.clipPath = poly(fl, 0, 0);
+      const h = len / 2;
+      flatShade.style.background = grad(W, H, nx, ny, mx, my, [[0, 'rgba(0,0,0,.2)'], [h, `rgba(0,0,0,${.22 * Math.min(1, e / 30)})`], [h + 46, 'rgba(0,0,0,0)']]);
+      if (fp.length < 3) { wrap.style.display = 'none'; return; }
+      wrap.style.display = '';
+      wrap.style.clipPath = poly(fp.map(q => { const d = 2 * side(q[0], q[1]); return [q[0] - d * nx, q[1] - d * ny]; }), W, H);
+      const r00 = 1 - 2 * nx * nx, r01 = -2 * nx * ny, r11 = 1 - 2 * ny * ny, tx = 2 * (mx * nx + my * ny) * nx, ty = 2 * (mx * nx + my * ny) * ny;
+      flapBox.style.transform = tgt ? `matrix(${-r00},${-r01},${r01},${r11},${2 * hx * r00 + tx},${2 * hx * r01 + ty})` : `matrix(${r00},${r01},${r01},${r11},${tx},${ty})`;
+      flapShade.style.background = grad(3 * W, 3 * H, nx, ny, mx + W, my + H, [[0, `rgba(0,0,0,${.3 * k})`], [14, `rgba(0,0,0,${.1 * k})`], [38, `rgba(255,255,255,${.16 * k})`], [84, 'rgba(255,255,255,0)']]);
+    };
+    const anim = (to, ms, dyTo, arc) => new Promise(res => {
+      const a = cur, d0 = curDy, t0 = performance.now();
       const tick = t => {
         if (!root.isConnected) return res();
         const k = Math.min(1, (t - t0) / Math.max(1, ms)), q = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        set(a + (to - a) * q);
+        set(a + (to - a) * q, d0 + (dyTo - d0) * q + (arc || 0) * Math.sin(Math.PI * q));
         if (k < 1) requestAnimationFrame(tick); else res();
       };
       requestAnimationFrame(tick);
@@ -4196,20 +4196,20 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const ctl = {
       W, dir, alive: true, set, get e() { return cur; },
       clean() { ctl.alive = false; root.remove(); if (cover) cover.remove(); },
-      run(ms) { return anim(2 * W - 1, ms).then(ctl.clean); },
+      run(ms) { return anim(2 * W, ms, 0, -.2 * H).then(ctl.clean); },
       async finish(commit) {
-        if (commit) await anim(2 * W - 1, 120 + 460 * (1 - cur / (2 * W)));
-        else { await anim(0, 140 + 200 * (cur / (2 * W))); if (root.isConnected) body.innerHTML = oldHtml; }
+        if (commit) await anim(2 * W, 120 + 400 * (1 - cur / (2 * W)), 0);
+        else { await anim(0, 140 + 200 * (cur / (2 * W)), 0); if (root.isConnected) body.innerHTML = oldHtml; }
         ctl.clean();
       }
     };
-    set(0);
+    set(0, 0);
     return ctl;
   }
   function mfTurn(body, old, html, dir) {
     const c = mfCurl(body, old, html, dir);
     if (!c) { body.innerHTML = html; return; }
-    return c.run(480);
+    return c.run(520);
   }
   // spread berikutnya/sebelumnya siap dipakai (sudah ada di cache)? kalau belum, tarik jari tidak memulai curl
   function mfPeek(dir) {
@@ -4239,13 +4239,14 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         if (ax < 8 && ay < 8) return;
         const html = ax > ay && dx > 0 && !MF.pre ? mfPeek(dr.dir) : null;
         const old = body.querySelector('.mf-spread');
-        dr.ctl = html && old ? mfCurl(body, old, html, dr.dir) : null;
+        dr.ctl = html && old ? mfCurl(body, old, html, dr.dir, dr.y) : null;
         if (!dr.ctl) { dr = null; return; }
         MF.dragged = true;
         body.style.userSelect = 'none';
         try { body.setPointerCapture(e.pointerId); } catch (x) {}
       }
-      dr.ctl.set(Math.max(0, dx));
+      const lim = Math.max(30, dx) * .5;
+      dr.ctl.set(Math.max(0, dx), Math.max(-lim, Math.min(lim, e.clientY - dr.y)));
     });
     const up = e => {
       if (!dr || e.pointerId !== dr.id) return;
