@@ -30,7 +30,7 @@
   <meta name="twitter:image" content="https://www.rhishere.my.id/reload/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&family=Scheherazade+New:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&family=Scheherazade+New:wght@500;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@500&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js?sri=1" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js?sri=1" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js?sri=1" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
@@ -417,12 +417,12 @@
     .mf-body{flex:1;min-height:0;container-type:size;overflow:auto;display:flex;padding:12px}
     .mf-body>.em,.mf-body>.row{margin:auto}
     .mf-spread{display:flex;direction:rtl;gap:3px;margin:auto}
-    .mf-page{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);direction:rtl;flex:none;width:min(100cqw,100cqh * .64,720px);aspect-ratio:.64;padding:14px 14px 26px;border-radius:20px;background:var(--card-g);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);color:var(--h);border:1px solid var(--bd);box-shadow:var(--sh);animation:pageFadeIn .3s both}
-    .mf-spread.two .mf-page{width:min(50cqw - 2px,100cqh * .64,720px)}
+    .mf-page{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);direction:rtl;flex:none;width:calc(min(100cqw,100cqh * .64,720px) * var(--mfz,1));aspect-ratio:.64;padding:14px 14px 26px;border-radius:20px;background:var(--card-g);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);color:var(--h);border:1px solid var(--bd);box-shadow:var(--sh);animation:pageFadeIn .3s both}
+    .mf-spread.two .mf-page{width:calc(min(50cqw - 2px,100cqh * .64,720px) * var(--mfz,1))}
     .mf-spread.two .mf-page:first-child{border-radius:20px 4px 4px 20px;box-shadow:inset 18px 0 22px -20px rgba(60,40,20,.45),var(--sh)}
     .mf-spread.two .mf-page:last-child{border-radius:4px 20px 20px 4px;box-shadow:inset -18px 0 22px -20px rgba(60,40,20,.45),var(--sh)}
     .mf-no{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:var(--m)}
-    .mf-line{min-width:0;display:flex;justify-content:center;align-items:center;font:500 calc(5.1cqw * var(--k,1))/1 'Scheherazade New','Amiri','Noto Naskh Arabic',serif}
+    .mf-line{min-width:0;display:flex;justify-content:center;align-items:center;font:500 calc(5.1cqw * var(--k,1))/1 var(--mff,'Scheherazade New','Amiri','Noto Naskh Arabic',serif)}
     .mf-tx{flex:none;white-space:nowrap}
     .mf-e{position:relative;background:none;border:0;padding:0;font:inherit;font-size:.85em;color:var(--p);border-radius:999px;cursor:pointer}
     .mf-e::after{content:'';position:absolute;inset:-6px -3px}
@@ -750,14 +750,32 @@ body.u-home :is(button,select,label:has(input),a[onclick],[role=button],[onclick
 #mf-sl li.on{background:var(--pl)}
 #mf-sl li.none{color:var(--m);cursor:default}
 @media (max-width:420px){.mf-cb input{width:140px}}
-.set-h{margin:6px 0 2px;font-size:12px;font-weight:700;color:var(--m);text-align:left}
-.set-n{margin:0;font-size:12px;color:var(--m);text-align:left}
-body.u-home .mc label.set{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;margin:0;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;text-align:left;font-size:14px;font-weight:400;cursor:pointer}
-body.u-home .mc label.set>span{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
-body.u-home .mc label.set b{font-size:14px;font-weight:700;color:var(--b)}
-body.u-home .mc label.set small{font-size:12px;line-height:1.4;font-weight:400;color:var(--m)}
-body.u-home .mc label.set input{flex:none;width:22px;height:22px;margin:0;padding:0;accent-color:var(--p)}
-html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.set-sec{display:flex;flex-direction:column;text-align:left}
+.set-sec>b{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:15px}
+body.u-home .set{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;border-top:1px solid var(--bd)}
+body.u-home .set-sec>b+.set{border-top:0}
+.set-t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.set-t b{font-size:14px;font-weight:600;color:var(--b)}
+.set-t small{font-size:12px;line-height:1.45;color:var(--m)}
+.set-c{display:flex;align-items:center;gap:10px;flex:none;font-size:12px;color:var(--m)}
+.set-n{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--m)}
+body.u-home .set input[type=time],body.u-home .set select{width:auto;min-width:0;min-height:44px}
+body.u-home .set input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:56px;height:44px;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
+body.u-home .set input[type=checkbox]::before{content:"";position:absolute;left:4px;top:8px;width:48px;height:28px;border-radius:99px;background:color-mix(in srgb,var(--m) 40%,transparent);transition:background .2s}
+body.u-home .set input[type=checkbox]::after{content:"";position:absolute;left:8px;top:12px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+body.u-home .set input[type=checkbox]:checked::before{background:var(--p)}
+body.u-home .set input[type=checkbox]:checked::after{transform:translateX(20px)}
+body.u-home .set input[type=checkbox]:disabled{opacity:.55;cursor:not-allowed}
+.seg{display:flex;flex:none;gap:4px;padding:3px;border:1px solid var(--bd);border-radius:12px;background:var(--surf)}
+.seg button{min-height:44px;padding:0 12px;border:0;border-radius:9px;background:transparent;font:600 13px/1 inherit;color:var(--m);white-space:nowrap}
+.seg button[aria-checked=true]{background:var(--p);color:var(--on-p,#fff)}
+@media (max-width:640px){body.u-home .set.wide{flex-direction:column;align-items:stretch;gap:8px}.seg{width:100%}.seg button{flex:1;padding:0 6px}}
+body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);border-radius:0 0 14px 14px}
+.mf-tr{position:relative;z-index:3;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;max-height:32vh;overflow:auto;padding:10px 14px;background:var(--bg);border-top:1px solid var(--bd)}
+.mf-tr[hidden]{display:none}
+.mf-tr p{margin:2px 0 0;font-size:14px;line-height:1.55;color:var(--b)}
+.mf-body.zm{justify-content:flex-start;touch-action:pan-x pan-y}
+.mf-body.zm .mf-spread{margin:0}
   </style>
 </head>
 <body class="u-home">
@@ -1064,7 +1082,14 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
   // ===== Pengingat imsak / berbuka / isya =====
   let remindT = [], remindDay = null;
   const remindOn = () => { try { return localStorage.getItem('rl_remind') === '1' && 'Notification' in window && Notification.permission === 'granted'; } catch (e) { return false; } };
+  function beep() {
+    try {
+      const c = new (window.AudioContext || window.webkitAudioContext)();
+      [660, 880].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * .2; o.frequency.value = f; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .17); o.start(t); o.stop(t + .18); });
+    } catch (e) {}
+  }
   function notify(title, body) {
+    if (sv('snd', false)) beep();
     const opt = { body, icon: 'icon-192.png', tag: title };
     try {
       if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, opt));
@@ -1077,8 +1102,11 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
     return (S.imsak || []).flatMap(r => [
       { date: r.date, kind: 'imsak', at: at(r.date, r.imsak) - 10 * 6e4, title: 'Sebentar lagi imsak', body: `Imsak pukul ${r.imsak}. Segera akhiri sahur.` },
       { date: r.date, kind: 'berbuka', at: at(r.date, r.maghrib), title: 'Waktunya berbuka', body: `Adzan Maghrib ${r.maghrib}. Selamat berbuka puasa.` },
-      { date: r.date, kind: 'isya', at: at(r.date, r.isya), title: 'Waktu Isya', body: 'Siap tarawih? Jangan lupa ceklis ibadah hari ini.' }
-    ]).filter(x => x.at > Date.now() - 20 * 6e4); // yang baru saja jatuh tempo ikut disimpan: pushnya mungkin belum tiba
+      { date: r.date, kind: 'isya', at: at(r.date, r.isya), title: 'Waktu Isya', body: 'Siap tarawih? Jangan lupa ceklis ibadah hari ini.' },
+      { date: r.date, kind: 'subuh', at: at(r.date, r.subuh), title: 'Waktu Subuh', body: `Subuh pukul ${r.subuh}. Selamat beribadah.` },
+      { date: r.date, kind: 'tilawah', at: at(r.date, sv('rm_tilawah_t', '16:30')), title: 'Waktunya tilawah', body: 'Luangkan waktu membaca Al-Qur’an hari ini.' },
+      { date: r.date, kind: 'jurnal', at: at(r.date, sv('rm_jurnal_t', '21:30')), title: 'Waktunya jurnal malam', body: 'Tulis syukur dan refleksi hari ini sebelum tidur.' }
+    ]).filter(x => sv('rm_' + x.kind, x.kind === 'imsak' || x.kind === 'berbuka' || x.kind === 'isya')).filter(x => x.at > Date.now() - 20 * 6e4); // yang baru saja jatuh tempo ikut disimpan: pushnya mungkin belum tiba
   }
   function scheduleReminders() {
     remindT.forEach(clearTimeout);
@@ -1087,7 +1115,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
     if (!remindOn() || !S.imsak || !S.imsak.length) return; // kosong = gagal dimuat: jadwal di server jangan ditimpa
     const L = reminderList(), near = [remindDay, addD(remindDay, 1)];
     L.filter(x => x.at > Date.now() && near.includes(x.date)).forEach(x => remindT.push(setTimeout(() => notify(x.title, x.body), x.at - Date.now())));
-    return pushRun(() => pushSync(L)).catch(() => false);
+    return pushRun(() => pushSync(L.filter(x => ['imsak', 'berbuka', 'isya'].includes(x.kind)))).catch(() => false);
   }
 
   // ===== Web Push: pengingat saat aplikasi tertutup (perlu 010-push.sql, push-sw.js, fungsi kirim-pengingat) =====
@@ -1237,11 +1265,12 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
     ['game', 'Games', 'gamepad-2'],
     ['daily', 'Daily Jurnal', 'check-circle-2'],
     ['jurnal', 'Jurnaling', 'pen-line'],
-    ['recap', 'Recap', 'award']
+    ['recap', 'Recap', 'award'],
+    ['settings', 'Pengaturan', 'settings']
   ];
 
   // Tanpa login hanya ini yang terbuka; sisanya berikon kunci dan membuka halaman masuk. Game gratis: Susun Kata Ayat.
-  const FREE = ['home', 'cal', 'doa', 'game'], FREE_GAME = 'words';
+  const FREE = ['home', 'cal', 'doa', 'game', 'settings'], FREE_GAME = 'words';
   const lockedP = p => !S.user && !FREE.includes(p);
 
   const DOA_LIST = [
@@ -1400,7 +1429,8 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
     jurnal: ['Jurnaling', 'Refleksi dan catatan hari ini'],
     recap: ['Ramadhan Recap', 'Kartu ringkasan pencapaian ibadahmu'],
     admin: ['Dashboard Admin', 'Ringkasan, konten, dan pengaturan aplikasi'],
-    users: ['Daftar User', 'Pengguna terdaftar dan status aktif']
+    users: ['Daftar User', 'Pengguna terdaftar dan status aktif'],
+    settings: ['Pengaturan', 'Tampilan, mushaf, pengingat, dan data akunmu']
   };
 
   const MOODS = [
@@ -1677,6 +1707,55 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
           </tr>`).join('')}
       </table>` : `<p class="em">${p.city_id ? (r ? 'Jadwal belum tersedia' : skelRows(8)) : 'Pilih kota atau kabupaten di atas untuk melihat jadwal imsakiyyah'}</p>`;
   }
+
+  V.settings = () => {
+    const user = S.user && !S.admin, sys = sysReduced();
+    const row = (k, title, desc, ctl, wide) => `<div class="set${wide ? ' wide' : ''}"><div class="set-t"><b id="st-${k}">${title}</b>${desc ? `<small>${desc}</small>` : ''}</div>${ctl}</div>`;
+    const sw = (k, title, desc, on, opt = {}) => row(k, title, desc, `<input type="checkbox" role="switch" aria-labelledby="st-${k}" ${on ? 'checked' : ''} ${opt.off ? 'disabled' : ''} onchange="${opt.fn || `setSetting('${k}',this.checked)`}">`);
+    const seg = (k, title, desc, opts, cur) => row(k, title, desc, `<div class="seg" role="radiogroup" aria-labelledby="st-${k}">${opts.map(([v, l]) => `<button type="button" role="radio" aria-checked="${String(cur) === String(v)}" onclick="setSetting('${k}',${typeof v === 'number' ? v : `'${v}'`})">${l}</button>`).join('')}</div>`, true);
+    const act = (k, title, desc, label, fn, cls = 's') => row(k, title, desc, `<button class="btn ${cls}" aria-labelledby="st-${k}" onclick="${fn}">${label}</button>`);
+    const tm = (k, title, desc, def) => row(k, title, desc, `<div class="set-c"><span id="st-${k}_t">Jam</span><input type="time" aria-labelledby="st-${k}_t" value="${sv(k + '_t', def)}" onchange="setSetting('${k}_t',this.value)"><input type="checkbox" role="switch" aria-labelledby="st-${k}" ${sv(k, false) ? 'checked' : ''} onchange="setSetting('${k}',this.checked)"></div>`);
+    const sec = (icon, title, rows, note) => `<div class="card set-sec"><b>${ic(icon, 17)} ${title}</b>${rows.join('')}${note ? `<p class="set-n">${note}</p>` : ''}</div>`;
+    const on = remindOn(), corr = +sv('tz_corr', 0);
+    const out = [
+      sec('palette', 'Tampilan', [seg('theme', 'Tema', 'Otomatis mengikuti pengaturan perangkat.', [['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']], sv('theme', 'auto'))]),
+      sec('book-open', 'Mushaf', [
+        sw('mf_reduce', 'Kurangi gerakan', sys ? 'Perangkat Anda meminta kurangi gerakan, jadi pilihan ini sudah aktif.' : 'Pindah halaman langsung, tanpa efek lipatan kertas dan tanpa tarik dari tepi.', sys || sv('mf_reduce', false), { off: sys }),
+        seg('mf_resume', 'Buka dari', 'Saat mushaf dibuka tanpa memilih halaman.', [['mark', 'Tanda terakhir'], ['page', 'Halaman terakhir']], sv('mf_resume', 'mark')),
+        seg('mf_layout', 'Tata letak', 'Otomatis menampilkan dua halaman di layar lebar.', [['auto', 'Otomatis'], ['1', 'Satu halaman'], ['2', 'Dua halaman']], sv('mf_layout', 'auto')),
+        seg('mf_zoom', 'Ukuran halaman', 'Geser untuk melihat bagian lain. Tarik-lipat dimatikan saat diperbesar.', [[1, '100%'], [1.15, '115%'], [1.3, '130%']], sv('mf_zoom', 1)),
+        seg('mf_font', 'Jenis huruf', '', [['sch', 'Scheherazade'], ['amiri', 'Amiri'], ['naskh', 'Naskh']], sv('mf_font', 'sch')),
+        sw('mf_wake', 'Layar tetap menyala', navigator.wakeLock ? 'Layar tidak padam selama mushaf terbuka.' : 'Browser ini belum mendukung.', sv('mf_wake', false), { off: !navigator.wakeLock }),
+        sw('mf_tr', 'Tampilkan terjemahan', 'Ketuk nomor ayat untuk melihat terjemahan Indonesia (Kemenag). Perlu internet.', sv('mf_tr', false))
+      ])
+    ];
+    if (user) {
+      out.push(sec('bell', 'Pengingat', [
+        sw('rmon', 'Pengingat waktu ibadah', S.prefs.city_id ? 'Notifikasi imsak, berbuka, dan isya.' : 'Pilih kota dulu di bagian Waktu salat.', on, { fn: 'togRemind()' }),
+        ...(on ? [
+          sw('rm_imsak', 'Imsak', '10 menit sebelum imsak.', sv('rm_imsak', true)),
+          sw('rm_berbuka', 'Berbuka', 'Saat adzan Maghrib.', sv('rm_berbuka', true)),
+          sw('rm_isya', 'Isya dan tarawih', 'Saat masuk waktu Isya.', sv('rm_isya', true)),
+          sw('rm_subuh', 'Subuh', 'Saat masuk waktu Subuh.', sv('rm_subuh', false)),
+          tm('rm_tilawah', 'Tilawah harian', 'Setiap hari selama Ramadhan.', '16:30'),
+          tm('rm_jurnal', 'Jurnal malam', 'Pengingat menulis syukur dan refleksi.', '21:30'),
+          row('snd', 'Bunyi singkat', 'Bunyi pendek saat pengingat muncul di layar yang sedang terbuka.', `<div class="set-c"><button class="btn s" onclick="testSound()">Coba</button><input type="checkbox" role="switch" aria-labelledby="st-snd" ${sv('snd', false) ? 'checked' : ''} onchange="setSetting('snd',this.checked)"></div>`)
+        ] : [])
+      ], on ? 'Imsak, berbuka, dan isya tetap sampai walau aplikasi ditutup bila notifikasi latar belakang aktif. Subuh, tilawah, dan jurnal hanya muncul saat aplikasi terbuka atau berjalan di latar belakang. Adzan tidak diputar oleh aplikasi.' : ''));
+      out.push(sec('map-pin', 'Waktu salat', [
+        act('city', 'Kota', esc(S.prefs.city_name || 'Belum dipilih'), 'Ganti kota', "go('imsak')"),
+        row('tz_corr', 'Koreksi menit', 'Menambah atau mengurangi menit pada semua jadwal (ihtiyati). Jadwal resmi dari Kemenag tidak berubah.', `<select aria-labelledby="st-tz_corr" onchange="setSetting('tz_corr',+this.value)">${Array.from({ length: 11 }, (_, i) => i - 5).map(v => `<option value="${v}" ${v === corr ? 'selected' : ''}>${v > 0 ? '+' : ''}${v} menit</option>`).join('')}</select>`)
+      ], 'Jadwal memakai ketetapan Bimas Islam Kemenag per kota, jadi metode hitung tidak bisa diganti. Tanggal mulai Ramadhan ditetapkan admin.'));
+    }
+    out.push(sec('smartphone', 'Perangkat', [sw('vibe', 'Getar saat ceklis', 'Getar singkat setiap kali menyelesaikan ceklis.', sv('vibe', true) !== false, { off: !navigator.vibrate })]));
+    if (user) out.push(sec('shield', 'Data dan privasi', [
+      act('pdf', 'Arsip PDF', 'Unduh semua catatan ibadah, tilawah, hafalan, dan jurnalmu.', `${ic('file-down', 16)} Unduh`, 'exportPdf()'),
+      act('code', 'Kode pemulihan', 'Dipakai bila lupa kata sandi. Kode baru membatalkan kode lama.', `${ic('shield', 16)} Buat baru`, 'newCode()'),
+      act('wipe', 'Kosongkan data', 'Hapus catatan ibadah tanpa menghapus akun.', 'Kosongkan', "openM('wipe')"),
+      act('del', 'Hapus akun', 'Akun dan semua datanya dihapus permanen.', 'Hapus akun', "openM('delacc')", 'danger')
+    ]));
+    return `${out.join('')}<p class="note" style="text-align:center">Pengaturan di halaman ini tersimpan di perangkat ini.</p>`;
+  };
 
   V.imsak = () => {
     const p = S.prefs;
@@ -2601,7 +2680,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
     return out;
   }, []);
   const bare = w => w.replace(/[\u06D6-\u06DC\u06DE\u06E9]/g, ''); // kata sama walau beda tanda waqaf
-  const vibe = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+  const vibe = ms => { if (sv('vibe', true) === false) return; try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   function celebrate() {
     const host = document.querySelector('#gm-fs.on .gm-arena-inner');
     if (!host) return;
@@ -3998,6 +4077,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     document.querySelectorAll('.mark-info').forEach(el => { el.textContent = markText(); });
   }
   function mushafMark(s, a, p) {
+    if (sv('mf_tr', false)) mfTranslate(s, a);
     const off = isMark(getMark(), s, a), m = off ? null : { s, a, p };
     try {
       if (m) localStorage.setItem(markKey(), JSON.stringify(m));
@@ -4052,7 +4132,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   // dua halaman saat landscape: ganjil di kanan, genap di kiri (mushaf Madinah)
   const mfWide = window.matchMedia('(orientation:landscape) and (min-width:600px)');
   function mfPair(n) {
-    if (!mfWide.matches) return [n];
+    const lay = sv('mf_layout', 'auto');
+    if (lay === '1' || (lay === 'auto' && !mfWide.matches)) return [n];
     const r = n - (n + 1) % 2;
     return [r, r + 1];
   }
@@ -4135,6 +4216,10 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const flat = place(leaf.cloneNode(true), 0, 0, W, H);
     body.innerHTML = html;
     mfFit();
+    // punggung kertas = halaman tujuan (berikutnya saat maju, sebelumnya saat mundur); di HP satu halaman itu juga dipakai
+    let tgt = null;
+    const np = [...body.querySelectorAll('.mf-page')];
+    if (np.length) { const nq = np.map(p => p.getBoundingClientRect()); let ti = 0; nq.forEach((q, i) => { if (dir > 0 ? q.left > nq[ti].left : q.left < nq[ti].left) ti = i; }); tgt = np[ti]; }
     const hx = dir > 0 ? W : 0, gx = dir > 0 ? 0 : W, y0 = Math.max(.15 * H, Math.min(.88 * H, cy == null ? .85 * H : cy - lr.top));
     const root = layer(`position:absolute;left:${lr.left - er.left}px;top:${lr.top - er.top}px;width:${W}px;height:${H}px;z-index:2;pointer-events:none`);
     root.className = 'mf-flip';
@@ -4142,8 +4227,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const flatShade = layer('position:absolute;inset:0');
     const flatWrap = layer(`position:absolute;inset:0;clip-path:none`, [flat, flatShade]);
     // bagian yang terlipat (kanvas 3x lebih besar supaya bisa keluar dari halaman)
-    const back = place(leaf.cloneNode(true), 0, 0, W, H);   // punggung kertas: tulisan halaman itu sendiri, terbalik dan samar
-    back.style.opacity = '.14';
+    const back = tgt ? place(tgt.cloneNode(true), 2 * hx - W, 0, W, H) : place(leaf.cloneNode(true), 0, 0, W, H);   // diletakkan di slot cermin halaman ini terhadap punggung buku
     const flapBox = layer(`position:absolute;left:${W}px;top:${H}px;width:0;height:0;transform-origin:0 0`, [back]);
     const flapShade = layer('position:absolute;inset:0');
     const wrap = layer(`position:absolute;left:${-W}px;top:${-H}px;width:${3 * W}px;height:${3 * H}px;background:var(--bg);display:none`, [flapBox, flapShade]);
@@ -4183,7 +4267,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       wrap.style.display = '';
       wrap.style.clipPath = poly(fp.map(q => { const d = 2 * side(q[0], q[1]); return [q[0] - d * nx, q[1] - d * ny]; }), W, H);
       const r00 = 1 - 2 * nx * nx, r01 = -2 * nx * ny, r11 = 1 - 2 * ny * ny, tx = 2 * (mx * nx + my * ny) * nx, ty = 2 * (mx * nx + my * ny) * ny;
-      flapBox.style.transform = `matrix(${r00},${r01},${r01},${r11},${tx},${ty})`;
+      flapBox.style.transform = `matrix(${-r00},${-r01},${r01},${r11},${2 * hx * r00 + tx},${2 * hx * r01 + ty})`;
       flapShade.style.background = grad(3 * W, 3 * H, nx, ny, mx + W, my + H, [[0, `rgba(0,0,0,${.3 * k})`], [14, `rgba(0,0,0,${.1 * k})`], [38, `rgba(255,255,255,${.16 * k})`], [84, 'rgba(255,255,255,0)']]);
     };
     const anim = (to, ms, dyTo, arc) => new Promise(res => {
@@ -4226,7 +4310,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const body = $('#mf-body');
     let dr = null, vx = 0, lx = 0, lt = 0;
     body.addEventListener('pointerdown', e => {
-      if (dr || !e.isPrimary || e.button > 0 || mfReduced()) return;
+      if (dr || !e.isPrimary || e.button > 0 || mfReduced() || +sv('mf_zoom', 1) > 1) return;
       const sp = body.querySelector('.mf-spread');
       if (!sp) return;
       const q = sp.getBoundingClientRect(), fx = (e.clientX - q.left) / q.width, dir = fx < .4 ? 1 : fx > .6 ? -1 : 0;
@@ -4315,14 +4399,30 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   mfEl.id = 'mf'; mfEl.setAttribute('role', 'dialog'); mfEl.setAttribute('aria-modal', 'true'); mfEl.setAttribute('aria-label', 'Mushaf'); mfEl.tabIndex = -1;
   document.body.appendChild(mfEl);
 
-  let mfFrom = null;
+  let mfFrom = null, wl = null;
+  const wakeOn = async () => { try { if (sv('mf_wake', false) && navigator.wakeLock && !wl && mfEl.classList.contains('on')) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (e) {} };
+  const wakeOff = () => { try { if (wl) wl.release(); } catch (e) {} wl = null; };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeOn(); });
+  const TRC = {};
+  async function mfTranslate(sn, a) {   // terjemahan Indonesia (Kemenag) untuk ayat yang diketuk
+    const el = $('#mf-tr'), key = `${sn}:${a}`;
+    if (!el) return;
+    const draw = t => { el.innerHTML = `<div><b>QS ${key}</b><p>${esc(t)}</p></div><button class="btn s" onclick="this.parentNode.hidden=true">Tutup</button>`; };
+    el.hidden = false; draw('Memuat terjemahan...');
+    try {
+      if (!TRC[key]) { const j = await (await fetch(`https://api.quran.com/api/v4/quran/translations/33?verse_key=${key}`)).json(); TRC[key] = ((j.translations || [])[0] || {}).text || ''; TRC[key] = TRC[key].replace(/<sup[^>]*>.*?<\/sup>/g, '').replace(/<[^>]+>/g, '').trim(); }
+      draw(TRC[key] || 'Terjemahan tidak tersedia.');
+    } catch (e) { draw('Terjemahan gagal dimuat. Periksa koneksi internet.'); }
+  }
   async function openMushaf(p, fallback) {
     if (S.user && !S.admin && tilBlocked(today()) && !confirm('Hari ini ditandai haid/nifas. Menurut pegangan mazhab Syafi\'i, membuka mushaf ditangguhkan. Tetap buka?')) return;
     await syncMark();
     const m = getMark();
-    let n = +p || (m && m.p) || +fallback;
-    MF.surah = !+p && m ? m.s : 0;
-    if (!n) { try { n = +localStorage.getItem('rl_mf'); } catch (e) {} }
+    const useMark = !+p && m && sv('mf_resume', 'mark') === 'mark';   // pengaturan: buka dari tanda terakhir atau halaman terakhir
+    let n = +p || (useMark && m.p);
+    if (!n && !+p) { try { n = +localStorage.getItem('rl_mf'); } catch (e) {} }
+    if (!n) n = +fallback;
+    MF.surah = useMark ? m.s : 0;
     MF.page = n || 1;
     mfEl.innerHTML = `
       <div class="mf-bar">
@@ -4335,6 +4435,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
         </div>
       </div>
       <div class="mf-body" id="mf-body"></div>
+      <div class="mf-tr" id="mf-tr" role="region" aria-label="Terjemahan ayat" hidden></div>
       <div class="mf-nav">
         <button class="btn s" aria-label="Berikutnya" onclick="mushafStep(1)">${ic('chevron-left', 16)} <span class="mf-t">Berikutnya</span></button>
         <div class="mf-mid">
@@ -4351,12 +4452,17 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     syncBack();
     if (window.lucide) lucide.createIcons();
     MF.cur = 0;
+    const z = +sv('mf_zoom', 1) || 1, ff = { amiri: "'Amiri','Scheherazade New','Noto Naskh Arabic',serif", naskh: "'Noto Naskh Arabic','Scheherazade New',serif" }[sv('mf_font', 'sch')];
+    mfEl.style.setProperty('--mfz', z);
+    if (ff) mfEl.style.setProperty('--mff', ff); else mfEl.style.removeProperty('--mff');
+    $('#mf-body').classList.toggle('zm', z > 1);
+    wakeOn();
     mfCombo();
     mfDrag();
     mfShow(MF.page);
     MF.from = MF.page;
   }
-  function closeMushaf() { mfEl.classList.remove('on'); $('#app').inert = false; if (mfFrom && mfFrom.isConnected) mfFrom.focus(); }
+  function closeMushaf() { wakeOff(); mfEl.classList.remove('on'); $('#app').inert = false; if (mfFrom && mfFrom.isConnected) mfFrom.focus(); }
   const mushafStep = d => { const p = mfPair(MF.page); mfShow(d > 0 ? p[p.length - 1] + 1 : p[0] - 1); };
   const mushafJump = v => { mfShow(v); MF.from = MF.page; };
   const mushafSurah = v => { MF.surah = +v; MF.from = SURAH_PAGE[v - 1]; mfShow(MF.from); };
@@ -4447,22 +4553,10 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
             <button class="btn s w" onclick="copyCode()">${ic('copy', 16)} Salin kode</button>
             <button class="btn w" onclick="closeCode()">Sudah saya simpan ${ic('check', 17)}</button>`, false);
     }
-    if (m === 'settings' && S.user) {
-      const sw = (k, title, desc, forced) => `<label class="set"><span><b>${title}</b><small>${desc}</small></span><input type="checkbox" role="switch" ${setting(k) || forced ? 'checked' : ''} ${forced ? 'disabled' : ''} onchange="setSetting('${k}',this.checked)"></label>`;
-      const sys = sysReduced();
-      return box('sliders-horizontal', 'Pengaturan', 'Tersimpan di perangkat ini, jadi tidak ikut berpindah ke HP atau browser lain.', `
-            <h3 class="set-h">Gerakan</h3>
-            ${sw('mf_reduce', 'Kurangi gerakan di mushaf', 'Pindah halaman langsung, tanpa efek lipatan kertas dan tanpa tarik dari tepi halaman.', sys || setting('app_reduce'))}
-            ${sw('app_reduce', 'Kurangi gerakan di seluruh aplikasi', 'Matikan animasi perpindahan halaman, kalender, dan transisi lainnya.', sys)}
-            ${sys ? '<p class="set-n">Perangkat Anda meminta kurangi gerakan, jadi dua pilihan ini sudah aktif otomatis.</p>' : ''}
-            <a class="lk c" onclick="openM('account')">Kembali</a>`);
-    }
     if (m === 'account' && S.user) {
       return box('user', esc(S.user.full_name || S.user.username), 'Kode pemulihan dipakai untuk mengganti kata sandi bila lupa. Membuat kode baru membatalkan kode lama.', `
-            <button class="btn s w" onclick="openM('settings')">${ic('sliders-horizontal', 17)} Pengaturan</button>
-            <button class="btn w" onclick="newCode()">Buat kode pemulihan baru ${ic('shield', 17)}</button>
-            ${S.admin ? '' : `<button class="btn s w" onclick="exportPdf()">${ic('file-down', 17)} Unduh arsip PDF</button>
-            <div class="row" style="justify-content:center;gap:18px"><a class="lk" onclick="openM('wipe')">Kosongkan data saya</a><a class="lk" onclick="openM('delacc')">Hapus akun</a></div>`}
+            <button class="btn w" onclick="openM(null);go('settings')">${ic('settings', 17)} Buka Pengaturan</button>
+            <button class="btn s w" onclick="newCode()">Buat kode pemulihan baru ${ic('shield', 17)}</button>
             <a class="lk c" onclick="openM(null)">Tutup</a>`);
     }
     if ((m === 'wipe' || m === 'delacc') && S.user) {
@@ -4472,7 +4566,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
             <label>Masukkan password untuk konfirmasi</label>
             <div class="in"><span>${ic('lock', 17)}</span><input id="dp" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();doWipe(${all})}"></div>
             <button class="btn danger w" onclick="doWipe(${all})">${all ? 'Hapus akun dan semua data' : 'Kosongkan data'} ${ic('trash-2', 17)}</button>
-            <a class="lk c" onclick="openM('account')">Batal</a>`);
+            <a class="lk c" onclick="openM(null)">Batal</a>`);
     }
     const reg = m === 'register', adm = m === 'admin';
     return `
@@ -4582,7 +4676,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const appEl = $('#app');
     if (!appEl) return;
     document.body.dataset.pg = S.page; // tema hangat berlaku di semua halaman; data-pg untuk aturan khusus halaman
-    const nav = N.filter(n => !S.admin || ['home', 'cal'].includes(n[0])).concat(S.admin ? [['admin', 'Admin', 'shield'], ['users', 'Daftar User', 'users']] : []);
+    const nav = N.filter(n => !S.admin || ['home', 'cal', 'settings'].includes(n[0])).concat(S.admin ? [['admin', 'Admin', 'shield'], ['users', 'Daftar User', 'users']] : []);
     const y = appEl.scrollTop, sideY = (appEl.querySelector('.side') || {}).scrollTop || 0;
     const keepX = [...appEl.querySelectorAll(SCROLLERS)].map(e => e.scrollLeft);
     const t = TT[S.page] || TT.home;
@@ -4592,7 +4686,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const mainK = S.admin ? nav.map(n => n[0]) : S.user ? ['home', 'ibadah', 'tilawah', 'imsak'] : ['home', 'cal', 'doa', 'game'];
     const barNav = nav.filter(n => mainK.includes(n[0])), moreNav = nav.filter(n => !mainK.includes(n[0]));
     // lembar Menu dikelompokkan; menu di luar kelompok (halaman admin) ditaruh di akhir tanpa judul
-    const GRP = [['Waktu & ibadah', ['cal', 'imsak', 'ibadah', 'tilawah', 'hafalan']], ['Belajar', ['doa', 'kajian', 'game']], ['Jurnal', ['daily', 'jurnal', 'recap']]];
+    const GRP = [['Waktu & ibadah', ['cal', 'imsak', 'ibadah', 'tilawah', 'hafalan']], ['Belajar', ['doa', 'kajian', 'game']], ['Jurnal', ['daily', 'jurnal', 'recap']], ['Aplikasi', ['settings']]];
     const blkNow = !!(S.user && !S.admin && tilBlocked(today()));
     const navMark = (p, z) => lockedP(p) ? `<em class="lki">${ic('lock', z)}</em>` : p === 'tilawah' && blkNow ? `<em class="lki" role="img" aria-label="ditangguhkan hari ini" title="Ditangguhkan hari ini">${ic('pause', z)}</em>` : '';
     const sheetA = n => `<a class="${S.page === n[0] ? 'on' : ''}" onclick="go('${n[0]}')">${ic(n[2], 22)}<span>${n[1]}</span>${navMark(n[0], 12)}</a>`;
@@ -4902,12 +4996,13 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     await boot();
   }
 
-  // pengaturan tampilan: disimpan di perangkat ini (localStorage), tidak menyentuh tabel prefs di Supabase
+  // ===== pengaturan: disimpan di perangkat ini (localStorage), tidak menyentuh tabel prefs di Supabase =====
   function setting(k) { try { return JSON.parse(localStorage.getItem('rl_settings') || '{}')[k]; } catch (e) { return undefined; } }
+  const sv = (k, d) => { const v = setting(k); return v === undefined ? d : v; };
   const sysReduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const mfReduced = () => sysReduced() || !!setting('mf_reduce') || !!setting('app_reduce');
-  const appReduced = () => sysReduced() || !!setting('app_reduce');
-  const applySettings = () => document.documentElement.classList.toggle('rm', !!setting('app_reduce'));
+  const mfReduced = () => sysReduced() || !!setting('mf_reduce');
+  const appReduced = () => sysReduced();
+  const applySettings = () => { const t = setting('theme'), r = document.documentElement; if (t === 'light' || t === 'dark') r.dataset.theme = t; else delete r.dataset.theme; };
   applySettings();
   async function persistPref(p) {
     S.prefs = { ...S.prefs, ...p };
@@ -5348,8 +5443,10 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       render();
     },
     setSetting(k, v) {
-      try { const c = JSON.parse(localStorage.getItem('rl_settings') || '{}'); c[k] = !!v; localStorage.setItem('rl_settings', JSON.stringify(c)); } catch (e) { return msg('Pengaturan tidak bisa disimpan di browser ini'); }
+      try { const c = JSON.parse(localStorage.getItem('rl_settings') || '{}'); c[k] = v; localStorage.setItem('rl_settings', JSON.stringify(c)); } catch (e) { return msg('Pengaturan tidak bisa disimpan di browser ini'); }
       applySettings();
+      if (k === 'tz_corr') ['imsak', 'gimsak'].forEach(x => { if (S[x + 'Raw']) S[x] = S[x + 'Raw'].map(corrRow); });
+      if (/^rm_|^tz_corr$/.test(k)) scheduleReminders();
       render();
     },
     async savePref(p) {
@@ -5742,6 +5839,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       S.vids = S.vids.filter(v => !same(v.id, id));
       render();
     },
+    testSound() { beep(); vibe(60); },
     async togRemind() {
       if (remindOn()) {
         try { localStorage.setItem('rl_remind', '0'); } catch (e) {}
@@ -5867,7 +5965,14 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const k = L.find(x => /^kab/i.test(x.lokasi)) || L.find(x => !/^kota/i.test(x.lokasi));
     return (GUEST_CITY[0] = k ? k.id : null);
   }
+  const shiftHM = (hm, d) => { const m = /^(\d{1,2}):(\d{2})/.exec(hm || ''); if (!m || !d) return hm; const t = ((+m[1] * 60 + +m[2] + d) % 1440 + 1440) % 1440; return String(t / 60 | 0).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  const corrRow = r => { const d = +setting('tz_corr') || 0; if (!d) return r; const o = { ...r }; ['imsak', 'subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'].forEach(k => { if (o[k]) o[k] = shiftHM(o[k], d); }); return o; };
   async function fetchJ(guest) {
+    const key = guest ? 'gimsak' : 'imsak', before = S[key];
+    await fetchJ0(guest);
+    if (S[key] && S[key] !== before) { S[key + 'Raw'] = S[key]; S[key] = S[key].map(corrRow); }
+  }
+  async function fetchJ0(guest) {
     const key = guest ? 'gimsak' : 'imsak';
     let c = S.prefs.city_id;
     if (guest) c = await guestCityId().catch(() => null);
