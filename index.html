@@ -750,6 +750,14 @@ body.u-home :is(button,select,label:has(input),a[onclick],[role=button],[onclick
 #mf-sl li.on{background:var(--pl)}
 #mf-sl li.none{color:var(--m);cursor:default}
 @media (max-width:420px){.mf-cb input{width:140px}}
+.set-h{margin:6px 0 2px;font-size:12px;font-weight:700;color:var(--m);text-align:left}
+.set-n{margin:0;font-size:12px;color:var(--m);text-align:left}
+body.u-home .mc label.set{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;margin:0;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;text-align:left;font-size:14px;font-weight:400;cursor:pointer}
+body.u-home .mc label.set>span{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+body.u-home .mc label.set b{font-size:14px;font-weight:700;color:var(--b)}
+body.u-home .mc label.set small{font-size:12px;line-height:1.4;font-weight:400;color:var(--m)}
+body.u-home .mc label.set input{flex:none;width:22px;height:22px;margin:0;padding:0;accent-color:var(--p)}
+html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   </style>
 </head>
 <body class="u-home">
@@ -4127,14 +4135,6 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const flat = place(leaf.cloneNode(true), 0, 0, W, H);
     body.innerHTML = html;
     mfFit();
-    let tgt = null, tq = null;
-    const np = [...body.querySelectorAll('.mf-page')];
-    if (two && np.length) {
-      const nq = np.map(p => p.getBoundingClientRect());
-      let ti = 0;
-      nq.forEach((q, i) => { if (dir > 0 ? q.left > nq[ti].left : q.left < nq[ti].left) ti = i; });
-      tgt = np[ti]; tq = nq[ti];
-    }
     const hx = dir > 0 ? W : 0, gx = dir > 0 ? 0 : W, y0 = Math.max(.15 * H, Math.min(.88 * H, cy == null ? .85 * H : cy - lr.top));
     const root = layer(`position:absolute;left:${lr.left - er.left}px;top:${lr.top - er.top}px;width:${W}px;height:${H}px;z-index:2;pointer-events:none`);
     root.className = 'mf-flip';
@@ -4142,7 +4142,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const flatShade = layer('position:absolute;inset:0');
     const flatWrap = layer(`position:absolute;inset:0;clip-path:none`, [flat, flatShade]);
     // bagian yang terlipat (kanvas 3x lebih besar supaya bisa keluar dari halaman)
-    const back = tgt ? place(tgt.cloneNode(true), tq.left - lr.left, tq.top - lr.top, tq.width, tq.height) : (() => { const g = place(leaf.cloneNode(true), 0, 0, W, H); g.style.opacity = '.18'; return g; })();
+    const back = place(leaf.cloneNode(true), 0, 0, W, H);   // punggung kertas: tulisan halaman itu sendiri, terbalik dan samar
+    back.style.opacity = '.14';
     const flapBox = layer(`position:absolute;left:${W}px;top:${H}px;width:0;height:0;transform-origin:0 0`, [back]);
     const flapShade = layer('position:absolute;inset:0');
     const wrap = layer(`position:absolute;left:${-W}px;top:${-H}px;width:${3 * W}px;height:${3 * H}px;background:var(--bg);display:none`, [flapBox, flapShade]);
@@ -4158,7 +4159,9 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     let cur = 0, curDy = 0;
     const set = (e, dy) => {
       cur = e = Math.max(0, Math.min(2 * W, e)); curDy = dy = dy || 0;
-      const vx = dir * e, len = Math.hypot(vx, dy);
+      const vx = dir * e, len = Math.hypot(vx, dy), fade = Math.min(1, (1 - e / (2 * W)) / .12);   // memudar halus saat mendarat, tanpa lompatan isi
+      wrap.style.opacity = fade;
+      if (cover) cover.style.opacity = fade;
       if (len < 1.5) { flatWrap.style.clipPath = 'none'; wrap.style.display = 'none'; flatShade.style.background = 'none'; return; }
       const nx = vx / len, ny = dy / len, mx = gx + vx / 2, my = y0 + dy / 2;
       const side = (x, y) => (x - mx) * nx + (y - my) * ny;
@@ -4180,7 +4183,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       wrap.style.display = '';
       wrap.style.clipPath = poly(fp.map(q => { const d = 2 * side(q[0], q[1]); return [q[0] - d * nx, q[1] - d * ny]; }), W, H);
       const r00 = 1 - 2 * nx * nx, r01 = -2 * nx * ny, r11 = 1 - 2 * ny * ny, tx = 2 * (mx * nx + my * ny) * nx, ty = 2 * (mx * nx + my * ny) * ny;
-      flapBox.style.transform = tgt ? `matrix(${-r00},${-r01},${r01},${r11},${2 * hx * r00 + tx},${2 * hx * r01 + ty})` : `matrix(${r00},${r01},${r01},${r11},${tx},${ty})`;
+      flapBox.style.transform = `matrix(${r00},${r01},${r01},${r11},${tx},${ty})`;
       flapShade.style.background = grad(3 * W, 3 * H, nx, ny, mx + W, my + H, [[0, `rgba(0,0,0,${.3 * k})`], [14, `rgba(0,0,0,${.1 * k})`], [38, `rgba(255,255,255,${.16 * k})`], [84, 'rgba(255,255,255,0)']]);
     };
     const anim = (to, ms, dyTo, arc) => new Promise(res => {
@@ -4223,11 +4226,11 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const body = $('#mf-body');
     let dr = null, vx = 0, lx = 0, lt = 0;
     body.addEventListener('pointerdown', e => {
-      if (dr || !e.isPrimary || e.button > 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (dr || !e.isPrimary || e.button > 0 || mfReduced()) return;
       const sp = body.querySelector('.mf-spread');
       if (!sp) return;
       const q = sp.getBoundingClientRect(), fx = (e.clientX - q.left) / q.width, dir = fx < .4 ? 1 : fx > .6 ? -1 : 0;
-      if (dir) dr = { x: e.clientX, y: e.clientY, dir, id: e.pointerId, ctl: null };
+      if (dir) { dr = { x: e.clientX, y: e.clientY, dir, id: e.pointerId, ctl: null }; body.style.userSelect = 'none'; body.style.webkitUserSelect = 'none'; const g = getSelection(); if (g) g.removeAllRanges(); }
       lx = e.clientX; lt = e.timeStamp; vx = 0;
     });
     body.addEventListener('pointermove', e => {
@@ -4237,10 +4240,11 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       if (!dr.ctl) {
         const ax = Math.abs(e.clientX - dr.x), ay = Math.abs(e.clientY - dr.y);
         if (ax < 8 && ay < 8) return;
+        if (ay > ax) { dr = null; body.style.userSelect = body.style.webkitUserSelect = ''; return; }
         const html = ax > ay && dx > 0 && !MF.pre ? mfPeek(dr.dir) : null;
         const old = body.querySelector('.mf-spread');
         dr.ctl = html && old ? mfCurl(body, old, html, dr.dir, dr.y) : null;
-        if (!dr.ctl) { dr = null; return; }
+        if (!dr.ctl) { dr = null; body.style.userSelect = body.style.webkitUserSelect = ''; return; }
         MF.dragged = true;
         body.style.userSelect = 'none';
         try { body.setPointerCapture(e.pointerId); } catch (x) {}
@@ -4251,14 +4255,15 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const up = e => {
       if (!dr || e.pointerId !== dr.id) return;
       const d = dr; dr = null;
-      body.style.userSelect = '';
+      body.style.userSelect = body.style.webkitUserSelect = '';
       if (!d.ctl) return;
       setTimeout(() => { MF.dragged = false; }, 80);
-      if (d.ctl.e > Math.min(d.ctl.W * .3, 90) || vx > .6) { MF.pre = d.ctl; mushafStep(d.dir); }
+      if (d.ctl.e > Math.min(d.ctl.W * .3, 90) || (vx > .6 && d.ctl.e > 40)) { MF.pre = d.ctl; mushafStep(d.dir); }
       else d.ctl.finish(false);
     };
     body.addEventListener('pointerup', up);
-    body.addEventListener('pointercancel', e => { if (dr && dr.ctl && e.pointerId === dr.id) { const d = dr; dr = null; d.ctl.finish(false); } else dr = null; });
+    body.addEventListener('pointercancel', e => { body.style.userSelect = body.style.webkitUserSelect = ''; if (dr && dr.ctl && e.pointerId === dr.id) { const d = dr; dr = null; d.ctl.finish(false); } else dr = null; });
+    body.addEventListener('selectstart', e => { if (dr) e.preventDefault(); });
     body.addEventListener('click', e => { if (MF.dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
@@ -4282,7 +4287,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       const pre = MF.pre;
       MF.pre = null;
       if (pre && pre.alive && pre.dir === dir) await pre.finish(true);   // curl yang sudah ditarik jari: selesaikan saja
-      else if (dir && !matchMedia('(prefers-reduced-motion: reduce)').matches) { if (pre && pre.alive) pre.clean(); await mfTurn(body, old, html, dir); }
+      else if (dir && !mfReduced()) { if (pre && pre.alive) pre.clean(); await mfTurn(body, old, html, dir); }
       else { if (pre && pre.alive) pre.clean(); body.innerHTML = html; }
       if (my !== MF.busy) return;
       MF.cur = MF.page;
@@ -4442,8 +4447,19 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
             <button class="btn s w" onclick="copyCode()">${ic('copy', 16)} Salin kode</button>
             <button class="btn w" onclick="closeCode()">Sudah saya simpan ${ic('check', 17)}</button>`, false);
     }
+    if (m === 'settings' && S.user) {
+      const sw = (k, title, desc, forced) => `<label class="set"><span><b>${title}</b><small>${desc}</small></span><input type="checkbox" role="switch" ${setting(k) || forced ? 'checked' : ''} ${forced ? 'disabled' : ''} onchange="setSetting('${k}',this.checked)"></label>`;
+      const sys = sysReduced();
+      return box('sliders-horizontal', 'Pengaturan', 'Tersimpan di perangkat ini, jadi tidak ikut berpindah ke HP atau browser lain.', `
+            <h3 class="set-h">Gerakan</h3>
+            ${sw('mf_reduce', 'Kurangi gerakan di mushaf', 'Pindah halaman langsung, tanpa efek lipatan kertas dan tanpa tarik dari tepi halaman.', sys || setting('app_reduce'))}
+            ${sw('app_reduce', 'Kurangi gerakan di seluruh aplikasi', 'Matikan animasi perpindahan halaman, kalender, dan transisi lainnya.', sys)}
+            ${sys ? '<p class="set-n">Perangkat Anda meminta kurangi gerakan, jadi dua pilihan ini sudah aktif otomatis.</p>' : ''}
+            <a class="lk c" onclick="openM('account')">Kembali</a>`);
+    }
     if (m === 'account' && S.user) {
       return box('user', esc(S.user.full_name || S.user.username), 'Kode pemulihan dipakai untuk mengganti kata sandi bila lupa. Membuat kode baru membatalkan kode lama.', `
+            <button class="btn s w" onclick="openM('settings')">${ic('sliders-horizontal', 17)} Pengaturan</button>
             <button class="btn w" onclick="newCode()">Buat kode pemulihan baru ${ic('shield', 17)}</button>
             ${S.admin ? '' : `<button class="btn s w" onclick="exportPdf()">${ic('file-down', 17)} Unduh arsip PDF</button>
             <div class="row" style="justify-content:center;gap:18px"><a class="lk" onclick="openM('wipe')">Kosongkan data saya</a><a class="lk" onclick="openM('delacc')">Hapus akun</a></div>`}
@@ -4505,7 +4521,6 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   });
 
   const SCROLLERS = '.strip,.cat-pills,.cal-pills,.bn';
-  const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const INDICATORS = [
     ['side', '.side .nv.on', true],
     ['bn', '.bn a.on', true],
@@ -4524,14 +4539,14 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       const r = e.getBoundingClientRect();
       rects[k] = { x: r.left, y: r.top };
       const p = lastRects[k];
-      if (!p || REDUCED || (pageNav && !nav) || (k === 'mon' && monthShift)) return;
+      if (!p || appReduced() || (pageNav && !nav) || (k === 'mon' && monthShift)) return;
       const dx = p.x - r.left, dy = p.y - r.top;
       if (Math.abs(dx) + Math.abs(dy) < 2) return;
       e.animate([{ transform: `translate(${dx}px,${dy}px) scale(.94)` }, { transform: 'translate(0,0) scale(1)' }], { duration: 560, easing: SPRING });
     });
     lastRects = rects;
 
-    if (monthShift && !REDUCED) {
+    if (monthShift && !appReduced()) {
       const ps = [...appEl.querySelectorAll('.cal-pills .cal-mp')];
       if (ps.length > 1) {
         const slot = ps[1].getBoundingClientRect().left - ps[0].getBoundingClientRect().left;
@@ -4620,7 +4635,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     if (side) side.scrollTop = sideY;
     appEl.querySelectorAll(SCROLLERS).forEach((e, i) => glideTo(e, animatePage === true ? 0 : (keepX[i] || 0)));
     slideIndicators(appEl, animatePage === true);
-    if (animatePage && window.gsap && !REDUCED) {
+    if (animatePage && window.gsap && !appReduced()) {
       const blocks = appEl.querySelectorAll('.main > .card, .main > .grid > .card, .main > .hero, .main > .pill, .main > .cd-box, .main > .uzur-bar' + (animatePage === true ? ', .main > .strip' : ''));
       const fadeSet = [...blocks].flatMap(b => animatePage === 'soft' && b.classList.contains('cal-card') ? [...b.children] : [b]);
       if (fadeSet.length) {
@@ -4887,6 +4902,13 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     await boot();
   }
 
+  // pengaturan tampilan: disimpan di perangkat ini (localStorage), tidak menyentuh tabel prefs di Supabase
+  function setting(k) { try { return JSON.parse(localStorage.getItem('rl_settings') || '{}')[k]; } catch (e) { return undefined; } }
+  const sysReduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const mfReduced = () => sysReduced() || !!setting('mf_reduce') || !!setting('app_reduce');
+  const appReduced = () => sysReduced() || !!setting('app_reduce');
+  const applySettings = () => document.documentElement.classList.toggle('rm', !!setting('app_reduce'));
+  applySettings();
   async function persistPref(p) {
     S.prefs = { ...S.prefs, ...p };
     if (S.admin) { // admin bukan peserta (tanpa baris prefs): simpan di perangkat ini
@@ -5323,6 +5345,11 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       await T.del('items', id);
       S.items = S.items.filter(i => !same(i.id, id));
       S.checks = S.checks.filter(c => !same(c.item_id, id));
+      render();
+    },
+    setSetting(k, v) {
+      try { const c = JSON.parse(localStorage.getItem('rl_settings') || '{}'); c[k] = !!v; localStorage.setItem('rl_settings', JSON.stringify(c)); } catch (e) { return msg('Pengaturan tidak bisa disimpan di browser ini'); }
+      applySettings();
       render();
     },
     async savePref(p) {
