@@ -781,6 +781,10 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
 .wp img{width:100%;aspect-ratio:9/19.5;object-fit:cover;border-radius:16px;border:1px solid var(--bd)}
 .wp.desktop img{aspect-ratio:16/9}
 .wp a{justify-content:center;text-decoration:none}
+.info{border-top:1px solid var(--bd-s)}
+.info summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600}
+.info>div{font-size:13.5px;line-height:1.6;color:var(--b);padding-bottom:6px}
+.info p{margin:0 0 10px}
 .mf-e.sel{outline:2px solid var(--p);outline-offset:2px}
 .mf-tr p{margin:2px 0 0;font-size:14px;line-height:1.55;color:var(--b)}
 .mf-body.zm{justify-content:flex-start;touch-action:pan-x pan-y}
@@ -1718,6 +1722,20 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
       </table>` : `<p class="em">${p.city_id ? (r ? 'Jadwal belum tersedia' : skelRows(8)) : 'Pilih kota atau kabupaten di atas untuk melihat jadwal imsakiyyah'}</p>`;
   }
 
+  // Yang dibiarkan kosong tidak ditampilkan.
+  const KONTAK_EMAIL = 'rhishere.reload@gmail.com';
+  const DUKUNG = { rekening: '', tautan: 'https://trakteer.id/reload.app/tip' };
+  const infoCard = () => {
+    const d = (icon, title, body) => `<details class="info"><summary>${ic(icon, 17)} ${title}</summary><div>${body}</div></details>`;
+    const q = (t, a) => `<p><b>${t}</b><br>${a}</p>`;
+    return `<div class="card set-sec"><b>${ic('info', 17)} Informasi</b>
+      ${d('moon', 'Tentang Aplikasi', `<p>reLoad - Ramadhan Jurnal membantu mencatat ibadah, tilawah, hafalan, dan jurnal selama Ramadhan, dengan jadwal imsakiyyah, mushaf, doa, dzikir, dan permainan belajar.</p><p>Sumber: jadwal dari Bimas Islam Kemenag RI (via MyQuran), mushaf dan terjemahan dari Quran.com.</p><p>Versi ${BUILD}</p>`)}
+      ${d('help-circle', 'Bantuan', q('Lupa kata sandi?', 'Di halaman masuk pilih “Lupa kata sandi” dan pakai kode pemulihan. Bila kode hilang, pilih “Hubungi admin”.') + q('Memasang di layar utama', 'Android: menu browser, lalu “Tambahkan ke layar utama”. iPhone: tombol Bagikan di Safari, lalu “Tambah ke Layar Utama”.') + q('Pengingat tidak muncul', 'Pilih kota, aktifkan Pengingat, dan izinkan notifikasi di browser.') + q('Menandai ayat terakhir dibaca', 'Di mushaf, ketuk nomor ayat. Bila terjemahan aktif, tekan “Tandai terakhir dibaca” di panel terjemahan.') + (KONTAK_EMAIL ? q('Masih ada kendala?', `<a href="mailto:${KONTAK_EMAIL}">${KONTAK_EMAIL}</a>`) : ''))}
+      ${d('shield', 'Kebijakan Privasi', q('Data yang disimpan di server (Supabase)', 'Username, nama, kata sandi, catatan ibadah, tilawah, hafalan, jurnal, pilihan akun (misalnya kota dan tanda baca terakhir), waktu terakhir aktif, catatan keamanan akun, dan alamat notifikasi bila pengingat diaktifkan. Permintaan kode pemulihan juga menyimpan email dan pesan yang Anda isi.') + q('Data di perangkat Anda', 'Sesi masuk, pengaturan, dan tanda baca disimpan di penyimpanan browser.') + q('Siapa yang bisa melihat', 'Admin melihat daftar pengguna, status aktif, statistik, dan permintaan pemulihan. Pengelola database secara teknis dapat mengakses data yang tersimpan, jadi jangan menulis rahasia yang sangat pribadi di jurnal.') + q('Layanan pihak lain', 'Aplikasi mengambil data dari MyQuran, Quran.com, AlQuran Cloud, Google Fonts, jsDelivr, dan YouTube. Layanan itu dapat mencatat alamat IP Anda.') + q('Hak Anda', 'Anda bisa mengunduh arsip PDF, mengosongkan catatan ibadah, atau menghapus akun di bagian Data dan privasi.'))}
+      ${d('heart', 'Dukung Pengembang', `<p>Doakan kebaikan untuk pengembang dan bagikan aplikasi ini kepada keluarga atau teman.</p>${DUKUNG.rekening ? `<p><b>Rekening</b><br>${esc(DUKUNG.rekening)}</p>` : ''}<p><button class="btn s" onclick="shareApp()">${ic('share-2', 15)} Bagikan aplikasi</button>${DUKUNG.tautan ? ` <a class="btn s" href="${esc(DUKUNG.tautan)}" target="_blank" rel="noopener">${ic('gift', 15)} Kirim dukungan</a>` : ''}</p>`)}
+    </div>`;
+  };
+
   V.settings = () => {
     const user = S.user && !S.admin, sys = sysReduced();
     const row = (k, title, desc, ctl, wide) => `<div class="set${wide ? ' wide' : ''}"><div class="set-t"><b id="st-${k}">${title}</b>${desc ? `<small>${desc}</small>` : ''}</div>${ctl}</div>`;
@@ -1764,7 +1782,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
       act('wipe', 'Kosongkan data', 'Hapus catatan ibadah tanpa menghapus akun.', 'Kosongkan', "openM('wipe')"),
       act('del', 'Hapus akun', 'Akun dan semua datanya dihapus permanen.', 'Hapus akun', "openM('delacc')", 'danger')
     ]));
-    return `${out.join('')}<p class="note" style="text-align:center">Pengaturan di halaman ini tersimpan di perangkat ini.</p>`;
+    return `${out.join('')}${infoCard()}<p class="note" style="text-align:center">Pengaturan di halaman ini tersimpan di perangkat ini.</p>`;
   };
 
   V.imsak = () => {
@@ -2315,7 +2333,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '22des-a';
+  const BUILD = '22des-c';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -5137,6 +5155,13 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
           if (S.page === 'imsak') refreshImsakTable();
         }
       }
+    },
+    async shareApp() {
+      const url = 'https://www.rhishere.my.id/reload';
+      try {
+        if (navigator.share) return await navigator.share({ title: 'reLoad - Ramadhan Jurnal', url });
+        await navigator.clipboard.writeText(url); msg('Alamat aplikasi disalin');
+      } catch (e) { if (e.name !== 'AbortError') msg(url); }
     },
     setDz(v) { S.dz = v; render(); },
     setWpTab(v) { S.wpTab = v; render(); },
