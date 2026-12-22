@@ -428,8 +428,8 @@
     .mf-e::after{content:'';position:absolute;inset:-6px -3px}
     .mf-e:hover{background:var(--pl)}
     .mf-e.on{background:var(--p);color:#fff;box-shadow:0 0 0 2px var(--p)}
-    .mf-surah{display:grid;place-items:center;margin:2px 0;border-radius:12px;border:1px solid var(--bd-s);background:linear-gradient(90deg,transparent,var(--pl),transparent);font:700 calc(4.6cqw * var(--k,1))/1 'Scheherazade New','Amiri',serif;color:var(--p)}
-    .mf-bsm{display:grid;place-items:center;font:500 calc(4.8cqw * var(--k,1))/1 'Scheherazade New','Amiri',serif}
+    .mf-surah{display:grid;place-items:center;margin:2px 0;border-radius:12px;border:1px solid var(--bd-s);background:linear-gradient(90deg,transparent,var(--pl),transparent);font:700 calc(4.6cqw * var(--k,1))/1 var(--mff,'Scheherazade New','Amiri',serif);color:var(--p)}
+    .mf-bsm{display:grid;place-items:center;font:500 calc(4.8cqw * var(--k,1))/1 var(--mff,'Scheherazade New','Amiri',serif)}
 
     /* ===== Tampilan Mobile (semua penyesuaian layar kecil ada di sini) ===== */
     @media (max-width:800px){
@@ -773,9 +773,11 @@ body.u-home .set input[type=checkbox]:disabled{opacity:.55;cursor:not-allowed}
 body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);border-radius:0 0 14px 14px}
 .mf-tr{position:relative;z-index:3;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;max-height:32vh;overflow:auto;padding:10px 14px;background:var(--bg);border-top:1px solid var(--bd)}
 .mf-tr[hidden]{display:none}
+.mf-tr{flex-direction:column;gap:8px}
+.mf-tr-b{display:flex;flex-wrap:wrap;gap:6px;flex:none}
+.mf-e.sel{outline:2px solid var(--p);outline-offset:2px}
 .mf-tr p{margin:2px 0 0;font-size:14px;line-height:1.55;color:var(--b)}
 .mf-body.zm{justify-content:flex-start;touch-action:pan-x pan-y}
-.mf-body.zm .mf-spread{margin:0}
   </style>
 </head>
 <body class="u-home">
@@ -1726,7 +1728,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
         seg('mf_zoom', 'Ukuran halaman', 'Geser untuk melihat bagian lain. Tarik-lipat dimatikan saat diperbesar.', [[1, '100%'], [1.15, '115%'], [1.3, '130%']], sv('mf_zoom', 1)),
         seg('mf_font', 'Jenis huruf', '', [['sch', 'Scheherazade'], ['amiri', 'Amiri'], ['naskh', 'Naskh']], sv('mf_font', 'sch')),
         sw('mf_wake', 'Layar tetap menyala', navigator.wakeLock ? 'Layar tidak padam selama mushaf terbuka.' : 'Browser ini belum mendukung.', sv('mf_wake', false), { off: !navigator.wakeLock }),
-        sw('mf_tr', 'Tampilkan terjemahan', 'Ketuk nomor ayat untuk melihat terjemahan Indonesia (Kemenag). Perlu internet.', sv('mf_tr', false))
+        sw('mf_tr', 'Tampilkan terjemahan', 'Ketuk nomor ayat untuk melihat terjemahan Indonesia (Kemenag). Tanda terakhir dibaca tidak berubah, kecuali Anda menekan tombol Tandai. Perlu internet.', sv('mf_tr', false))
       ])
     ];
     if (user) {
@@ -4070,14 +4072,20 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
 
   function mfPaintMark() {
     const m = getMark(), btn = $('#mf-mark');
-    mfEl.querySelectorAll('.mf-e').forEach(el => el.classList.toggle('on', isMark(m, +el.dataset.s, +el.dataset.a)));
+    mfEl.querySelectorAll('.mf-e').forEach(el => { el.classList.toggle('on', isMark(m, +el.dataset.s, +el.dataset.a)); el.classList.toggle('sel', MF.sel === `${el.dataset.s}:${el.dataset.a}`); });
+    const tb = $('#mf-tr-mark');
+    if (tb && MF.sel) { const [s, a] = MF.sel.split(':').map(Number); tb.textContent = isMark(m, s, a) ? 'Hapus tanda' : 'Tandai terakhir dibaca'; }
     if (!btn) return;
     btn.hidden = !(m && SURAH_LIST[m.s - 1]);
     if (!btn.hidden) $('#mf-mark-t').textContent = markText();
     document.querySelectorAll('.mark-info').forEach(el => { el.textContent = markText(); });
   }
+  // terjemahan aktif: ketuk nomor ayat hanya membuka terjemahan; tanda dipindah lewat tombol di panelnya
   function mushafMark(s, a, p) {
-    if (sv('mf_tr', false)) mfTranslate(s, a);
+    if (sv('mf_tr', false)) mfTranslate(s, a, p); else mfSetMark(s, a, p);
+  }
+  function mfCloseTr() { const el = $('#mf-tr'); if (el) el.hidden = true; MF.sel = null; mfPaintMark(); }
+  function mfSetMark(s, a, p) {
     const off = isMark(getMark(), s, a), m = off ? null : { s, a, p };
     try {
       if (m) localStorage.setItem(markKey(), JSON.stringify(m));
@@ -4120,7 +4128,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     const word = w => {
       if (!w.e) return esc(w.t);
       const a = +w.t.replace(/[^٠-٩]/g, '').replace(/./g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-      return `<button type="button" class="mf-e" data-s="${sn}" data-a="${a}" title="Tandai terakhir dibaca" aria-label="Tandai ayat ${a} terakhir dibaca" onclick="mushafMark(${sn},${a},${p.n})">${esc(w.t)}</button>`;
+      return `<button type="button" class="mf-e" data-s="${sn}" data-a="${a}" title="${sv('mf_tr', false) ? 'Lihat terjemahan' : 'Tandai terakhir dibaca'}" aria-label="${sv('mf_tr', false) ? `Terjemahan ayat ${a}` : `Tandai ayat ${a} terakhir dibaca`}" onclick="mushafMark(${sn},${a},${p.n})">${esc(w.t)}</button>`;
     };
     return `<div class="mf-page" style="${rows}">${p.lines.map(l => {
       if (l.kind === 'surah') { sn = l.sn; return `<div class="mf-surah">${names[l.sn] ? 'سُورَةُ ' + esc(names[l.sn]) : esc(SURAH_LIST[l.sn - 1][1])}</div>`; }
@@ -4143,7 +4151,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   function mfFit() {
     const run = () => mfEl.querySelectorAll('.mf-page').forEach(pg => {
       const lines = [...pg.querySelectorAll('.mf-line')];
-      if (!lines.length) return;
+      if (!lines.length || !lines[0].clientWidth) return;   // tersembunyi (punggung lipatan): jangan dihitung, hasilnya NaN
       pg.style.setProperty('--k', 1);
       const room = lines[0].clientWidth;
       const w = lines.map(l => l.firstElementChild.offsetWidth).sort((a, b) => a - b);
@@ -4359,11 +4367,14 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     if (!body) return;
     $('#mf-in').value = MF.page;
     const old = body.querySelector('.mf-spread');
+    if (MF.sel && MF.page !== MF.cur) mfCloseTr();
     if (!MF.pre) mfEl.querySelectorAll('.mf-flip').forEach(x => x.remove());
     if (!old) body.innerHTML = skelLines(12);
     try {
       const pair = mfPair(MF.page);
-      const [names, ...ps] = await Promise.all([mfNames(), ...pair.map(mfPage)]);
+      const fam = { amiri: 'Amiri', naskh: 'Noto Naskh Arabic' }[sv('mf_font', 'sch')] || 'Scheherazade New';
+      const font = document.fonts ? Promise.race([document.fonts.load(`500 20px "${fam}"`, 'ا').catch(() => {}), new Promise(r => setTimeout(r, 3000))]) : null;
+      const [names, , ...ps] = await Promise.all([mfNames(), font, ...pair.map(mfPage)]);
       if (my !== MF.busy) return;
       const html = mfSpread(ps, names);
       const far = Math.abs(pair[0] - mfPair(was || pair[0])[0]) > 4;   // lompatan jauh (cari surah, juz): tanpa animasi
@@ -4384,6 +4395,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       $('#mf-title').textContent = `Juz ${juz} · Hal ${pair.join('–')}`;
       body.scrollTop = 0;
       mfFit();
+      body.scrollLeft = body.scrollWidth;   // saat diperbesar, mulai dari sisi kanan (awal baris Arab)
       mfPaintMark();
       const marked = body.querySelector('.mf-e.on');
       if (marked) marked.scrollIntoView({ block: 'nearest' });
@@ -4404,10 +4416,17 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   const wakeOff = () => { try { if (wl) wl.release(); } catch (e) {} wl = null; };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeOn(); });
   const TRC = {};
-  async function mfTranslate(sn, a) {   // terjemahan Indonesia (Kemenag) untuk ayat yang diketuk
+  async function mfTranslate(sn, a, p) {   // terjemahan Indonesia (Kemenag) untuk ayat yang diketuk
     const el = $('#mf-tr'), key = `${sn}:${a}`;
     if (!el) return;
-    const draw = t => { el.innerHTML = `<div><b>QS ${key}</b><p>${esc(t)}</p></div><button class="btn s" onclick="this.parentNode.hidden=true">Tutup</button>`; };
+    MF.sel = key;
+    const draw = t => {
+      if (MF.sel !== key) return;   // sudah ditutup atau ayat lain diketuk
+      el.innerHTML = `<div><b>QS ${key}</b><p>${esc(t)}</p></div><div class="mf-tr-b"><button id="mf-tr-mark" class="btn s"></button><button id="mf-tr-x" class="btn s">Tutup</button></div>`;
+      $('#mf-tr-mark').onclick = () => mfSetMark(sn, a, p);
+      $('#mf-tr-x').onclick = mfCloseTr;
+      mfPaintMark();
+    };
     el.hidden = false; draw('Memuat terjemahan...');
     try {
       if (!TRC[key]) { const j = await (await fetch(`https://api.quran.com/api/v4/quran/translations/33?verse_key=${key}`)).json(); TRC[key] = ((j.translations || [])[0] || {}).text || ''; TRC[key] = TRC[key].replace(/<sup[^>]*>.*?<\/sup>/g, '').replace(/<[^>]+>/g, '').trim(); }
@@ -4443,7 +4462,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
             <button id="mf-mark" class="btn s" title="Buka ayat terakhir dibaca" onclick="mushafGoMark()" hidden>${ic('bookmark', 14)} <span id="mf-mark-t"></span></button>
             <button class="btn mf-log" onclick="mushafLog()">${ic('plus', 14)} Catat tilawah</button>
           </div>
-          <small>Klik nomor ayat untuk menandai · Teks &amp; tata letak: Quran.com API v4</small>
+          <small>${sv('mf_tr', false) ? 'Ketuk nomor ayat untuk terjemahan' : 'Klik nomor ayat untuk menandai'} · Teks &amp; tata letak: Quran.com API v4</small>
         </div>
         <button class="btn s" aria-label="Sebelumnya" onclick="mushafStep(-1)"><span class="mf-t">Sebelumnya</span> ${ic('chevron-right', 16)}</button>
       </div>`;
@@ -4452,6 +4471,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     syncBack();
     if (window.lucide) lucide.createIcons();
     MF.cur = 0;
+    MF.sel = null;
     const z = +sv('mf_zoom', 1) || 1, ff = { amiri: "'Amiri','Scheherazade New','Noto Naskh Arabic',serif", naskh: "'Noto Naskh Arabic','Scheherazade New',serif" }[sv('mf_font', 'sch')];
     mfEl.style.setProperty('--mfz', z);
     if (ff) mfEl.style.setProperty('--mff', ff); else mfEl.style.removeProperty('--mff');
@@ -4470,7 +4490,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
 
   document.addEventListener('keydown', e => {
     if (!mfEl.classList.contains('on') || /INPUT|SELECT/.test(e.target.tagName)) return;
-    if (e.key === 'Escape') closeMushaf();
+    if (e.key === 'Escape') { if (MF.sel) mfCloseTr(); else closeMushaf(); }
     else if (e.key === 'ArrowLeft') mushafStep(1);
     else if (e.key === 'ArrowRight') mushafStep(-1);
   });
