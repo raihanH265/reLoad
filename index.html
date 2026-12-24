@@ -827,6 +827,8 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
   body.u-home .cal-pills{display:flex;width:100%}
   body.u-home.u-home .cal-mp{flex:1 0 0;min-width:48px;height:40px;min-height:40px;padding:0;justify-content:center;border-radius:99px;font-size:11.5px}
   body.u-home .gm-thumbs{grid-template-columns:1fr}
+  body.u-home .gm-thumb-art{height:auto;aspect-ratio:16/10;padding:16px}
+  body.u-home .gm-thumb-art>svg{max-width:none}
 }
 .mf-e.sel{outline:2px solid var(--p);outline-offset:2px}
 .mf-tr p{margin:2px 0 0;font-size:14px;line-height:1.55;color:var(--b)}
@@ -2380,7 +2382,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '22des-i';
+  const BUILD = '1.0.0';   // versi aplikasi: besar.fitur.perbaikan
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -2463,7 +2465,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
       <div class="card"><b>${ic('image', 17)} Tampilan Aplikasi</b>
         <p class="note" style="text-align:left">Format png, jpg, svg, webp, gif, avif, atau ico. Maks 2 MB. Ikon aplikasi otomatis dibuat 192 dan 512 px (pasang ulang PWA agar berubah). Favicon: ideal SVG, atau PNG persegi (otomatis 192×192, latar transparan); atau pilih gambar yang sudah ada di repo. Ikon beranda diperkecil otomatis (maks 512×512, transparansi png/webp dipertahankan); ukuran ideal 512×512. GIF diunggah apa adanya, jadi buat ≤512×512 dan <1 MB.</p>
         ${row('Logo header', 'logo', 'logo', a.logo)}${row('Ikon beranda (tanpa lingkaran)', 'hero', 'hero', a.hero)}${row('Ikon aplikasi (widget/PWA)', 'icon', 'icon', a.icon)}${row('Favicon (tab browser)', 'fav', 'fav', a.fav)}
-        <div class="row"><button class="btn s" onclick="diagAssets()">${ic('activity', 15)} Periksa tampilan</button><small>Versi kode: ${BUILD}</small></div>
+        <div class="row"><button class="btn s" onclick="diagAssets()">${ic('activity', 15)} Periksa tampilan</button><small>Versi ${BUILD}</small></div>
         ${S.diag ? `<pre class="note" style="text-align:left;white-space:pre-wrap;word-break:break-all">${esc(S.diag.join('\n'))}</pre>` : ''}
         <div class="row"><button class="btn s" onclick="favList()">${ic('github', 15)} Pakai gambar yang sudah ada di GitHub</button>${S.ghImgs && S.ghImgs.length ? `<select id="pk-t" aria-label="Pakai gambar untuk" style="max-width:190px">${[['logo', 'Logo header'], ['hero', 'Ikon beranda'], ['fav', 'Favicon'], ...Object.entries(GAMES).map(([k, gm]) => ['thumb:' + k, 'Thumbnail ' + gm.name])].map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select><select id="fav-sel" style="max-width:220px">${S.ghImgs.map(p => `<option>${esc(p)}</option>`).join('')}</select><button class="btn" onclick="favUse()">${ic('check', 15)} Pakai</button>` : ''}</div>
       </div>
@@ -5872,7 +5874,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       } catch (e) { msg('Gagal: ' + (e.message || e)); }
     },
     async diagAssets() {
-      const a = AS(), L = [`Versi kode: ${BUILD}`, `Halaman: ${location.pathname}`];
+      const a = AS(), L = [`Versi ${BUILD}`, `Halaman: ${location.pathname}`];
       const cfg = await loadCfg();
       L.push('config.json: ' + (cfg ? 'terbaca' : 'TIDAK terbaca (404 atau format salah)'));
       L.push('Dipakai aplikasi sekarang: ' + JSON.stringify(a));
