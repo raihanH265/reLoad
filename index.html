@@ -795,6 +795,25 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
 #au-st{margin:0;font-size:12.5px}
 .dz-n{flex:none;min-width:84px;min-height:44px}
 .dz-n.done{border:2px solid var(--ok);font-weight:700}
+@media (max-width:700px){
+  .dup{display:none!important}
+  body.u-home.u-home .cd.rm{box-shadow:inset 0 -4px 0 var(--p)!important}
+  .r .chip .nm{display:none}
+  .uzur-bar>div:first-child{display:none!important}
+  .uzur-bar{padding-block:4px}
+  #mf .mf-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding-inline:8px}
+  #mf .mf-bar>.btn{flex:none;font-size:0;gap:0;width:40px;padding:0;justify-content:center}
+  #mf #mf-title{display:none}
+  #mf .mf-pick{flex:1;width:auto;min-width:0;gap:6px;flex-wrap:nowrap}
+  #mf .mf-pick label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #mf .mf-pick>.fg:first-child{flex:1;min-width:0}
+  #mf .mf-pick .fg{margin:0}
+  #mf .mf-cb input{width:100%;min-width:0}
+  #mf .mf-pick select{flex:none;width:80px;padding-inline:6px}
+  #mf .mf-jump{font-size:12px;gap:3px}
+  #mf .mf-jump input{width:46px;padding-inline:4px;text-align:center}
+  #mf .mf-mid small{display:none}
+}
 .mf-e.sel{outline:2px solid var(--p);outline-offset:2px}
 .mf-tr p{margin:2px 0 0;font-size:14px;line-height:1.55;color:var(--b)}
 .mf-body.zm{justify-content:flex-start;touch-action:pan-x pan-y}
@@ -837,7 +856,12 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
     box.className = 'fg'; lab.htmlFor = el.id; lab.textContent = text;
     node.before(box); box.append(lab, node);
   });
-  new MutationObserver(() => requestAnimationFrame(labelFields)).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  const hintKey = t => (t || '').toLowerCase().replace(/[.…]+$/, '').trim();
+  const dedupeHints = () => document.querySelectorAll('[placeholder]:not([placeholder=""])').forEach(el => {
+    const a = hintKey(el.labels?.[0]?.textContent), b = hintKey(el.placeholder);
+    if (a && b && !el.closest('#mf') && (a.startsWith(b) || b.startsWith(a))) el.placeholder = '';
+  });
+  new MutationObserver(() => requestAnimationFrame(() => { labelFields(); dedupeHints(); })).observe(document.body || document.documentElement, { childList: true, subtree: true });
   new MutationObserver(() => requestAnimationFrame(a11yLinks)).observe(document.body || document.documentElement, { childList: true, subtree: true });
   const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & data dummy hilang dan terhubung 100% ke Supabase
   const SUPABASE_URL = "https://qaogqkltcgjaycazmlym.supabase.co";
@@ -1268,7 +1292,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
             <button class="btn s" onclick="applyTpl('${k}')">${ic('layout-template', 16)} Pakai template</button>
           </div>` : ''}
         <div class="row" style="margin-top:12px">
-          <input id="ni" aria-label="Nama ibadah atau kegiatan baru" placeholder="Tambah ${k === 'ibadah' ? 'ibadah' : 'kegiatan'} sendiri (tekan Enter)" onkeydown="if(event.key==='Enter'){event.preventDefault();addItem('${k}')}">
+          <input id="ni" aria-label="Nama ibadah atau kegiatan baru" placeholder="${k === 'ibadah' ? 'Contoh: Salat Duha' : 'Contoh: Sedekah subuh'}" onkeydown="if(event.key==='Enter'){event.preventDefault();addItem('${k}')}">
           <button class="btn s" onclick="addItem('${k}')">${ic('plus', 16)} Tambah</button>
         </div>
       </div>`;
@@ -1603,7 +1627,6 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
     const cur = c.y * 12 + c.m;
     const s = S.set, pad = (new Date(c.y, c.m, 1).getDay() + 6) % 7, dim = new Date(c.y, c.m + 1, 0).getDate();
     const isMob = window.innerWidth <= 800;
-    const shortHijri = m => m === 'Ramadhan' ? 'Ram' : m === 'Sya\'ban' ? 'Sya' : m === 'Syawal' ? 'Syw' : m;
     const monthTabs = Array.from({ length: 6 }, (_, idx) => {
       const ab = cur - 2 + idx;
       const dObj = new Date(Math.floor(ab / 12), ((ab % 12) + 12) % 12, 1);
@@ -1619,7 +1642,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
     for (let i = 1; i <= dim; i++) {
       const d = iso(new Date(c.y, c.m, i));
       const hInfo = hdLabel(d);
-      const hijriLabel = hInfo.day ? `${hInfo.day} ${isMob ? shortHijri(hInfo.month) : hInfo.month}` : '';
+      const hijriLabel = hInfo.day && !isMob ? `${hInfo.day} ${hInfo.month}` : '';
       const isRm = d >= s.ramadan_start && d <= s.ramadan_end;
       const isTd = d === today();
       const isEid = d === s.eid_date;
@@ -1802,7 +1825,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
       <div class="card">
         <b id="imsak-city-title">${ic('map-pin', 17)} Wilayah: ${esc(p.city_name || 'Belum dipilih')}</b>
         <div class="row">
-          <input id="cq" placeholder="Cari seluruh kota / kabupaten di Indonesia (contoh: Jakarta, Bandung, Surabaya...)" oninput="filterCity(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();findCity()}">
+          <input id="cq" placeholder="Cari kota / kabupaten" oninput="filterCity(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();findCity()}">
           <button class="btn s" onclick="findCity()">${ic('search', 16)} Cari</button>
         </div>
         <div id="city-results" class="drag-scroll" data-lenis-prevent style="max-height:210px;overflow-y:auto;${cityList.length ? 'margin-top:6px' : ''}">
@@ -2053,9 +2076,9 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
     const list = doaList();
     return dzTabs() + `
       <div class="card">
-        <b>${ic('heart', 17)} Koleksi Doa Harian & Mustajab Ramadhan</b>
+        <b class="dup">${ic('heart', 17)} Koleksi Doa Harian & Mustajab Ramadhan</b>
         <div class="row" style="margin-bottom:10px">
-          <input value="${esc(S.doaQ)}" placeholder="Cari doa (misal: berbuka, lailatul qadar, istighfar...)" oninput="searchDoa(this.value)">
+          <input value="${esc(S.doaQ)}" placeholder="Cari doa" oninput="searchDoa(this.value)">
         </div>
         <div class="cat-pills drag-scroll" data-lenis-prevent>
           ${cats.map(c => `<button class="cpill ${S.doaCat === c ? 'on' : ''}" data-cat="${esc(c)}" onclick="setDoaCat(this.dataset.cat)">${esc(c)}</button>`).join('')}
@@ -2102,7 +2125,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
           <p style="font-size:13px;color:var(--m)">Pemateri: <b style="color:var(--h)">${esc(active.speaker)}</b> · Kategori: ${esc(active.cat)}</p>
         </div>` : ''}
       <div class="card">
-        <b>${ic('video', 17)} Video Kajian Seputar Ramadhan</b>
+        <b class="dup">${ic('video', 17)} Video Kajian Seputar Ramadhan</b>
         <div class="cat-pills drag-scroll" data-lenis-prevent>
           ${cats.map(c => `<button class="cpill ${S.kajianCat === c ? 'on' : ''}" data-cat="${esc(c)}" onclick="setKajianCat(this.dataset.cat)">${esc(c)}</button>`).join('')}
         </div>
@@ -2346,7 +2369,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '22des-g';
+  const BUILD = '22des-h';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -4038,7 +4061,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
 
   V.game = () => `
     <div class="card">
-      <b>${ic('gamepad-2', 17)} Pilih Permainan</b>
+      <b class="dup">${ic('gamepad-2', 17)} Pilih Permainan</b>
       <div class="gm-thumbs">
         ${Object.entries(GAMES).map(([k, g]) => `
         <div class="gm-thumb${!S.user && k !== FREE_GAME ? ' lock' : ''}" data-k="${k}" role="button" tabindex="0" onclick="openGame('${k}')">
@@ -4052,7 +4075,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
           </div>
         </div>`).join('')}
       </div>
-      ${S.user ? '<p class="note" style="margin-top:12px">Pengaturan permainan muncul di dalam game setelah Anda memilihnya.</p>' : ''}
+      ${S.user ? '<p class="note dup" style="margin-top:12px">Pengaturan permainan muncul di dalam game setelah Anda memilihnya.</p>' : ''}
     </div>`;
 
   // ===== Mushaf Madinah (15 baris, 604 halaman). Sumber data: Quran.com API v4 =====
