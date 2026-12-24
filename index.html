@@ -790,9 +790,8 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
 .au-r label{display:flex;flex-direction:column;gap:2px;font-size:12px;flex:1 1 74px;min-width:0}
 .au-r select,.au-r input{width:100%;min-width:0;padding:6px 4px;font-size:12.5px}
 .au-r .btn{flex:1}
-#au-w{display:flex;flex-wrap:wrap;gap:6px;max-height:16vh;overflow:auto;flex:none}
-#au-w button{font:500 22px/1.9 var(--mff,'Scheherazade New','Amiri',serif);min-width:44px;padding:0 8px;border:1px solid var(--bd);border-radius:10px;background:none;color:inherit;cursor:pointer}
-#au-w button[aria-pressed=true]{background:var(--p);border-color:var(--p);color:#fff}
+#au-w{font:500 22px/2 var(--mff,'Scheherazade New','Amiri',serif);text-align:center;max-height:16vh;overflow:auto;flex:none}
+.au-r label[hidden]{display:none}
 #au-st{margin:0;font-size:12.5px}
 .dz-n{flex:none;min-width:84px;min-height:44px}
 .dz-n.done{border:2px solid var(--ok);font-weight:700}
@@ -2347,7 +2346,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '22des-f';
+  const BUILD = '22des-g';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -4497,21 +4496,32 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       draw(TRC[key] || 'Terjemahan tidak tersedia.');
     } catch (e) { draw('Terjemahan gagal dimuat. Periksa koneksi internet.'); }
   }
-  // ===== Murattal: audio per ayat dari Quran.com; rentang kata memakai waktu tiap kata dari rekaman yang sama =====
+  // ===== Murattal: audio per ayat dari Quran.com; ayat panjang bisa dibagi di tanda waqaf =====
   const QARI = [[7, 'Mishari Alafasy'], [6, 'Al-Husary'], [2, 'Abdul Basit'], [3, 'As-Sudais']];
-  const AU = { open: false, el: new Audio(), key: '', words: [], seg: [], a: 0, b: 0, times: 3, done: 0, rate: 1, timer: 0, token: 0 };
+  const AU = { open: false, el: new Audio(), key: '', words: [], parts: [], seg: [], a: 0, b: 0, times: 3, done: 0, rate: 1, timer: 0, token: 0 };
   const auSay = t => { const el = $('#au-st'); if (el) el.textContent = t; };
   function auStop() { clearInterval(AU.timer); AU.timer = 0; AU.el.pause(); const b = $('#au-go'); if (b) b.textContent = 'Putar'; }
   function auClose() { auStop(); AU.open = false; AU.token++; $('#mf-au')?.remove(); }
-  // [awal, akhir] dalam detik; null = seluruh ayat
+  // [awal, akhir] dalam detik; null = seluruh ayat. Akhir bagian = awal kata berikutnya, supaya jeda waqaf ikut terputar
   function auRange() {
     if (!AU.a) return null;
-    const hit = AU.seg.filter(x => { const w = x[x.length - 3]; return w >= AU.a && w <= AU.b; });
-    return hit.length ? [Math.min(...hit.map(x => x[x.length - 2])) / 1000, Math.max(...hit.map(x => x[x.length - 1])) / 1000] : null;
+    const of = w => AU.seg.find(x => x[x.length - 3] === w), from = of(AU.a), last = of(AU.b), next = of(AU.b + 1);
+    if (!from || !last) return null;
+    return [from[from.length - 2] / 1000, (next ? next[next.length - 2] : last[last.length - 1]) / 1000];
   }
-  function auPaint() {
-    document.querySelectorAll('#au-w button').forEach(x => x.setAttribute('aria-pressed', !!AU.a && +x.dataset.i >= AU.a && +x.dataset.i <= AU.b));
-    auSay(AU.a ? `Kata ${AU.a}${AU.b > AU.a ? ' sampai ' + AU.b : ''}` : 'Seluruh ayat. Ketuk kata awal lalu kata akhir untuk mengulang sebagian.');
+  // pilih bagian ke-n (0 = seluruh ayat) dan tampilkan teksnya
+  function auPart(n) {
+    auStop();
+    const p = AU.parts[n - 1];
+    AU.a = p ? p[0] : 0; AU.b = p ? p[1] : 0;
+    $('#au-w').textContent = (p ? AU.words.slice(p[0] - 1, p[1]) : AU.words).join(' ');
+    auSay(p ? `Bagian ${n} dari ${AU.parts.length}` : AU.parts.length > 1 ? `Seluruh ayat. Bisa dibagi ${AU.parts.length} bagian di tanda waqaf.` : 'Seluruh ayat');
+  }
+  // bagi setelah kata bertanda waqaf (boleh berhenti); tanda "la" (U+06D9) dilewati
+  function auSplit(words) {
+    const out = []; let from = 1;
+    words.forEach((w, i) => { if (/[\u06D6-\u06D8\u06DA\u06DB]/.test(w) || i === words.length - 1) { out.push([from, i + 1]); from = i + 2; } });
+    return out;
   }
   function auNext() {   // satu putaran selesai
     AU.done++;
@@ -4523,7 +4533,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     if (AU.timer) return auStop();
     if (!AU.el.src) return auSay('Audio belum siap');
     const r = auRange();
-    if (AU.a && !r) return auSay('Waktu per kata tidak tersedia untuk qari ini. Pilih qari lain atau seluruh ayat.');
+    if (AU.a && !r) return auSay('Pembagian tidak tersedia untuk qari ini. Pilih qari lain atau seluruh ayat.');
     AU.done = 0; AU.el.currentTime = r ? r[0] : 0; AU.el.playbackRate = AU.rate;
     AU.el.play().catch(() => { auStop(); auSay('Audio gagal diputar. Periksa koneksi.'); });
     AU.timer = setInterval(() => { const q = auRange(); if (AU.el.ended || (q && AU.el.currentTime >= q[1])) auNext(); }, 40);
@@ -4532,7 +4542,7 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
   async function auLoad(key) {
     auStop(); AU.key = key; AU.a = AU.b = 0; AU.el.removeAttribute('src'); AU.seg = [];
     const t = ++AU.token, qari = sv('au_qari', 7);
-    $('#au-w').innerHTML = ''; auSay('Memuat…');
+    $('#au-w').textContent = ''; $('#au-pl').hidden = true; AU.words = []; AU.parts = []; auSay('Memuat…');
     try {
       const [v, au] = await Promise.all([
         getJSON(`https://api.quran.com/api/v4/verses/by_key/${key}?words=true&word_fields=text_uthmani`),
@@ -4542,8 +4552,11 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       const f = au.audio_files[0];
       AU.seg = f.segments || [];
       AU.el.src = new URL(f.url, 'https://verses.quran.com/').href; AU.el.load();
-      $('#au-w').innerHTML = v.verse.words.filter(w => w.char_type_name === 'word').map((w, i) => `<button type="button" data-i="${i + 1}">${esc(w.text_uthmani)}</button>`).join('');
-      auPaint();
+      AU.words = v.verse.words.filter(w => w.char_type_name === 'word').map(w => w.text_uthmani);
+      AU.parts = auSplit(AU.words);
+      $('#au-p').innerHTML = '<option value="0">Semua</option>' + AU.parts.map((_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+      $('#au-pl').hidden = AU.parts.length < 2;
+      auPart(0);
     } catch (e) { if (t === AU.token) auSay('Audio gagal dimuat. Periksa koneksi internet.'); }
   }
   function auOpen() {
@@ -4555,27 +4568,22 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     box.id = 'mf-au'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Murattal');
     box.innerHTML = `<div class="au-r">
         <label>Ayat<select id="au-k">${keys.map(k => `<option ${k === first ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+        <label id="au-pl" hidden>Bagian<select id="au-p"></select></label>
         <label>Qari<select id="au-q">${QARI.map(([i, n]) => `<option value="${i}" ${i === sv('au_qari', 7) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <label>Ulang (0=∞)<input id="au-n" type="number" min="0" max="999" inputmode="numeric" value="${AU.times}"></label>
         <label>Laju<select id="au-s">${[0.75, 1, 1.25].map(v => `<option value="${v}" ${v === AU.rate ? 'selected' : ''}>${v}x</option>`).join('')}</select></label></div>
       <div id="au-w" dir="rtl"></div><p id="au-st" aria-live="polite"></p>
-      <div class="au-r"><button class="btn" id="au-go">Putar</button><button class="btn s" id="au-all">Semua kata</button><button class="btn s" id="au-x">Tutup</button></div>`;
+      <div class="au-r"><button class="btn" id="au-go">Putar</button><button class="btn s" id="au-x">Tutup</button></div>`;
     $('#mf-tr').before(box); AU.open = true;
     box.onchange = e => {
       const v = e.target.value;
       if (e.target.id === 'au-k') auLoad(v);
+      if (e.target.id === 'au-p') auPart(+v);
       if (e.target.id === 'au-q') { setSetting('au_qari', +v); auLoad(AU.key); }
       if (e.target.id === 'au-n') { AU.times = Math.min(999, Math.max(0, parseInt(v, 10) || 0)); e.target.value = AU.times; }
       if (e.target.id === 'au-s') { AU.rate = +v; AU.el.playbackRate = AU.rate; }
     };
     $('#au-go').onclick = auPlay; $('#au-x').onclick = auClose;
-    $('#au-all').onclick = () => { auStop(); AU.a = AU.b = 0; auPaint(); };
-    $('#au-w').onclick = e => {
-      const w = e.target.closest('button'); if (!w) return;
-      const i = +w.dataset.i; auStop();
-      if (AU.a && AU.a === AU.b && i !== AU.a) { AU.b = Math.max(AU.a, i); AU.a = Math.min(AU.a, i); } else AU.a = AU.b = i;
-      auPaint();
-    };
     auLoad(first);
   }
   document.addEventListener('click', e => { if (e.target.closest('.mf-play')) auOpen(); });
