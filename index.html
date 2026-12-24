@@ -814,6 +814,20 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
   #mf .mf-jump input{width:46px;padding-inline:4px;text-align:center}
   #mf .mf-mid small{display:none}
 }
+.it.off span{opacity:.5}
+.it.off{cursor:default}
+.row:has(>.fg){align-items:flex-end}
+.row>.fg{margin:0;min-width:0}
+.row:has(>.fg)>.fg input,.row:has(>.fg)>.btn{height:46px}
+@media (max-width:700px){
+  body.u-home.u-home .hd .r button.chip,body.u-home.u-home .hd .r span.chip,body.u-home.u-home .hd .r .hd-out{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:0;width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;padding:0;border-radius:12px}
+  body.u-home .hd .r>*::after{content:'';position:absolute;inset:-4px}
+  body.u-home.u-home #mf .mf-bar>.btn,body.u-home.u-home #mf .mf-pick :is(input,select){height:44px;min-height:44px;border-radius:12px;margin:0;box-sizing:border-box}
+  body.u-home.u-home #mf .mf-bar>.btn{width:44px;min-width:44px}
+  body.u-home .cal-pills{display:flex;width:100%}
+  body.u-home.u-home .cal-mp{flex:1 0 0;min-width:48px;height:40px;min-height:40px;padding:0;justify-content:center;border-radius:99px;font-size:11.5px}
+  body.u-home .gm-thumbs{grid-template-columns:1fr}
+}
 .mf-e.sel{outline:2px solid var(--p);outline-offset:2px}
 .mf-tr p{margin:2px 0 0;font-size:14px;line-height:1.55;color:var(--b)}
 .mf-body.zm{justify-content:flex-start;touch-action:pan-x pan-y}
@@ -1281,10 +1295,10 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
         </div>
         ${uz ? `<p class="em" style="padding:12px 0">Sedang haid/nifas, daftar ibadah ditangguhkan. Semoga Allah menerima niat dan amal kebaikanmu.</p>` : ''}
         ${a.length ? a.map(i => `
-          <label class="it" style="${uz ? 'opacity:.55' : ''}">
-            <input type="checkbox" ${isDone(i.id, d) ? 'checked' : ''} onchange="tog('${i.id}','${d}')">
+          <label class="it${uz ? ' off' : ''}">
+            <input type="checkbox" ${isDone(i.id, d) ? 'checked' : ''} ${uz ? 'disabled' : ''} onchange="tog('${i.id}','${d}')">
             <span>${esc(i.name)}</span>
-            ${i.user_id ? `<button class="x" onclick="delItem(event,'${i.id}')" title="Hapus" aria-label="Hapus">${ic('x', 16)}</button>` : ''}
+            ${i.user_id && !uz ? `<button class="x" onclick="delItem(event,'${i.id}')" title="Hapus" aria-label="Hapus">${ic('x', 16)}</button>` : ''}
           </label>`).join('') : `<p class="em">Daftar masih kosong. ${tl.length ? 'Pilih template atau tambah sendiri.' : 'Tambahkan sendiri di bawah.'}</p>`}
         ${tl.length ? `
           <div class="row" style="margin-top:12px">
@@ -1292,7 +1306,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
             <button class="btn s" onclick="applyTpl('${k}')">${ic('layout-template', 16)} Pakai template</button>
           </div>` : ''}
         <div class="row" style="margin-top:12px">
-          <input id="ni" aria-label="Nama ibadah atau kegiatan baru" placeholder="${k === 'ibadah' ? 'Contoh: Salat Duha' : 'Contoh: Sedekah subuh'}" onkeydown="if(event.key==='Enter'){event.preventDefault();addItem('${k}')}">
+          <input id="ni" aria-label="${k === 'ibadah' ? 'Nama ibadah' : 'Nama Kegiatan'}" placeholder="${k === 'ibadah' ? 'Contoh: Salat Duha' : 'Contoh: Membaca buku'}" onkeydown="if(event.key==='Enter'){event.preventDefault();addItem('${k}')}">
           <button class="btn s" onclick="addItem('${k}')">${ic('plus', 16)} Tambah</button>
         </div>
       </div>`;
@@ -2077,9 +2091,6 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
     return dzTabs() + `
       <div class="card">
         <b class="dup">${ic('heart', 17)} Koleksi Doa Harian & Mustajab Ramadhan</b>
-        <div class="row" style="margin-bottom:10px">
-          <input value="${esc(S.doaQ)}" placeholder="Cari doa" oninput="searchDoa(this.value)">
-        </div>
         <div class="cat-pills drag-scroll" data-lenis-prevent>
           ${cats.map(c => `<button class="cpill ${S.doaCat === c ? 'on' : ''}" data-cat="${esc(c)}" onclick="setDoaCat(this.dataset.cat)">${esc(c)}</button>`).join('')}
         </div>
@@ -2369,7 +2380,7 @@ body.u-home .nv[data-p=settings]{margin-top:10px;border-top:1px solid var(--bd);
   };
 
   // ===== Dashboard Admin: ringkasan | konten | pengaturan (unggah aset ke GitHub) =====
-  const BUILD = '22des-h';
+  const BUILD = '22des-i';
   const AS = () => S.assets || {};
   // Pengaturan logo/ikon/thumbnail disimpan di repo (assets/config.json), dibaca semua pengguna tanpa database. null = belum ada.
   const loadCfg = async () => { try { const r = await fetch('assets/config.json?_=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
@@ -5325,12 +5336,6 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
       try { await wpSave(l => l.filter(w => w.id !== id)); msg('Dihapus dari daftar'); } catch (e) { msg('Gagal: ' + (e.message || e)); }
     },
     setDoaCat(c) { return soft(() => { S.doaCat = c; }); },
-    searchDoa(q) {
-      S.doaQ = q;
-      render();
-      const inp = document.querySelector('input[oninput^="searchDoa"]');
-      if (inp) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
-    },
     async copyDoa(idx) {
       const list = doaList();
       const d = list[idx];
@@ -5675,6 +5680,8 @@ Beribadah agar dipuji orang disebut?|Riya|Ikhlas|Tawaduk|Kanaah|
     },
     async delItem(e, id) {
       e.preventDefault();
+      const it = S.items.find(i => same(i.id, id));
+      if (!confirm(`Hapus "${it ? it.name : 'item ini'}"? Catatan ceklisnya ikut terhapus.`)) return;
       await T.del('items', id);
       S.items = S.items.filter(i => !same(i.id, id));
       S.checks = S.checks.filter(c => !same(c.item_id, id));
